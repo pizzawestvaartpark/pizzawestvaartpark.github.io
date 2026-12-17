@@ -1,0 +1,19 @@
+{
+  "name": "pizza-westvaartpark",
+  "version": "0.1.0",
+  "private": true,
+  "type": "commonjs",
+  "engines": { "node": ">=20" },
+  "scripts": {
+    "test": "node --test test/*.test.js",
+    "sync": "node scripts/sync.mjs",
+    "lokaal": "node scripts/lokaal.mjs",
+    "push:test": "npm run sync && clasp push",
+    "deploy:test": "npm run push:test && clasp deploy",
+    "push:prod": "npm run sync && clasp push",
+    "deploy:prod": "npm run push:prod && clasp deploy"
+  },
+  "devDependencies": {
+    "@google/clasp": "^2.4.2"
+  }
+}
