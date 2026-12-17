@@ -1,7 +1,7 @@
 // Bouwt de GitHub Pages-map: <uit>/ = site/ met prod-config, <uit>/test/ = site/ met test-config.
 // Gebruik: node scripts/bouw-pages.mjs [uitmap]   (standaard _site)
 // apiUrl leeg: toch bouwen; de pagina toont dan "Binnenkort ..." (zie site/bestellen.js en keuken.js).
-import { cpSync, existsSync, mkdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
+import { cpSync, existsSync, mkdirSync, readdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { dirname, join, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { synchroniseer } from './sync.mjs';
@@ -19,6 +19,15 @@ export function bouwPages(wortel, uit) {
     cpSync(join(wortel, 'site'), doelen[naam], { recursive: true, filter: (p) => !p.endsWith('config.js') || dirname(p) !== join(wortel, 'site') });
     writeFileSync(join(doelen[naam], 'config.js'),
       `var API_URL = ${JSON.stringify(o.apiUrl || '')}; var SITE_URL = ${JSON.stringify(o.siteUrl || '')};\n`);
+  }
+  // de testsite hoort niet in zoekmachines (en buren stuiten er niet per ongeluk op)
+  const testMap = join(uit, 'test');
+  for (const naam of readdirSync(testMap).filter((n) => n.endsWith('.html'))) {
+    const pad = join(testMap, naam);
+    const html = readFileSync(pad, 'utf8');
+    if (/name="robots"[^>]*noindex/i.test(html)) continue;
+    if (!/<head[^>]*>/i.test(html)) throw new Error(`${naam} heeft geen <head>.`);
+    writeFileSync(pad, html.replace(/<head([^>]*)>/i, '<head$1>\n  <meta name="robots" content="noindex">'));
   }
   writeFileSync(join(uit, '.nojekyll'), '');
 }

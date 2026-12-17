@@ -16,7 +16,7 @@ function leesTelefoon_(waarde) {
 }
 
 function geldigEmail_(t) {
-  if (t.length === 0 || t.length > 120 || /\s/.test(t)) return false;
+  if (t.length === 0 || t.length > 120 || /[\s,;<>"()]/.test(t)) return false;
   var delen = t.split('@');
   if (delen.length !== 2 || delen[0] === '') return false;
   var domein = delen[1];

@@ -32,7 +32,7 @@ test('naam: 2–80 tekens, getrimd', () => {
   assert.equal(valideerBestelling(invoer({ naam: 'x'.repeat(80) }), editie, pizzas).ok, true);
 });
 test('e-mail', () => {
-  for (const mail of ['', 'jan', 'jan@', 'jan@example', 'a@b@c.nl', '@example.nl', 'jan@.', 'jan @example.nl', 'a@' + 'x'.repeat(120) + '.nl']) {
+  for (const mail of ['', 'jan', 'jan@', 'jan@example', 'a@b@c.nl', '@example.nl', 'jan@.', 'jan @example.nl', 'a,b@example.nl', 'a@b.nl,c@d.nl', 'a;b@example.nl', 'a@b.nl;c@d.nl', 'jan@exa mple.nl', '<jan>@example.nl', 'a@' + 'x'.repeat(120) + '.nl']) {
     assert.ok(fouten({ email: mail }).email, mail);
   }
   assert.equal(valideerBestelling(invoer({ email: ' jan@example.nl ' }), editie, pizzas).bestelling.email, 'jan@example.nl');

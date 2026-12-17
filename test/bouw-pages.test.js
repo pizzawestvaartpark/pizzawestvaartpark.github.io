@@ -20,6 +20,12 @@ test('bouw-pages: prod en test krijgen eigen config.js, zonder scripts en apps-s
       assert.ok(fs.existsSync(path.join(m, 'regels')));
     }
     assert.ok(fs.existsSync(path.join(uit, '.nojekyll')));
+    for (const naam of ['index.html', 'keuken.html']) {
+      const h = fs.readFileSync(path.join(uit, 'test', naam), 'utf8');
+      assert.match(h, /<meta name="robots" content="noindex">/, 'test/' + naam);
+      assert.equal(h.split('noindex').length, 2, 'precies één keer in test/' + naam);
+    }
+    assert.doesNotMatch(fs.readFileSync(path.join(uit, 'index.html'), 'utf8'), /noindex/);
     for (const verboden of ['scripts', 'apps-script']) {
       assert.ok(!fs.existsSync(path.join(uit, verboden)));
       assert.ok(!fs.existsSync(path.join(uit, 'test', verboden)));
