@@ -36,3 +36,19 @@ function volgendBestelnummer(nummers) {
   });
   return 'P-' + ('00' + (hoogste + 1)).slice(-Math.max(3, String(hoogste + 1).length));
 }
+
+// Aantal pizza's in niet-geannuleerde bestellingen.
+function totaalPizzas_(bestellingen) {
+  var totaal = 0;
+  (bestellingen || []).forEach(function (b) {
+    if (!b || b.status === 'geannuleerd') return;
+    totaal += Number(b.aantal) || 0;
+  });
+  return totaal;
+}
+
+// Nog beschikbare pizza's; null als de editie geen maximum heeft.
+function resterendePizzas(editie, bestellingen) {
+  if (!editie || editie.maxPizzas === null || editie.maxPizzas === undefined) return null;
+  return Math.max(0, editie.maxPizzas - totaalPizzas_(bestellingen));
+}

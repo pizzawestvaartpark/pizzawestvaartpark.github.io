@@ -47,6 +47,7 @@ function leesEditie(rij) {
     zachteGrens: leesGetal(rij.zachteGrens, 20),
     hardeGrens: leesGetal(rij.hardeGrens, 30),
     maxPerBestelling: leesGetal(rij.maxPerBestelling, 8),
+    maxPizzas: leesGetal(rij.maxPizzas, null),
     tikkieUrl: tekstWaarde_(rij.tikkieUrl),
     adres: tekstWaarde_(rij.adres),
     contactEmail: tekstWaarde_(rij.contactEmail)
