@@ -26,14 +26,14 @@ function maakNepDeps(opties) {
     cache: { lees: (k) => (k in cacheInhoud ? cacheInhoud[k] : null), zet: (k, v, sec) => { cacheInhoud[k] = v; deps.cacheTtl[k] = sec; } },
     verwijderd: { bestellingen: [], mail: 0 },
     wachtrij: (o.mailwachtrij || []).map((m) => Object.assign({}, m)),
-    // inloggen met Google: nep-bewijzen. 'lokaal' (alleen voor de lokale server en de tests) is het adres van de beheerder.
+    // inloggen met Google: nep-bewijzen. 'lokaal.lokaal.lokaal' (drie delen, zoals een echt bewijs; alleen voor de lokale server en de tests) is het adres van de beheerder.
     clientId: o.clientId === undefined ? 'client-nep' : o.clientId,
     geheim: o.geheim || 'geheim-nep',
     hmac: (tekst, geheim) => crypto.createHmac('sha256', geheim).update(tekst).digest('base64url'),
     leesKeukenleden: () => (o.keukenleden || [{ email: 'pizzawestvaartpark@gmail.com', naam: 'Beheer', actief: true }]).map((l) => Object.assign({}, l)),
     haalInlogbewijs: (idToken) => {
       if (o.bewijzen && Object.prototype.hasOwnProperty.call(o.bewijzen, idToken)) return o.bewijzen[idToken];
-      if (idToken === 'lokaal') {
+      if (idToken === 'lokaal.lokaal.lokaal') {
         return { aud: deps.clientId, iss: 'https://accounts.google.com', email: 'pizzawestvaartpark@gmail.com', email_verified: 'true', exp: String(Math.floor(deps.nu().getTime() / 1000) + 3600), name: 'Beheer' };
       }
       return null;

@@ -44,7 +44,7 @@
     return Api.stuur(o);
   }
 
-  function naarInlogScherm(melding) {
+  function naarInlogScherm(melding, neutraal) {
     sessieSleutel = ''; sessie('wis');
     overzicht = null;
     if (timer) { clearInterval(timer); timer = null; }
@@ -53,7 +53,7 @@
       toon('inlog-scherm', false); toon('laad-scherm', true);
       el('laad-tekst').textContent = 'Laden…'; el('laad-knop').hidden = true;
       probeerSessie(a.sessie, true);
-    });
+    }, neutraal);
   }
 
   // true (en terug naar het inlogscherm) als de server de sessie niet meer goedkeurt
@@ -487,7 +487,7 @@
 
   el('knop-uitloggen').addEventListener('click', function () {
     inloggenUitgelogd();
-    naarInlogScherm('Je bent uitgelogd.');
+    naarInlogScherm('Je bent uitgelogd.', true);
   });
 
   el('knop-onbetaald').addEventListener('click', function () { onbetaaldOpen = !onbetaaldOpen; teken(); });

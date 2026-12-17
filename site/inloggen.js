@@ -51,7 +51,7 @@ function inloggenZetMelding_(tekst) {
   var vak = inloggenStaat.vak;
   if (!vak) return;
   var m = vak.querySelector('.inlog-melding');
-  if (m) { m.textContent = inloggenStaat.melding; m.hidden = !inloggenStaat.melding; }
+  if (m) { m.textContent = inloggenStaat.melding; m.className = 'inlog-melding veldfout'; m.hidden = !inloggenStaat.melding; }
 }
 
 function inloggenZetBezig_(bezig) {
@@ -70,7 +70,7 @@ function inloggenVerstuur_(idToken, naFout) {
   Api.stuur({ actie: 'keukenInloggen', idToken: idToken }).then(function (a) {
     if (a && a.ok === true && a.sessie) { inloggenStaat.bezig = false; inloggenStaat.bijGelukt(a); return; }
     inloggenZetBezig_(false);
-    inloggenZetMelding_(a && a.code === 'SESSIE' && a.melding ? a.melding : TEKST_INLOGGEN_FOUT);
+    inloggenZetMelding_(a && a.code === 'NIET_INGESTELD' ? TEKST_NIET_INGESTELD : (a && a.code === 'SESSIE' && a.melding ? a.melding : TEKST_INLOGGEN_FOUT));
     if (naFout) naFout();
   }, function () {
     inloggenZetBezig_(false);
@@ -129,8 +129,8 @@ function inloggenTekenKnop_() {
   }, GIS_WACHT_MS);
 }
 
-// Vult het inlogscherm in `vak`. melding = tekst van het achterwerk of de pagina ("Je bent uitgelogd"). bijGelukt(antwoord) krijgt { sessie, naam }.
-function inloggenTeken(vak, melding, bijGelukt) {
+// Vult het inlogscherm in `vak`. melding = tekst van het achterwerk of de pagina ("Je bent uitgelogd"). bijGelukt(antwoord) krijgt { sessie, naam }. neutraal = melding is geen fout (geen rode stijl).
+function inloggenTeken(vak, melding, bijGelukt, neutraal) {
   inloggenStaat.vak = vak;
   inloggenStaat.bijGelukt = bijGelukt;
   inloggenStaat.melding = melding || '';
@@ -144,7 +144,7 @@ function inloggenTeken(vak, melding, bijGelukt) {
     knop.type = 'button'; knop.id = 'inlog-lokaal';
     knop.addEventListener('click', function () {
       knop.disabled = true;
-      inloggenVerstuur_('lokaal', function () { knop.disabled = false; });
+      inloggenVerstuur_('lokaal.lokaal.lokaal', function () { knop.disabled = false; });
     });
     knoppen.appendChild(knop);
   } else {
@@ -155,7 +155,7 @@ function inloggenTeken(vak, melding, bijGelukt) {
   var status = inloggenMaak_('p', 'inlog-status', 'Bezig met inloggen…');
   status.setAttribute('role', 'status'); status.hidden = true;
   vak.appendChild(status);
-  var m = inloggenMaak_('p', 'inlog-melding veldfout', inloggenStaat.melding);
+  var m = inloggenMaak_('p', 'inlog-melding ' + (neutraal ? 'inlog-neutraal' : 'veldfout'), inloggenStaat.melding);
   m.setAttribute('role', 'alert'); m.hidden = !inloggenStaat.melding;
   vak.appendChild(m);
   if (!lokaal) inloggenTekenKnop_();

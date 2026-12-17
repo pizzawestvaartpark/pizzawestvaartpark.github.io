@@ -38,7 +38,7 @@ Het keukenscherm logt in met Google. Daarvoor heb je een OAuth-client-ID nodig. 
 3. Open **Inloggegevens**, dan **Inloggegevens maken**, dan **OAuth-client-ID**. Kies als type **Webapplicatie**.
 4. Zet bij **Geautoriseerde JavaScript-bronnen** deze twee: `https://pizzawestvaartpark.github.io` en `http://localhost:8080`. (Zonder slash achteraan; ook voor de testsite is dit dezelfde bron.) Laat de omleidings-URI's leeg.
 5. Kopieer het **client-ID** (eindigt op `.apps.googleusercontent.com`).
-6. Zet het client-ID op twee plekken: in het tabblad `Instellingen` van de Sheet (rij `oauthClientId`, kolom `waarde`) en in `omgeving/test.json` of `omgeving/prod.json` bij `oauthClientId`. Commit en push het JSON-bestand; daarna staat het in `config.js` van de site.
+6. Het client-ID in het tabblad `Instellingen` moet **precies gelijk** zijn aan `oauthClientId` in `omgeving/*.json`; anders weigert Google (of de server) het inlogbewijs. Zet het client-ID op twee plekken: in het tabblad `Instellingen` van de Sheet (rij `oauthClientId`, kolom `waarde`) en in `omgeving/test.json` of `omgeving/prod.json` bij `oauthClientId`. Commit en push het JSON-bestand; daarna staat het in `config.js` van de site.
 7. Zet in het tabblad `Keukenleden` de Google-accounts die de keuken mogen openen (zie `docs/handleiding-avond.md`). Persoonlijke adressen komen dus alleen in de Sheet, nooit in de repo.
 8. Open `https://pizzawestvaartpark.github.io/test/keuken.html`. Je ziet de knop "Inloggen met Google". Is `oauthClientId` leeg, dan staat er "Inloggen is nog niet ingesteld."
 

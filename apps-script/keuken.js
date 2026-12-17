@@ -18,10 +18,12 @@ function keukenControleerSessie_(verzoek, deps) {
 function keukenInloggen_(verzoek, deps) {
   if (!deps.clientId) {
     veiligLog_(deps, 'inloggen', '', 'fout: OAUTH_CLIENT_ID ontbreekt in tabblad Instellingen');
-    return { ok: false, code: 'FOUT' };
+    return { ok: false, code: 'NIET_INGESTELD' };
   }
   var ongeldig = { ok: false, code: 'SESSIE', melding: KEUKEN_MELDING_ONGELDIG_ };
   if (typeof verzoek.idToken !== 'string' || verzoek.idToken === '') return ongeldig;
+  // goedkope vormcontrole vóór de aanroep naar Google: drie base64url-delen, hoogstens 4096 tekens
+  if (verzoek.idToken.length > 4096 || !/^[A-Za-z0-9_-]+\.[A-Za-z0-9_-]+\.[A-Za-z0-9_-]+$/.test(verzoek.idToken)) return ongeldig;
   var claims = deps.haalInlogbewijs(verzoek.idToken);
   if (claims === null || claims === undefined) return ongeldig;
   var controle = controleerInlogbewijs(claims, deps.clientId, Math.floor(deps.nu().getTime() / 1000));

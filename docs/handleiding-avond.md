@@ -31,7 +31,8 @@ Open daarna de bestelpagina en kijk of alles klopt.
 2. Zet op een nieuwe rij het Gmail- of Google-adres bij `email` (met of zonder hoofdletters, dat maakt niet uit) en een naam bij `naam`.
 3. Zet `actief` op **TRUE**. De persoon kan nu inloggen; dat kan meteen.
 4. Weghalen: zet `actief` op **FALSE** (of verwijder de rij). Wie al ingelogd was, wordt bij de eerstvolgende actie uitgelogd.
-5. Zet nooit persoonlijke adressen in de repo of in een chat; ze horen alleen in de Sheet.
+5. iPad kwijt? Zet de persoon in `Keukenleden` op `actief` FALSE: die iPad komt er direct niet meer in. Wil je echt iedereen uitloggen, verwijder dan de scripteigenschap `SESSIE_GEHEIM` in Apps Script (Projectinstellingen); er komt vanzelf een nieuwe en iedereen moet opnieuw inloggen.
+6. Zet nooit persoonlijke adressen in de repo of in een chat; ze horen alleen in de Sheet.
 
 ## Betalingen afvinken
 1. Open de Tikkie-app of de Tikkie-pagina. Daar zie je wie betaald heeft.

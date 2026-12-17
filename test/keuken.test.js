@@ -17,35 +17,35 @@ const best = (extra) => Object.assign({
 }, extra);
 const maak = (o) => maakNepDeps(Object.assign({ edities: [editieRij()], menu, bestellingen: [best()] }, o));
 const sessies = new WeakMap();
-const sessieVan = (deps) => { if (!sessies.has(deps)) sessies.set(deps, behandelKeuken({ actie: 'keukenInloggen', idToken: 'lokaal' }, deps).sessie); return sessies.get(deps); };
+const sessieVan = (deps) => { if (!sessies.has(deps)) sessies.set(deps, behandelKeuken({ actie: 'keukenInloggen', idToken: 'lokaal.lokaal.lokaal' }, deps).sessie); return sessies.get(deps); };
 const doe = (actie, extra, deps) => behandelKeuken(Object.assign({ actie, sessie: sessieVan(deps) }, extra), deps);
 const rijVan = (deps, nummer) => deps.opgeslagen.filter((b) => b.nummer === nummer)[0];
 
 const bewijs = (extra) => Object.assign({ aud: 'client-nep', iss: 'https://accounts.google.com', email: 'Buur@Example.nl', email_verified: 'true', exp: String(Math.floor(new Date('2027-01-10T12:00:00Z').getTime() / 1000) + 3600), name: 'Buur' }, extra);
-const login = (deps, token) => behandelKeuken({ actie: 'keukenInloggen', idToken: token || 'lokaal' }, deps);
+const login = (deps, token) => behandelKeuken({ actie: 'keukenInloggen', idToken: token || 'lokaal.lokaal.lokaal' }, deps);
 const ALLE_ACTIES = [['keukenOverzicht', {}], ['keukenBetaald', { nummer: 'P-001', betaald: true }], ['keukenOven', { nummer: 'P-001' }], ['keukenOpgehaald', { nummer: 'P-001' }],
   ['keukenAnnuleer', { nummer: 'P-001' }], ['keukenToevoegen', { naam: 'Aad', kwartier: '17:00', pizzas: { margherita: 1 } }], ['keukenBedankt', {}]];
 
 test('inloggen: lid met een goed bewijs krijgt een sessie en naam; de sessie werkt', () => {
-  const deps = maak({ keukenleden: [{ email: 'buur@example.nl', naam: 'Buurman', actief: true }], bewijzen: { t1: bewijs() } });
-  const r = login(deps, 't1');
+  const deps = maak({ keukenleden: [{ email: 'buur@example.nl', naam: 'Buurman', actief: true }], bewijzen: { 't1.t.t': bewijs() } });
+  const r = login(deps, 't1.t.t');
   assert.equal(r.ok, true); assert.equal(r.naam, 'Buurman'); assert.equal(typeof r.sessie, 'string');
   assert.equal(behandelKeuken({ actie: 'keukenOverzicht', sessie: r.sessie }, deps).ok, true);
   assert.deepEqual(deps.logregels.map((l) => l.soort + ':' + l.melding), ['inloggen:ok']);
 });
 
 test('inloggen: e-mail wordt hoofdletter- en spatie-ongevoelig vergeleken; de naam valt terug op die van Google', () => {
-  const deps = maak({ keukenleden: [{ email: 'buur@example.nl', naam: '', actief: true }], bewijzen: { t1: bewijs({ email: ' BUUR@example.nl ' }) } });
-  const r = login(deps, 't1');
+  const deps = maak({ keukenleden: [{ email: 'buur@example.nl', naam: '', actief: true }], bewijzen: { 't1.t.t': bewijs({ email: ' BUUR@example.nl ' }) } });
+  const r = login(deps, 't1.t.t');
   assert.equal(r.ok, true); assert.equal(r.naam, 'Buur');
 });
 
 test('inloggen: geen lid, niet-actief lid, onbekend bewijs en slecht bewijs worden geweigerd; het e-mailadres staat niet in het log', () => {
-  const deps = maak({ keukenleden: [{ email: 'uit@example.nl', naam: 'Uit', actief: false }], bewijzen: { t1: bewijs(), t2: bewijs({ email: 'uit@example.nl' }), t3: bewijs({ aud: 'andere' }), t4: bewijs({ exp: '5' }) } });
-  assert.deepEqual(login(deps, 't1'), { ok: false, code: 'SESSIE', melding: 'Dit Google-account heeft geen toegang tot de keuken.' });
-  assert.equal(login(deps, 't2').melding, 'Dit Google-account heeft geen toegang tot de keuken.');
-  assert.equal(login(deps, 't3').code, 'SESSIE');
-  assert.match(login(deps, 't4').melding, /verlopen/);
+  const deps = maak({ keukenleden: [{ email: 'uit@example.nl', naam: 'Uit', actief: false }], bewijzen: { 't1.t.t': bewijs(), 't2.t.t': bewijs({ email: 'uit@example.nl' }), 't3.t.t': bewijs({ aud: 'andere' }), 't4.t.t': bewijs({ exp: '5' }) } });
+  assert.deepEqual(login(deps, 't1.t.t'), { ok: false, code: 'SESSIE', melding: 'Dit Google-account heeft geen toegang tot de keuken.' });
+  assert.equal(login(deps, 't2.t.t').melding, 'Dit Google-account heeft geen toegang tot de keuken.');
+  assert.equal(login(deps, 't3.t.t').code, 'SESSIE');
+  assert.match(login(deps, 't4.t.t').melding, /verlopen/);
   assert.equal(login(deps, 'onbekend').code, 'SESSIE');
   assert.equal(login(deps, '').code, 'SESSIE');
   assert.equal(behandelKeuken({ actie: 'keukenInloggen' }, deps).code, 'SESSIE');
@@ -54,9 +54,21 @@ test('inloggen: geen lid, niet-actief lid, onbekend bewijs en slecht bewijs word
   assert.ok(deps.logregels.some((l) => l.soort === 'inloggen' && l.melding === 'geweigerd'));
 });
 
-test('inloggen zonder OAuth-client-ID in de Sheet geeft FOUT', () => {
+test('inloggen zonder OAuth-client-ID in de Sheet geeft NIET_INGESTELD', () => {
   const deps = maak({ clientId: '' });
-  assert.equal(login(deps).code, 'FOUT');
+  assert.equal(login(deps).code, 'NIET_INGESTELD');
+});
+
+test('inloggen: een idToken van de verkeerde vorm of te lang gaat niet naar Google', () => {
+  const deps = maak();
+  let aanroepen = 0;
+  deps.haalInlogbewijs = () => { aanroepen++; return null; };
+  for (const t of ['a', 'a.b', 'a.b.c.d', 'a..c', 'a b.c.d', 'a.b.c!', 'x'.repeat(4100) + '.y.z', 42, null, {}]) {
+    assert.equal(behandelKeuken({ actie: 'keukenInloggen', idToken: t }, deps).code, 'SESSIE', String(t).slice(0, 10));
+  }
+  assert.equal(aanroepen, 0);
+  login(deps, 'aaa.bbb.ccc');
+  assert.equal(aanroepen, 1);
 });
 
 test('elke keukenactie zonder, met een foute, een gewijzigde of een verlopen sessie geeft SESSIE en verandert niets', () => {
@@ -266,7 +278,7 @@ test('logregels en foutantwoorden bevatten nooit dieetwens, naam, telefoon of e-
 
 test('routeerPost_: keuken-acties naar de keuken, rest naar bestellen', () => {
   const deps = maak();
-  const i = routeerPost_(JSON.stringify({ actie: 'keukenInloggen', idToken: 'lokaal' }), deps);
+  const i = routeerPost_(JSON.stringify({ actie: 'keukenInloggen', idToken: 'lokaal.lokaal.lokaal' }), deps);
   assert.equal(i.ok, true);
   const k = routeerPost_(JSON.stringify({ actie: 'keukenOverzicht', sessie: i.sessie }), deps);
   assert.equal(k.ok, true); assert.ok(k.kwartieren);
