@@ -1,0 +1,33 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="10 10 470 380" role="img" aria-label="Margherita-pizza met een punt eruit">
+  <!-- hele pizza, punt rechtsboven wordt weggelaten via clip -->
+  <defs>
+    <clipPath id="zonderPunt"><path d="M200 200 L400 -20 L400 140 L200 200 L400 260 L400 420 L-20 420 L-20 -20 L380 -20 Z"/></clipPath>
+    <clipPath id="punt"><path d="M200 200 L400 140 L400 260 Z"/></clipPath>
+  </defs>
+  <g clip-path="url(#zonderPunt)">
+    <circle cx="200" cy="200" r="185" fill="#E2A03A"/>
+    <circle cx="200" cy="200" r="150" fill="#C9361F"/>
+    <circle cx="200" cy="200" r="160" fill="none" stroke="#C9361F" stroke-width="6"/>
+    <g fill="#FFF6E2">
+      <ellipse cx="135" cy="120" rx="34" ry="28"/><ellipse cx="250" cy="105" rx="30" ry="25"/>
+      <ellipse cx="110" cy="235" rx="32" ry="27"/><ellipse cx="205" cy="285" rx="36" ry="29"/>
+      <ellipse cx="290" cy="300" rx="28" ry="24"/><ellipse cx="170" cy="190" rx="26" ry="22"/>
+      <ellipse cx="85" cy="165" rx="18" ry="15"/><ellipse cx="300" cy="205" rx="16" ry="13" transform="translate(-30 -10)"/>
+    </g>
+    <g fill="#3E8E41">
+      <path d="M150 95 q18 -16 36 0 q-18 16 -36 0z"/><path d="M255 150 q14 -18 34 -4 q-16 18 -34 4z"/>
+      <path d="M85 285 q18 -16 36 2 q-20 14 -36 -2z"/><path d="M215 220 q16 -14 32 2 q-16 14 -32 -2z"/>
+      <path d="M60 205 q14 -14 30 0 q-14 12 -30 0z"/><path d="M240 335 q16 -14 32 2 q-16 14 -32 -2z"/>
+    </g>
+  </g>
+  <!-- losse punt, iets naar buiten geschoven en gedraaid -->
+  <g transform="translate(70 -8) rotate(8 200 200)">
+    <g clip-path="url(#punt)">
+      <circle cx="200" cy="200" r="185" fill="#E2A03A"/>
+      <circle cx="200" cy="200" r="150" fill="#C9361F"/>
+      <ellipse cx="305" cy="190" rx="22" ry="18" fill="#FFF6E2"/>
+      <path d="M255 215 q16 -14 32 2 q-16 14 -32 -2z" fill="#3E8E41"/>
+    </g>
+    <path d="M200 200 L400 140 M200 200 L400 260" stroke="#163D2F" stroke-opacity=".25" stroke-width="2" fill="none"/>
+  </g>
+</svg>

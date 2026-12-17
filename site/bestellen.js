@@ -1,0 +1,308 @@
+// Bestelpagina: haalt de config op, toont menu en formulier, verstuurt de bestelling. Geen localStorage.
+(function () {
+  var config = null;
+  var aantallen = {}; // { pizzaId: aantal }
+  var gekozenKwartier = '';
+  var verstuurt = false;
+
+  function el(id) { return document.getElementById(id); }
+  function toon(id, waar) { el(id).hidden = !waar; }
+
+  function zetTekst(id, tekst) { el(id).textContent = tekst; }
+
+  function maakEl(naam, klasse, tekst) {
+    var e = document.createElement(naam);
+    if (klasse) e.className = klasse;
+    if (tekst !== undefined) e.textContent = tekst;
+    return e;
+  }
+
+  // '2027-01-23' -> 'zaterdag 23 januari'
+  function datumVoluit(iso) {
+    var m = /^(\d{4})-(\d{2})-(\d{2})$/.exec(String(iso || ''));
+    if (!m) return String(iso || '');
+    var d = new Date(Date.UTC(Number(m[1]), Number(m[2]) - 1, Number(m[3]), 12, 0, 0));
+    return new Intl.DateTimeFormat('nl-NL', { weekday: 'long', day: 'numeric', month: 'long', timeZone: 'UTC' }).format(d);
+  }
+
+  function tweeCijfers(n) { return ('0' + n).slice(-2); }
+
+  // eerste kwartier t/m einde van het laatste kwartier, uit de labels '17:15–17:30'
+  function afhaalVenster(kwartieren) {
+    if (!kwartieren.length) return '';
+    var van = kwartieren[0].label.split('–')[0];
+    var delen = kwartieren[kwartieren.length - 1].label.split('–');
+    var tot = delen.length > 1 ? delen[1] : delen[0];
+    return van + ' en ' + tot + ' uur';
+  }
+
+  function totaalAantal() {
+    var n = 0;
+    Object.keys(aantallen).forEach(function (id) { n += aantallen[id]; });
+    return n;
+  }
+
+  function totaalCenten() {
+    var c = 0;
+    config.menu.forEach(function (p) { c += (aantallen[p.id] || 0) * p.prijsCenten; });
+    return c;
+  }
+
+  function bestelbaar(p) { return typeof p.prijsCenten === 'number' && isFinite(p.prijsCenten); }
+
+  /* ---------- weergave ---------- */
+
+  function tekenMenu() {
+    var lijst = el('menu');
+    lijst.textContent = '';
+    config.menu.forEach(function (p) {
+      var li = maakEl('li', 'rij' + (p.uitgelicht ? ' uitgelicht' : '') + (bestelbaar(p) ? '' : ' onbestelbaar'));
+      var tekst = maakEl('div', 'rij-tekst');
+      tekst.appendChild(maakEl('div', 'rij-naam', p.naam));
+      if (p.omschrijving) tekst.appendChild(maakEl('div', 'rij-omschrijving', p.omschrijving));
+      li.appendChild(tekst);
+      li.appendChild(maakEl('div', 'rij-prijs', bestelbaar(p) ? centenNaarTekst(p.prijsCenten) : '–'));
+
+      var teller = maakEl('div', 'rij-teller');
+      var min = maakEl('button', 'teller-knop', '−');
+      min.type = 'button';
+      min.setAttribute('aria-label', 'Eén ' + p.naam + ' minder');
+      var aantal = maakEl('span', 'teller-aantal', '0');
+      aantal.id = 'aantal-' + p.id;
+      aantal.setAttribute('role', 'status');
+      aantal.setAttribute('aria-label', 'Aantal ' + p.naam);
+      var plus = maakEl('button', 'teller-knop', '+');
+      plus.type = 'button';
+      plus.id = 'plus-' + p.id;
+      plus.setAttribute('aria-label', 'Eén ' + p.naam + ' meer');
+      min.id = 'min-' + p.id;
+      if (!bestelbaar(p)) { min.disabled = true; plus.disabled = true; }
+      min.addEventListener('click', function () { wijzig(p.id, -1); });
+      plus.addEventListener('click', function () { wijzig(p.id, 1); });
+      teller.appendChild(min); teller.appendChild(aantal); teller.appendChild(plus);
+      li.appendChild(teller);
+      lijst.appendChild(li);
+    });
+    ververs();
+  }
+
+  function wijzig(id, delta) {
+    var nu = aantallen[id] || 0;
+    var nieuw = nu + delta;
+    if (nieuw < 0) return;
+    if (delta > 0 && totaalAantal() >= config.editie.maxPerBestelling) {
+      toonFout('pizzas', 'Je kunt maximaal ' + config.editie.maxPerBestelling + ' pizza\'s per bestelling bestellen.');
+      return;
+    }
+    wisFout('pizzas');
+    if (nieuw === 0) delete aantallen[id]; else aantallen[id] = nieuw;
+    ververs();
+  }
+
+  function ververs() {
+    var totaal = totaalAantal();
+    var max = config.editie.maxPerBestelling;
+    config.menu.forEach(function (p) {
+      zetTekst('aantal-' + p.id, String(aantallen[p.id] || 0));
+      el('min-' + p.id).disabled = !bestelbaar(p) || !(aantallen[p.id] > 0);
+      el('plus-' + p.id).disabled = !bestelbaar(p) || totaal >= max;
+    });
+    zetTekst('totaal', centenNaarTekst(totaalCenten()));
+    tekenKwartieren();
+  }
+
+  function tekenKwartieren() {
+    var rij = el('kwartieren');
+    var nodig = Math.max(1, totaalAantal());
+    var kiesbaar = false;
+    rij.textContent = '';
+    config.kwartieren.forEach(function (k) {
+      var past = k.vrij >= nodig;
+      if (past) kiesbaar = true;
+      if (gekozenKwartier === k.kwartier && !past) gekozenKwartier = '';
+      var label = maakEl('label', 'kwartier-keuze');
+      var invoer = document.createElement('input');
+      invoer.type = 'radio'; invoer.name = 'kwartier'; invoer.value = k.kwartier;
+      invoer.disabled = !past; invoer.checked = gekozenKwartier === k.kwartier;
+      invoer.addEventListener('change', function () { gekozenKwartier = k.kwartier; wisFout('kwartier'); });
+      var tekst = maakEl('span', '', k.label.replace('–', ' – '));
+      if (!past) tekst.title = 'Te vol voor ' + nodig + (nodig === 1 ? ' pizza' : ' pizza\'s');
+      label.appendChild(invoer); label.appendChild(tekst);
+      rij.appendChild(label);
+    });
+    var hint = el('kwartier-hint');
+    if (!kiesbaar) {
+      hint.textContent = totaalAantal() > 1 ? 'Er is geen kwartier meer met plek voor zoveel pizza\'s. Probeer minder pizza\'s te bestellen.' : 'Helaas, alle kwartieren zijn vol.';
+      hint.hidden = false;
+    } else if (config.kwartieren.some(function (k) { return k.vrij < nodig; })) {
+      hint.textContent = 'Doorgestreepte kwartieren hebben geen plek meer voor jouw bestelling.';
+      hint.hidden = false;
+    } else {
+      hint.hidden = true;
+    }
+  }
+
+  function toonFout(veld, tekst) {
+    var p = el('fout-' + veld);
+    if (!p) return;
+    p.textContent = tekst; p.hidden = false;
+    var invoer = el(veld);
+    if (invoer && invoer.setAttribute) invoer.setAttribute('aria-invalid', 'true');
+  }
+  function wisFout(veld) {
+    var p = el('fout-' + veld);
+    if (p) { p.hidden = true; p.textContent = ''; }
+    var invoer = el(veld);
+    if (invoer && invoer.removeAttribute) invoer.removeAttribute('aria-invalid');
+  }
+  function wisAlleFouten() {
+    ['pizzas', 'dieetwens', 'naam', 'email', 'telefoon', 'kwartier', 'algemeen'].forEach(wisFout);
+    toon('melding-vol', false);
+  }
+
+  function toonFouten(fouten) {
+    var eerste = null;
+    ['pizzas', 'naam', 'email', 'telefoon', 'kwartier', 'dieetwens'].forEach(function (veld) {
+      if (fouten[veld]) {
+        toonFout(veld, fouten[veld]);
+        if (!eerste) eerste = veld;
+      }
+    });
+    var overig = Object.keys(fouten).filter(function (v) { return ['pizzas', 'naam', 'email', 'telefoon', 'kwartier', 'dieetwens'].indexOf(v) === -1; });
+    if (overig.length) toonFout('algemeen', fouten[overig[0]]);
+    if (eerste) {
+      var doel = el(eerste) || el('kwartieren');
+      var boven = (eerste === 'kwartier' || eerste === 'pizzas' ? el('fout-' + eerste) : doel);
+      if (boven.scrollIntoView) boven.scrollIntoView({ block: 'center' });
+      if (eerste !== 'kwartier' && eerste !== 'pizzas' && doel.focus) doel.focus({ preventScroll: true });
+    }
+  }
+
+  function toonStatus(tekst) {
+    var s = el('status');
+    s.textContent = tekst; s.hidden = !tekst;
+  }
+  function toonContactFout(tekst, contact) {
+    var p = el('status-fout');
+    p.textContent = '';
+    p.appendChild(document.createTextNode(tekst));
+    if (contact) {
+      p.appendChild(document.createTextNode(' Mail naar '));
+      var a = document.createElement('a');
+      a.href = 'mailto:' + contact; a.textContent = contact; a.style.color = 'inherit';
+      p.appendChild(a);
+      p.appendChild(document.createTextNode('.'));
+    }
+    p.hidden = false;
+  }
+
+  /* ---------- opstarten ---------- */
+
+  function toonConfig(c) {
+    config = c;
+    config.menu = c.menu || [];
+    config.kwartieren = c.kwartieren || [];
+    var e = c.editie;
+    zetTekst('feit-wanneer', datumVoluit(e.datum));
+    zetTekst('feit-afhalen', afhaalVenster(config.kwartieren));
+    zetTekst('feit-waar', e.adres || '');
+    toon('feiten', true);
+    if (e.titel) document.title = e.titel + ' – Pizza Westvaartpark';
+    toonStatus('');
+    if (!e.open) {
+      toonStatus('Bestellen is gesloten.');
+      toon('bestel', false);
+      return;
+    }
+    toon('bestel', true);
+    tekenMenu();
+  }
+
+  function laad() {
+    Api.haalConfig().then(function (c) {
+      if (!c || !c.ok) {
+        toonStatus('');
+        toonContactFout('Er ging iets mis bij het laden van de pagina.', c && c.contact);
+        return;
+      }
+      if (!c.editie) {
+        toonStatus('Er is nu geen pizza-avond gepland.');
+        return;
+      }
+      toonConfig(c);
+    }).catch(function () {
+      toonStatus('');
+      toonContactFout('De pagina kon niet geladen worden. Controleer je verbinding en probeer het opnieuw.');
+    });
+  }
+
+  /* ---------- bestellen ---------- */
+
+  function verzoek() {
+    return {
+      actie: 'bestellen',
+      naam: el('naam').value, email: el('email').value, telefoon: el('telefoon').value,
+      kwartier: gekozenKwartier, pizzas: JSON.parse(JSON.stringify(aantallen)), dieetwens: el('dieetwens').value
+    };
+  }
+
+  function zetVerstuurt(waar) {
+    verstuurt = waar;
+    var knop = el('bestelknop');
+    knop.disabled = waar;
+    knop.textContent = waar ? 'Even geduld…' : 'Bestellen';
+  }
+
+  function toonBedankt(a) {
+    zetTekst('bedankt-nummer', a.nummer);
+    zetTekst('bedankt-kwartier', a.kwartierLabel.replace('–', ' – ') + ' uur');
+    zetTekst('bedankt-adres', a.adres || '');
+    zetTekst('bedankt-totaal', a.totaalTekst);
+    var link = el('tikkie');
+    link.textContent = 'Betaal ' + a.totaalTekst + ' met Tikkie';
+    if (a.tikkieUrl) { link.href = a.tikkieUrl; link.hidden = false; } else { link.hidden = true; }
+    zetTekst('tikkie-uitleg', 'Zet je naam of ' + a.nummer + ' erbij.');
+    toon('bestel', false);
+    toon('bedankt', true);
+    var b = el('bedankt');
+    b.focus({ preventScroll: true });
+    b.scrollIntoView({ block: 'start' });
+  }
+
+  function verwerk(a) {
+    if (a && a.ok) { toonBedankt(a); return; }
+    var code = a && a.code;
+    if (code === 'ONGELDIG') { toonFouten(a.fouten || {}); return; }
+    if (code === 'GESLOTEN') {
+      toon('bestel', false);
+      toonStatus('Bestellen is gesloten.');
+      window.scrollTo(0, 0);
+      return;
+    }
+    if (code === 'VOL') {
+      if (a.kwartieren) config.kwartieren = a.kwartieren;
+      gekozenKwartier = '';
+      var melding = el('melding-vol');
+      melding.textContent = 'Dat kwartier is net vol geraakt. Kies een ander kwartier.';
+      melding.hidden = false;
+      tekenKwartieren();
+      melding.scrollIntoView({ block: 'center' });
+      return;
+    }
+    toonFout('algemeen', 'Er ging iets mis, je bestelling is niet verstuurd.' + (a && a.contact ? ' Mail naar ' + a.contact + '.' : ''));
+  }
+
+  function verstuur(ev) {
+    ev.preventDefault();
+    if (verstuurt) return;
+    wisAlleFouten();
+    zetVerstuurt(true);
+    Api.stuur(verzoek()).then(verwerk).catch(function () {
+      toonFout('algemeen', 'De verbinding is weggevallen. Je bestelling is niet verstuurd; probeer het opnieuw.');
+    }).then(function () { zetVerstuurt(false); });
+  }
+
+  el('formulier').addEventListener('submit', verstuur);
+  ['naam', 'email', 'telefoon', 'dieetwens'].forEach(function (v) { el(v).addEventListener('input', function () { wisFout(v); }); });
+  laad();
+})();

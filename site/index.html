@@ -1,0 +1,111 @@
+<!DOCTYPE html>
+<html lang="nl">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Pizza Westvaartpark – bestel je pizza</title>
+  <meta name="description" content="Authentieke Napolitaanse pizza's, gebakken door je buren Rienk en Edwin. Bestel vooraf en kies je ophaalkwartier.">
+  <meta name="theme-color" content="#163D2F">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@400;500;600;700&family=Shrikhand&display=swap" rel="stylesheet">
+  <link rel="icon" type="image/svg+xml" href="afbeeldingen/pizza.svg">
+  <link rel="stylesheet" href="stijl.css">
+</head>
+<body>
+  <header class="kop">
+    <div class="kop-tekst">
+      <h1><span class="kop-groot">Pizza</span><span class="kop-groot kop-tweede">Westvaartpark</span></h1>
+      <p class="intro">Authentieke Napolitaanse pizza's, gebakken door je buren Rienk en Edwin.</p>
+      <dl class="feiten" id="feiten" hidden>
+        <div><dt>Wanneer</dt><dd id="feit-wanneer"></dd></div>
+        <div><dt>Afhalen tussen</dt><dd id="feit-afhalen"></dd></div>
+        <div><dt>Waar</dt><dd id="feit-waar"></dd></div>
+      </dl>
+    </div>
+    <img class="kop-pizza" src="afbeeldingen/pizza.svg" alt="" width="470" height="380">
+  </header>
+
+  <main>
+    <p id="status" class="melding melding-info" role="status">Even laden…</p>
+    <p id="status-fout" class="melding melding-fout" role="alert" hidden></p>
+
+    <div id="bestel" hidden>
+      <h2 class="band">Pizza's van Rienk en Edwin</h2>
+      <form id="formulier" novalidate>
+        <section class="menu" aria-labelledby="menu-kop">
+          <h3 id="menu-kop" class="verborgen">Kies je pizza's</h3>
+          <ul id="menu" class="menu-lijst"></ul>
+          <p class="allergie">Allergie? Geef het door bij je bestelling.</p>
+          <p id="fout-pizzas" class="veldfout" role="alert" hidden></p>
+        </section>
+
+        <section class="velden" aria-labelledby="gegevens-kop">
+          <h2 id="gegevens-kop" class="kleinkop">Jouw bestelling</h2>
+
+          <div class="veld">
+            <label for="dieetwens">Dieetwens of allergie <span class="optioneel">(optioneel)</span></label>
+            <p class="hulp" id="dieetwens-hulp">Echte dieetwens of allergie? Verder passen we niets aan.</p>
+            <textarea id="dieetwens" name="dieetwens" rows="2" maxlength="200" aria-describedby="dieetwens-hulp fout-dieetwens"></textarea>
+            <p id="fout-dieetwens" class="veldfout" role="alert" hidden></p>
+          </div>
+          <div class="veld">
+            <label for="naam">Naam</label>
+            <input id="naam" name="naam" type="text" autocomplete="name" maxlength="80" aria-describedby="fout-naam">
+            <p id="fout-naam" class="veldfout" role="alert" hidden></p>
+          </div>
+          <div class="veld">
+            <label for="email">E-mailadres</label>
+            <input id="email" name="email" type="email" autocomplete="email" inputmode="email" aria-describedby="fout-email">
+            <p id="fout-email" class="veldfout" role="alert" hidden></p>
+          </div>
+          <div class="veld">
+            <label for="telefoon">Mobiel nummer</label>
+            <input id="telefoon" name="telefoon" type="tel" autocomplete="tel" inputmode="tel" placeholder="06 12345678" aria-describedby="fout-telefoon">
+            <p id="fout-telefoon" class="veldfout" role="alert" hidden></p>
+          </div>
+
+          <fieldset class="veld kwartieren" aria-describedby="fout-kwartier">
+            <legend>Ophaalkwartier</legend>
+            <div id="kwartieren" class="kwartier-rij"></div>
+            <p id="kwartier-hint" class="hulp" hidden></p>
+            <p id="fout-kwartier" class="veldfout" role="alert" hidden></p>
+          </fieldset>
+
+          <p id="melding-vol" class="melding melding-waarschuwing" role="alert" hidden></p>
+
+          <div class="totaal" aria-live="polite">
+            <span>Totaal</span><strong id="totaal">€ 0,00</strong>
+          </div>
+          <button id="bestelknop" class="knop knop-geel" type="submit">Bestellen</button>
+          <p id="fout-algemeen" class="veldfout" role="alert" hidden></p>
+        </section>
+      </form>
+    </div>
+
+    <section id="bedankt" class="bedankt" hidden aria-labelledby="bedankt-kop" tabindex="-1">
+      <h2 id="bedankt-kop" class="band band-klein">Bedankt voor je bestelling!</h2>
+      <div class="bedankt-inhoud">
+        <p class="nummer-label">Je bestelnummer</p>
+        <p class="nummer" id="bedankt-nummer"></p>
+        <dl class="feiten feiten-bedankt">
+          <div><dt>Ophalen</dt><dd id="bedankt-kwartier"></dd></div>
+          <div><dt>Waar</dt><dd id="bedankt-adres"></dd></div>
+          <div><dt>Totaal</dt><dd id="bedankt-totaal"></dd></div>
+        </dl>
+        <a id="tikkie" class="knop knop-geel knop-groot" href="#" target="_blank" rel="noopener"></a>
+        <p class="hulp" id="tikkie-uitleg"></p>
+        <p class="hulp">Je ontvangt ook een bevestiging per e-mail.</p>
+      </div>
+    </section>
+  </main>
+
+  <footer class="voet"><p>Met een knipoog van je buren aan de Palmkool.</p></footer>
+
+  <script src="config.js"></script>
+  <script src="regels/hulp.js"></script>
+  <script src="regels/geld.js"></script>
+  <script src="api.js"></script>
+  <script src="bestellen.js"></script>
+</body>
+</html>
