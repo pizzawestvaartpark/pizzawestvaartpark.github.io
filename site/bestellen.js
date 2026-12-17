@@ -53,20 +53,11 @@
 
   function bestelbaar(p) { return typeof p.prijsCenten === 'number' && isFinite(p.prijsCenten); }
 
-  // Het maximum is een stopknop van de organisator; de bezoeker ziet nooit hoeveel er nog is, alleen 'op' (resterend 0).
-  function resterend() { return typeof config.resterend === 'number' ? config.resterend : null; }
+  // Het maximum is een stopknop van de organisator; de bezoeker krijgt nooit een aantal te zien, alleen 'op' (uitverkocht).
+  function uitverkocht() { return config.uitverkocht === true; }
 
-  // Hoeveel pizza's mag deze bestelling hoogstens bevatten. Bij wijzigen telt de eigen oude bestelling niet mee in 'resterend',
-  // maar de bestelling zelf mag altijd blijven zoals ze is.
-  function limiet() {
-    var l = config.editie.maxPerBestelling;
-    var r = resterend();
-    if (r !== null) {
-      if (modus === 'wijzig' && wijzigOpties && wijzigOpties.origineel) r = Math.max(r, wijzigOpties.origineel.aantal);
-      l = Math.min(l, r);
-    }
-    return l;
-  }
+  // Hoeveel pizza's mag deze bestelling hoogstens bevatten: alleen de rem per bestelling; de server bewaakt de rest.
+  function limiet() { return config.editie.maxPerBestelling; }
 
   function kwartierPast(k, nodig) {
     if (k.vrij >= nodig) return true;
@@ -92,7 +83,8 @@
       if (p.dieet === 'vegan' || p.dieet === 'vega') naamRegel.appendChild(maakEl('span', 'dieet-label dieet-' + p.dieet, p.dieet));
       tekst.appendChild(naamRegel);
       if (p.omschrijving) tekst.appendChild(maakEl('div', 'rij-omschrijving', p.omschrijving));
-      if (p.allergenen && p.allergenen.length) tekst.appendChild(maakEl('div', 'rij-allergenen', 'Bevat: ' + p.allergenen.join(', ')));
+      if (p.allergenenOnzeker === true) tekst.appendChild(maakEl('div', 'rij-allergenen', 'Allergenen: vraag het ons'));
+      else if (p.allergenen && p.allergenen.length) tekst.appendChild(maakEl('div', 'rij-allergenen', 'Bevat: ' + p.allergenen.join(', ')));
       li.appendChild(tekst);
       li.appendChild(maakEl('div', 'rij-prijs', bestelbaar(p) ? centenNaarTekst(p.prijsCenten) : '–'));
 
@@ -255,7 +247,7 @@
       toon('bestel', false);
       return;
     }
-    if (resterend() === 0) { toonUitverkocht(); return; }
+    if (uitverkocht() && modus !== 'wijzig') { toonUitverkocht(); return; }
     toon('bestel', true);
     tekenMenu();
   }
@@ -332,10 +324,10 @@
       return;
     }
     if (code === 'UITVERKOCHT') {
-      config.resterend = typeof a.resterend === 'number' ? a.resterend : 0;
-      if (config.resterend === 0 && modus === 'nieuw') { toonUitverkocht(); window.scrollTo(0, 0); return; }
+      config.uitverkocht = a.uitverkocht === true;
+      if (config.uitverkocht && modus === 'nieuw') { toonUitverkocht(); window.scrollTo(0, 0); return; }
       var m = el('melding-vol');
-      m.textContent = config.resterend === 0 ? 'Helaas, de pizza\'s zijn op.' : 'Helaas, er zijn niet genoeg pizza\'s meer voor deze bestelling. Kies er minder.';
+      m.textContent = config.uitverkocht ? 'Helaas, de pizza\'s zijn op.' : 'Er zijn niet genoeg pizza\'s meer voor deze bestelling. Kies er minder.';
       m.hidden = false;
       tekenMenu(); // houdt de gekozen aantallen; 'plus' wordt begrensd door de nieuwe grens
       m.scrollIntoView({ block: 'center' });

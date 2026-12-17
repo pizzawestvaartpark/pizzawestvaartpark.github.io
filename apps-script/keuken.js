@@ -43,8 +43,10 @@ function keukenInloggen_(verzoek, deps) {
   return { ok: true, sessie: maakSessie(controle.email, deps.nu().getTime(), deps.geheim, deps.hmac), naam: lid.naam || controle.naam || '' };
 }
 
-function keukenPizzaNaam_(pizzas, id) {
+// Naam uit het menu; valt terug op de receptnaam (pizza van het menu gehaald) en pas dan op de id.
+function keukenPizzaNaam_(pizzas, id, recepten) {
   var naam = id;
+  (recepten || []).forEach(function (r) { if (r.id === id && r.naam) naam = r.naam; });
   (pizzas || []).forEach(function (p) { if (p.id === id && p.naam) naam = p.naam; });
   return naam;
 }
@@ -55,7 +57,7 @@ function keukenWhatsapp_(b, editie) {
 }
 
 // -> overzicht voor het keukenscherm; zie het ontwerp. Geannuleerde bestellingen tellen niet mee, maar blijven zichtbaar.
-function keukenOverzicht_(editie, pizzas, bestellingen) {
+function keukenOverzicht_(editie, pizzas, bestellingen, recepten) {
   var bezet = bezetting(bestellingen);
   var lijst = kwartieren(editie);
   bestellingen.forEach(function (b) { if (lijst.indexOf(b.kwartier) === -1) lijst.push(b.kwartier); });
@@ -66,7 +68,7 @@ function keukenOverzicht_(editie, pizzas, bestellingen) {
   gesorteerd.forEach(function (b) {
     var actief = b.status !== 'geannuleerd';
     var k = perKwartier[b.kwartier] || (perKwartier[b.kwartier] = { teMaken: {}, bestellingen: [] });
-    var regels = Object.keys(b.pizzas || {}).map(function (id) { return { naam: keukenPizzaNaam_(pizzas, id), aantal: b.pizzas[id] }; });
+    var regels = Object.keys(b.pizzas || {}).map(function (id) { return { naam: keukenPizzaNaam_(pizzas, id, recepten), aantal: b.pizzas[id] }; });
     if (actief) {
       // teMaken: alleen wat nog gebakken moet worden
       if (b.status === 'besteld') regels.forEach(function (r) { k.teMaken[r.naam] = (k.teMaken[r.naam] || 0) + r.aantal; });
@@ -103,7 +105,7 @@ function keukenLeegOverzicht_() {
 function keukenVers_(deps) {
   var actief = leesActief_(deps);
   if (!actief) return keukenLeegOverzicht_();
-  return keukenOverzicht_(actief.editie, actief.pizzas, deps.opslag.bestellingen(actief.editie.editie));
+  return keukenOverzicht_(actief.editie, actief.pizzas, deps.opslag.bestellingen(actief.editie.editie), actief.recepten);
 }
 
 function keukenZoek_(bestellingen, nummer) {

@@ -686,6 +686,19 @@ var Beheer = (function () {
       avonden.appendChild(lijst);
       var nieuw = knop('+ Nieuwe avond', '', function () { bewerk = { nieuw: true, editie: null }; avondenBericht.wis(); tekenAvonden(); });
       avonden.appendChild(nieuw);
+      if ((data.edities || []).some(function (x) { return x.actief; })) {
+        var uit = knop('Zet uit (geen actieve avond)', '', zetUit);
+        uit.classList.add('kk-knop-uit');
+        avonden.appendChild(uit);
+      }
+    }
+    function zetUit() {
+      avondenBericht.wis();
+      vraag({ actie: 'beheerGeenActief' }).then(function (a) {
+        if (!a) return;
+        if (a.ok) { data = a; tekenAvonden(); avondenBericht.zet('Er is nu geen actieve avond: buren kunnen niet bestellen.', 'succes'); return; }
+        avondenBericht.zet(foutTekst(a), 'fout');
+      });
     }
     function zetActief(e) {
       avondenBericht.wis();

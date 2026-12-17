@@ -4,7 +4,7 @@
 // Logregels bevatten alleen soort 'beheer' + actie + id (nooit e-mailadressen van leden of interesse).
 // Vereist: alle bestanden in regels/, sjablonen.js, publiek.js, sessie.js, keuken.js (keukenSessieLid_, keukenMail_, keukenPizzaNaam_).
 
-var BEHEER_ACTIES_ = ['beheerLees', 'beheerEditieOpslaan', 'beheerEditieActief', 'beheerReceptOpslaan', 'beheerReceptActief',
+var BEHEER_ACTIES_ = ['beheerLees', 'beheerEditieOpslaan', 'beheerEditieActief', 'beheerGeenActief', 'beheerReceptOpslaan', 'beheerReceptActief',
   'beheerIngredientOpslaan', 'beheerIngredientVerwijderen', 'beheerMenuOpslaan', 'beheerLidOpslaan', 'beheerLidActief',
   'beheerInteresseLijst', 'keukenDashboard', 'keukenHerinner'];
 
@@ -92,7 +92,7 @@ function beheerLees_(deps, lid) {
       rec.recepten.forEach(function (x) { if (x.id === id) vol = x; });
       var volgorde = leesGetal(r.volgorde, null);
       regels.push({
-        id: id, naam: tekstCel_(r.naam) || (vol ? vol.naam : id), prijsCenten: euroNaarCenten(r.prijs), uitgelicht: leesJaNee(r.uitgelicht, false),
+        id: id, naam: vol ? vol.naam : (tekstCel_(r.naam) || id), prijsCenten: euroNaarCenten(r.prijs), uitgelicht: leesJaNee(r.uitgelicht, false),
         actief: leesJaNee(r.actief, false), volgorde: volgorde, receptBekend: vol !== null, _index: index
       });
     });
@@ -228,6 +228,16 @@ function beheerEditieActief_(verzoek, deps, lid) {
   if (!leesJaNee(doel.actief, false)) deps.opslag.werkRijBij('Edities', { editie: id }, { actief: true });
   beheerLog_(deps, 'beheerEditieActief', id);
   return beheerVers_(deps, lid, { opgeslagen: id });
+}
+
+// Zet alle avonden uit: geen actieve avond (de keuken blijft gewoon bereikbaar, de bestelpagina toont dan niets).
+function beheerGeenActief_(deps, lid) {
+  beheerRijen_(deps, 'Edities').forEach(function (x) {
+    var code = tekstCel_(x.editie);
+    if (code !== '' && leesJaNee(x.actief, false)) deps.opslag.werkRijBij('Edities', { editie: code }, { actief: false });
+  });
+  beheerLog_(deps, 'beheerGeenActief', '');
+  return beheerVers_(deps, lid, {});
 }
 
 // ---- recepten en ingrediënten ----
@@ -464,9 +474,7 @@ function beheerInteresseLijst_(deps) {
 // ---- dashboard ----
 
 function beheerPizzaNaam_(actief, id) {
-  var naam = keukenPizzaNaam_(actief.pizzas, id);
-  if (naam === id) (actief.recepten || []).forEach(function (r) { if (r.id === id && r.naam) naam = r.naam; });
-  return naam;
+  return keukenPizzaNaam_(actief.pizzas, id, actief.recepten);
 }
 
 function keukenDashboard_(deps) {
@@ -573,6 +581,7 @@ function behandelBeheer(verzoek, deps) {
     return deps.metSlot(function () {
       if (actie === 'beheerEditieOpslaan') return beheerEditieOpslaan_(verzoek, deps, lid);
       if (actie === 'beheerEditieActief') return beheerEditieActief_(verzoek, deps, lid);
+      if (actie === 'beheerGeenActief') return beheerGeenActief_(deps, lid);
       if (actie === 'beheerReceptOpslaan') return beheerReceptOpslaan_(verzoek, deps, lid);
       if (actie === 'beheerReceptActief') return beheerReceptActief_(verzoek, deps, lid);
       if (actie === 'beheerIngredientOpslaan') return beheerIngredientOpslaan_(verzoek, deps, lid);

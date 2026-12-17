@@ -25,7 +25,7 @@ test('allergenenTekst', () => {
 
 test('leesIngredienten: sleutel, eenheid, allergenen in EU-volgorde', () => {
   const { lijst, meldingen } = leesIngredienten([ing({ ingredient: '  Basilicumpesto ', eenheid: 'g', allergenen: 'noten, melk' })]);
-  assert.deepEqual(lijst, [{ ingredient: 'Basilicumpesto', sleutel: 'basilicumpesto', eenheid: 'g', allergenen: ['melk', 'noten'] }]);
+  assert.deepEqual(lijst, [{ ingredient: 'Basilicumpesto', sleutel: 'basilicumpesto', eenheid: 'g', allergenen: ['melk', 'noten'], opmerking: '' }]);
   assert.deepEqual(meldingen, []);
 });
 test('leesIngredienten: onbekend allergeen, dubbel en leeg geven meldingen', () => {
@@ -114,13 +114,13 @@ const recs = () => leesRecepten([
 
 test('menuUitRecepten: vult naam, omschrijving, categorie, dieet en allergenen uit het recept', () => {
   const { pizzas, meldingen } = menuUitRecepten([menurij({ prijs: '9,50', uitgelicht: true })], recs(), '2027-01');
-  assert.deepEqual(pizzas, [{ id: 'margherita', naam: 'Margherita', omschrijving: 'tomaat', prijsCenten: 950, uitgelicht: true, categorie: 'Klassiek', dieet: 'vega', allergenen: ['gluten', 'melk'] }]);
+  assert.deepEqual(pizzas, [{ id: 'margherita', naam: 'Margherita', omschrijving: 'tomaat', prijsCenten: 950, uitgelicht: true, categorie: 'Klassiek', dieet: 'vega', allergenen: ['gluten', 'melk'], allergenenOnzeker: false }]);
   assert.deepEqual(meldingen, []);
 });
-test('menuUitRecepten: eigen naam/omschrijving in de menurij wint', () => {
-  const { pizzas } = menuUitRecepten([menurij({ naam: 'Mijn Marg', omschrijving: 'eigen' })], recs(), '2027-01');
-  assert.equal(pizzas[0].naam, 'Mijn Marg');
-  assert.equal(pizzas[0].omschrijving, 'eigen');
+test('menuUitRecepten: bij een bestaand recept gelden naam en omschrijving van het recept, niet die van de menurij (I-1)', () => {
+  const { pizzas } = menuUitRecepten([menurij({ naam: 'Oude flyernaam', omschrijving: 'oude flyertekst' })], recs(), '2027-01');
+  assert.equal(pizzas[0].naam, 'Margherita');
+  assert.equal(pizzas[0].omschrijving, 'tomaat');
   assert.equal(pizzas[0].categorie, 'Klassiek');
 });
 test('menuUitRecepten: id zonder recept houdt eigen tekst, geen allergenen, melding', () => {
@@ -129,6 +129,7 @@ test('menuUitRecepten: id zonder recept houdt eigen tekst, geen allergenen, meld
   assert.equal(pizzas[0].naam, 'Oude pizza');
   assert.equal(pizzas[0].omschrijving, 'ouderwets');
   assert.deepEqual(pizzas[0].allergenen, []);
+  assert.equal(pizzas[0].allergenenOnzeker, true);
   assert.equal(pizzas[0].prijsCenten, 900);
   assert.equal(meldingen.length, 1);
   assert.match(meldingen[0], /oud/);
@@ -147,4 +148,17 @@ test('menuUitRecepten: hergebruikt leesMenu (editie, actief, volgorde, prijs-mel
 });
 test('menuUitRecepten: lege invoer', () => {
   assert.deepEqual(menuUitRecepten(undefined, undefined, '2027-01'), { pizzas: [], meldingen: [] });
+});
+
+test('allergenenOnzeker: onbekend ingrediënt, "etiket controleren" en lege receptregels maken het recept onzeker (I-2)', () => {
+  const ingr = leesIngredienten([
+    ing({ ingredient: 'pizzadeeg' }), ing({ ingredient: 'salami', allergenen: '', opmerking: 'Etiket controleren' }), ing({ ingredient: 'basilicum', allergenen: '', opmerking: 'vers' })]).lijst;
+  const { recepten } = leesRecepten([
+    recept({ id: 'ok', ingredienten: 'pizzadeeg 1; basilicum 2' }),
+    recept({ id: 'typo', ingredienten: 'pizzadeeg 1; mozarella 100' }),
+    recept({ id: 'etiket', ingredienten: 'pizzadeeg 1; salami 50' }),
+    recept({ id: 'leeg', ingredienten: '' })], ingr);
+  assert.deepEqual(recepten.map((r) => [r.id, r.allergenenOnzeker]), [['ok', false], ['typo', true], ['etiket', true], ['leeg', true]]);
+  const { pizzas } = menuUitRecepten([menurij({ id: 'etiket' }), menurij({ id: 'ok', volgorde: 2 })], recepten, '2027-01');
+  assert.deepEqual(pizzas.map((p) => p.allergenenOnzeker), [true, false]);
 });

@@ -52,6 +52,12 @@ function menuVoorPagina_(pizzas) {
   });
 }
 
+// Publiek alleen ja/nee: het exacte aantal blijft intern (resterendePizzas).
+function uitverkochtVan_(editie, bestellingen) {
+  var r = resterendePizzas(editie, bestellingen);
+  return r !== null && r <= 0;
+}
+
 // siteUrl uit tabblad Instellingen; '' als die ontbreekt of niet te lezen is.
 function siteUrlVan_(deps) {
   try { return deps.opslag.instelling('siteUrl') || ''; } catch (e) { return ''; }
@@ -98,7 +104,7 @@ function behandelGet(params, deps) {
       },
       menu: menuVoorPagina_(actief.pizzas),
       kwartieren: kwartierLijst_(e, bestellingen),
-      resterend: resterendePizzas(e, bestellingen)
+      uitverkocht: uitverkochtVan_(e, bestellingen)
     };
   } catch (fout) {
     meldFout_(deps, 'Fout bij ophalen van de pagina', fout);
@@ -175,7 +181,7 @@ function bestel_(invoer, deps) {
   var resterend = resterendePizzas(e, bestaand);
   if (resterend !== null && b.aantal > resterend) {
     veiligLog_(deps, 'uitverkocht', '', 'Bestelling van ' + b.aantal + ' pizza\'s geweigerd: nog ' + resterend + ' beschikbaar');
-    return { ok: false, code: 'UITVERKOCHT', resterend: resterend };
+    return { ok: false, code: 'UITVERKOCHT', uitverkocht: resterend === 0 };
   }
   if (aantalVanDezeBuur_(bestaand, b) >= BESTEL_MAX_PER_CONTACT_) {
     veiligLog_(deps, 'dubbel', '', 'Bestelling geweigerd: al twee bestellingen op dit telefoonnummer of e-mailadres');

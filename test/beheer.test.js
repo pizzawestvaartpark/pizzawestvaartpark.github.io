@@ -36,7 +36,7 @@ const doe = (actie, extra, deps) => behandelBeheer(Object.assign({ actie, sessie
 const tab = (deps, naam) => deps.opslag.rijen(naam);
 const rij = (deps, naam, veld, waarde) => tab(deps, naam).filter((r) => String(r[veld]) === waarde)[0];
 
-const ALLE = [['beheerLees', {}], ['beheerEditieOpslaan', { editie: editieRij() }], ['beheerEditieActief', { editie: '2027-03' }], ['beheerReceptOpslaan', { recept: {} }],
+const ALLE = [['beheerLees', {}], ['beheerEditieOpslaan', { editie: editieRij() }], ['beheerEditieActief', { editie: '2027-03' }], ['beheerGeenActief', {}], ['beheerReceptOpslaan', { recept: {} }],
   ['beheerReceptActief', { id: 'salami', actief: false }], ['beheerIngredientOpslaan', { ingredient: {} }], ['beheerIngredientVerwijderen', { ingredient: 'basilicum' }],
   ['beheerMenuOpslaan', { editie: '2027-01', regels: [] }], ['beheerLidOpslaan', { lid: { email: 'x@example.nl' } }], ['beheerLidActief', { email: 'twee@example.nl', actief: false }],
   ['beheerInteresseLijst', {}], ['keukenDashboard', {}], ['keukenHerinner', {}]];
@@ -159,6 +159,28 @@ test('beheerEditieOpslaan: fouten per veld in het Nederlands en niets opgeslagen
   ['datum', 'bestellenTot', 'eersteKwartier', 'laatsteKwartier', 'hardeGrens', 'tikkieUrl', 'adres', 'contactEmail', 'maxPizzas', 'maxPerBestelling'].forEach((v) => assert.equal(typeof r.fouten[v], 'string', v));
   assert.match(r.fouten.tikkieUrl, /https/);
   assert.equal(JSON.stringify(deps.tabellen.Edities), voor);
+});
+
+test('beheerGeenActief: zet alle avonden uit; daarna is er geen actieve avond en blijft de keuken bereikbaar', () => {
+  const deps = maak();
+  const r = doe('beheerGeenActief', {}, deps);
+  assert.equal(r.ok, true); assert.equal(r.actieveEditie, null);
+  assert.equal(tab(deps, 'Edities').filter((e) => e.actief).length, 0);
+  assert.equal(doe('keukenDashboard', {}, deps).editie, null);
+  assert.equal(doe('beheerGeenActief', {}, deps).ok, true); // idempotent
+});
+
+test('beheerLees: menurij met recept toont de receptnaam, ook als de menurij een oude naam heeft (I-1)', () => {
+  const deps = maak({ menu: [Object.assign({}, menu[0], { naam: 'Oude flyernaam' })] });
+  assert.equal(doe('beheerLees', {}, deps).menu['2027-01'][0].naam, 'Margherita');
+});
+
+test('keukenDashboard en overzicht: pizza die van het menu is gehaald toont de receptnaam, anders de id (M-7)', () => {
+  const deps = maak({ bestellingen: [best({ pizzas: { salami: 1, onbekend: 1 }, aantal: 2 })] });
+  const d = doe('keukenDashboard', {}, deps);
+  assert.deepEqual(d.perPizza.map((p) => p.naam).sort(), ['Salami', 'onbekend']);
+  const o = behandelKeuken({ actie: 'keukenOverzicht', sessie: sessieVan(deps) }, deps);
+  assert.deepEqual(o.kwartieren.filter((k) => k.bestellingen.length)[0].bestellingen[0].pizzas.map((p) => p.naam).sort(), ['Salami', 'onbekend']);
 });
 
 test('beheerEditieActief: precies één editie actief', () => {

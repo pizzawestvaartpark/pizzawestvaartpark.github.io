@@ -83,7 +83,7 @@ function eigenBekijken_(invoer, deps) {
     // zonder de eigen bestelling: die komt vrij zodra de koper wijzigt
     menu: menuVoorPagina_(t.actief.pizzas),
     kwartieren: kwartierLijst_(e, t.anderen),
-    resterend: resterendePizzas(e, t.anderen)
+    uitverkocht: uitverkochtVan_(e, t.anderen)
   };
 }
 
@@ -118,7 +118,7 @@ function eigenWijzigen_(invoer, deps) {
   var resterend = resterendePizzas(e, t.anderen);
   if (resterend !== null && n.aantal > resterend && !kleiner) {
     veiligLog_(deps, 'uitverkocht', b.nummer, 'Wijziging geweigerd: nog ' + resterend + ' pizza\'s beschikbaar');
-    return { ok: false, code: 'UITVERKOCHT', resterend: resterend };
+    return { ok: false, code: 'UITVERKOCHT', uitverkocht: resterend === 0 };
   }
   if (!(kleiner && n.kwartier === b.kwartier) && !pastInKwartier(e, bezetting(t.anderen), n.kwartier, n.aantal, 'zacht')) {
     veiligLog_(deps, 'vol', b.nummer, 'Wijziging geweigerd: kwartier ' + n.kwartier + ' is vol voor ' + n.aantal + ' pizza\'s');

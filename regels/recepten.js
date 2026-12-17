@@ -64,7 +64,7 @@ function leesIngredienten(rijen) {
     onbekend.forEach(function (s) {
       meldingen.push('Ingrediënt "' + naam + '" heeft een onbekend allergeen "' + s + '"; dat is genegeerd.');
     });
-    lijst.push({ ingredient: naam, sleutel: sleutel, eenheid: tekstCel_(rij.eenheid), allergenen: allergenen });
+    lijst.push({ ingredient: naam, sleutel: sleutel, eenheid: tekstCel_(rij.eenheid), allergenen: allergenen, opmerking: tekstCel_(rij.opmerking) });
   });
   return { lijst: lijst, meldingen: meldingen };
 }
@@ -112,12 +112,15 @@ function leesRecepten(rijen, ingredienten) {
     var geparst = parseIngredientRegels(rij.ingredienten);
     geparst.meldingen.forEach(function (m) { meldingen.push('Recept "' + naam + '": ' + m); });
     var sleutels = [];
+    var onzeker = geparst.regels.length === 0;
     geparst.regels.forEach(function (regel) {
       var bekend = perSleutel[ingredientSleutel_(regel.ingredient)];
       if (!bekend) {
+        onzeker = true;
         meldingen.push('Recept "' + naam + '": ingrediënt "' + regel.ingredient + '" staat niet in de ingrediëntenlijst.');
         return;
       }
+      if (/etiket controleren/i.test(bekend.opmerking || '')) onzeker = true;
       bekend.allergenen.forEach(function (s) { sleutels.push(s); });
     });
     recepten.push({
@@ -128,14 +131,16 @@ function leesRecepten(rijen, ingredienten) {
       omschrijving: tekstCel_(rij.omschrijving),
       regels: geparst.regels,
       allergenen: sorteerAllergenen_(sleutels),
+      allergenenOnzeker: onzeker,
       actief: leesJaNee(rij.actief, true)
     });
   });
   return { recepten: recepten, meldingen: meldingen };
 }
 
-// Menu van een editie, aangevuld met receptgegevens. Gebruikt leesMenu voor prijs, volgorde en actief.
-// -> { pizzas: [{ id, naam, omschrijving, prijsCenten, uitgelicht, categorie, dieet, allergenen }], meldingen }
+// Menu van een editie, aangevuld met receptgegevens. Bestaat er een recept met dezelfde id, dan gelden altijd de naam en omschrijving van het recept;
+// de tekst in de Menu-rij telt alleen voor rijen zonder recept. Gebruikt leesMenu voor prijs, volgorde en actief.
+// -> { pizzas: [{ id, naam, omschrijving, prijsCenten, uitgelicht, categorie, dieet, allergenen, allergenenOnzeker }], meldingen }
 function menuUitRecepten(menuRijen, recepten, editieCode) {
   var basis = leesMenu(menuRijen, editieCode);
   var meldingen = basis.meldingen.slice();
@@ -146,7 +151,7 @@ function menuUitRecepten(menuRijen, recepten, editieCode) {
     var r = Object.prototype.hasOwnProperty.call(perId, p.id) ? perId[p.id] : null;
     if (!r) {
       meldingen.push('Pizza "' + p.id + '" staat op het menu maar niet in het receptenboek; de eigen tekst wordt gebruikt, zonder allergenen.');
-      pizzas.push({ id: p.id, naam: p.naam || p.id, omschrijving: p.omschrijving, prijsCenten: p.prijsCenten, uitgelicht: p.uitgelicht, categorie: '', dieet: '', allergenen: [] });
+      pizzas.push({ id: p.id, naam: p.naam || p.id, omschrijving: p.omschrijving, prijsCenten: p.prijsCenten, uitgelicht: p.uitgelicht, categorie: '', dieet: '', allergenen: [], allergenenOnzeker: true });
       return;
     }
     if (!r.actief) {
@@ -155,13 +160,14 @@ function menuUitRecepten(menuRijen, recepten, editieCode) {
     }
     pizzas.push({
       id: p.id,
-      naam: p.naam || r.naam,
-      omschrijving: p.omschrijving || r.omschrijving,
+      naam: r.naam,
+      omschrijving: r.omschrijving,
       prijsCenten: p.prijsCenten,
       uitgelicht: p.uitgelicht,
       categorie: r.categorie,
       dieet: r.dieet,
-      allergenen: r.allergenen.slice()
+      allergenen: r.allergenen.slice(),
+      allergenenOnzeker: !!r.allergenenOnzeker
     });
   });
   return { pizzas: pizzas, meldingen: meldingen };

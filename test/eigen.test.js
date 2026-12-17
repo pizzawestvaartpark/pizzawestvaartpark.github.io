@@ -41,7 +41,7 @@ test('bekijken: eigen bestelling met menu, kwartieren zonder de eigen bestelling
   assert.equal(r.bestelling.kwartier, '17:15'); assert.equal(r.bestelling.totaalTekst, '€ 18,00'); assert.equal(r.bestelling.dieetwens, 'notenallergie');
   assert.equal(r.kanWijzigen, true); assert.equal(r.editie.open, true);
   assert.equal(r.kwartieren.find((x) => x.kwartier === '17:15').vrij, 20); // de eigen 2 pizza's tellen niet mee
-  assert.equal(r.resterend, null);
+  assert.equal(r.uitverkocht, false); assert.equal('resterend' in r, false);
   assert.deepEqual(r.menu[0].allergenen, ['Gluten']);
   const tekst = JSON.stringify(r);
   assert.ok(!tekst.includes('jan@example.nl') && !tekst.includes('0612345678') && !tekst.includes(k.sleutel));
@@ -136,8 +136,8 @@ test('maximum per avond: wijzigen telt de eigen oude bestelling niet mee; boven 
   const k = bestel(deps, { pizzas: { margherita: 3 } });
   post(invoer({ pizzas: { margherita: 1 }, email: 'ander@example.nl', telefoon: '0655555555', kwartier: '17:00' }), deps);
   // totaal 4 van 5; eigen 3 -> maximaal 4 eigen
-  assert.equal(eigen('eigenBekijken', k, {}, deps).resterend, 4);
-  assert.deepEqual(eigen('eigenWijzigen', k, { pizzas: { margherita: 5 } }, deps), { ok: false, code: 'UITVERKOCHT', resterend: 4 });
+  assert.equal('resterend' in eigen('eigenBekijken', k, {}, deps), false);
+  assert.deepEqual(eigen('eigenWijzigen', k, { pizzas: { margherita: 5 } }, deps), { ok: false, code: 'UITVERKOCHT', uitverkocht: false });
   assert.equal(rij(deps, k.nummer).aantal, 3);
   assert.equal(eigen('eigenWijzigen', k, { pizzas: { margherita: 4 } }, deps).ok, true);
 });

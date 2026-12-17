@@ -120,7 +120,7 @@
     var begin = { pizzas: {}, kwartier: b.kwartier, dieetwens: b.dieetwens };
     b.pizzas.forEach(function (p) { begin.pizzas[p.id] = p.aantal; });
     B.toon('eigen', false);
-    B.startWijzigen({ editie: huidig.editie, menu: huidig.menu, kwartieren: huidig.kwartieren, resterend: huidig.resterend }, begin, {
+    B.startWijzigen({ editie: huidig.editie, menu: huidig.menu, kwartieren: huidig.kwartieren, uitverkocht: huidig.uitverkocht }, begin, {
       origineel: { aantal: b.aantal, kwartier: b.kwartier },
       verstuur: function (data) {
         return Api.stuur({ actie: 'eigenWijzigen', nummer: nummer, sleutel: sleutelBest, pizzas: data.pizzas, kwartier: data.kwartier, dieetwens: data.dieetwens });

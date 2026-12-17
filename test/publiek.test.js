@@ -247,19 +247,21 @@ const recepten = [
 const maakR = (o) => maak(Object.assign({ ingredienten, recepten, instellingen: { siteUrl: SITE } }, o));
 const sleutelUitMail = (mail) => /sleutel=([A-Za-z0-9_-]+)/.exec(mail.html)[1];
 
-test('config met receptenboek: categorie, dieet en allergenen (labels) per pizza; resterend null zonder maximum', () => {
+test('config met receptenboek: categorie, dieet en allergenen (labels) per pizza; uitverkocht false zonder maximum', () => {
   const r = behandelGet({ actie: 'config' }, maakR());
-  assert.deepEqual(r.menu[0], { id: 'margherita', naam: 'Margherita', omschrijving: 'Tomaat', prijsCenten: 900, uitgelicht: false, categorie: 'Klassiek', dieet: 'vega', allergenen: ['Gluten', 'Melk'] });
+  assert.deepEqual(r.menu[0], { id: 'margherita', naam: 'Margherita', omschrijving: 'Tomaat, mozzarella', prijsCenten: 900, uitgelicht: false, categorie: 'Klassiek', dieet: 'vega', allergenen: ['Gluten', 'Melk'], allergenenOnzeker: false });
   assert.equal(r.menu[1].categorie, 'Kinderen');
-  assert.equal(r.resterend, null);
+  assert.equal(r.uitverkocht, false);
+  assert.equal('resterend' in r, false);
 });
 
-test('config: resterend telt niet-geannuleerde pizza\'s mee; nooit onder 0', () => {
+test('config: uitverkocht telt niet-geannuleerde pizza\'s mee; geen aantal publiek', () => {
   const b = (nummer, aantal, status) => ({ editie: '2027-01', nummer, kwartier: '17:00', aantal, status });
   const deps = maakR({ edities: [editieRij({ maxPizzas: 10 })], bestellingen: [b('P-001', 4, 'besteld'), b('P-002', 3, 'geannuleerd')] });
-  assert.equal(behandelGet({ actie: 'config' }, deps).resterend, 6);
+  assert.equal(behandelGet({ actie: 'config' }, deps).uitverkocht, false);
+  assert.equal('resterend' in behandelGet({ actie: 'config' }, deps), false);
   const vol = maakR({ edities: [editieRij({ maxPizzas: 3 })], bestellingen: [b('P-001', 4, 'besteld')] });
-  assert.equal(behandelGet({ actie: 'config' }, vol).resterend, 0);
+  assert.equal(behandelGet({ actie: 'config' }, vol).uitverkocht, true);
 });
 
 test('menuregel zonder recept: eigen tekst, geen allergenen, wel een instellingsmelding (quattro-formaggi)', () => {
@@ -288,6 +290,7 @@ test('Review Focus 3: typfout in een ingrediëntenregel geeft een melding, geen 
   assert.equal(r.ok, true);
   assert.equal(r.menu.length, 2);
   assert.ok(deps.logregels.some((l) => l.soort === 'instelling' && l.melding.includes('mozarella')));
+  assert.equal(r.menu.filter((p) => p.allergenenOnzeker).length, 1); // het recept met de typfout
 });
 
 test('kapot of ontbrekend receptenboek breekt de bestelpagina niet (menu valt terug op eigen tekst)', () => {
@@ -298,6 +301,7 @@ test('kapot of ontbrekend receptenboek breekt de bestelpagina niet (menu valt te
   assert.equal(r.ok, true);
   assert.equal(r.menu.length, 2);
   assert.deepEqual(r.menu[0].allergenen, []);
+  assert.equal(r.menu[0].allergenenOnzeker, true);
   assert.ok(deps.logregels.some((l) => l.soort === 'instelling' && /installeer/.test(l.melding)));
 });
 
@@ -305,12 +309,12 @@ test('UITVERKOCHT: meer dan resterend wordt geweigerd binnen het slot, precies r
   const deps = maakR({ edities: [editieRij({ maxPizzas: 3 })] });
   let slot = 0; const metSlot = deps.metSlot; deps.metSlot = (fn) => { slot++; return metSlot(fn); };
   const te = post(invoer({ pizzas: { margherita: 2, bambini: 2 } }), deps);
-  assert.deepEqual(te, { ok: false, code: 'UITVERKOCHT', resterend: 3 });
+  assert.deepEqual(te, { ok: false, code: 'UITVERKOCHT', uitverkocht: false });
   assert.equal(deps.opgeslagen.length, 0);
   assert.equal(slot, 1);
   assert.equal(post(invoer({ pizzas: { margherita: 3 } }), deps).ok, true);
   const nul = post(invoer({ pizzas: { margherita: 1 }, email: 'ander@example.nl', telefoon: '0655555555' }), deps);
-  assert.deepEqual(nul, { ok: false, code: 'UITVERKOCHT', resterend: 0 });
+  assert.deepEqual(nul, { ok: false, code: 'UITVERKOCHT', uitverkocht: true });
   assert.equal(deps.opgeslagen.length, 1);
 });
 
