@@ -228,7 +228,7 @@ function zorgVoorKolommen_(blad, naam) {
 function opslagObjecten_(naam) {
   var kolommen = kolommenVan_(naam);
   var waarden = opslagBlad_(naam).getDataRange().getValues();
-  return waarden.slice(1).map(function (rij) { return rijNaarObject_(kolommen, rij); });
+  return waarden.slice(1).map(function (rij) { return objectUitSheetRij_(kolommen, rij); });
 }
 
 function maakRijen_(tabblad) {

@@ -121,7 +121,12 @@ test('de sessiecontrole zelf neemt geen slot en de sessie bevat geen e-mailadres
 
 test('geen actieve editie en onbekende actie', () => {
   const geen = maak({ edities: [editieRij({ actief: false })] });
-  assert.equal(doe('keukenOverzicht', {}, geen).ok, false);
+  const o = doe('keukenOverzicht', {}, geen);
+  assert.equal(o.ok, true); assert.equal(o.editie, null); assert.deepEqual(o.kwartieren, []); assert.deepEqual(o.nietBetaald, []);
+  assert.deepEqual(o.totalen, { bestellingen: 0, pizzas: 0, ontvangenCenten: 0, openCenten: 0 });
+  [['keukenBetaald', { nummer: 'P-001', betaald: true }], ['keukenOven', { nummer: 'P-001' }], ['keukenOpgehaald', { nummer: 'P-001' }], ['keukenAnnuleer', { nummer: 'P-001' }],
+    ['keukenToevoegen', { naam: 'Aad', kwartier: '17:00', pizzas: { margherita: 1 } }], ['keukenBedankt', {}]]
+    .forEach(([a, x]) => assert.equal(doe(a, x, geen).code, 'GEEN_EDITIE', a));
   assert.equal(doe('keukenIets', {}, maak()).code, 'ONGELDIG');
 });
 

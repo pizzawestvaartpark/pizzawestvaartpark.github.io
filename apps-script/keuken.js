@@ -95,9 +95,14 @@ function keukenOverzicht_(editie, pizzas, bestellingen) {
   };
 }
 
+// Zonder actieve avond is de keuken gewoon open: een leeg overzicht (editie null).
+function keukenLeegOverzicht_() {
+  return { ok: true, editie: null, titel: '', datum: '', kwartieren: [], nietBetaald: [], totalen: { bestellingen: 0, pizzas: 0, ontvangenCenten: 0, openCenten: 0 } };
+}
+
 function keukenVers_(deps) {
   var actief = leesActief_(deps);
-  if (!actief) return { ok: false, code: 'GEEN_EDITIE' };
+  if (!actief) return keukenLeegOverzicht_();
   return keukenOverzicht_(actief.editie, actief.pizzas, deps.opslag.bestellingen(actief.editie.editie));
 }
 
@@ -232,10 +237,9 @@ function behandelKeuken(verzoek, deps) {
     if (verzoek.actie === 'keukenInloggen') return keukenInloggen_(verzoek, deps);
     var sessieFout = keukenControleerSessie_(verzoek, deps);
     if (sessieFout) return sessieFout;
-    var actief = leesActief_(deps);
-    if (!actief) return { ok: false, code: 'GEEN_EDITIE' };
     var actie = verzoek.actie;
     if (actie === 'keukenOverzicht') return keukenVers_(deps);
+    if (!leesActief_(deps)) return { ok: false, code: 'GEEN_EDITIE' };
     if (actie === 'keukenBedankt') return keukenBedankt_(deps); // neemt zelf het slot, alleen waar nodig
     return deps.metSlot(function () {
       if (actie === 'keukenBetaald') return keukenBetaald_(verzoek, deps);

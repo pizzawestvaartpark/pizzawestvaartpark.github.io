@@ -198,7 +198,7 @@ test('beheerReceptOpslaan: validatie van id, naam, categorie, dieet en ingredië
   const deps = maak();
   const r = doe('beheerReceptOpslaan', { nieuw: true, recept: { id: 'Margherita', naam: '', categorie: 'Pasta', dieet: 'pesco', ingredienten: '' } }, deps);
   assert.equal(r.code, 'ONGELDIG');
-  ['id', 'naam', 'categorie', 'dieet', 'ingredienten'].forEach((v) => assert.equal(typeof r.fouten[v], 'string', v));
+  ['id', 'naam', 'dieet', 'ingredienten'].forEach((v) => assert.equal(typeof r.fouten[v], 'string', v));
   assert.equal(doe('beheerReceptOpslaan', { nieuw: true, recept: { id: 'margherita', naam: 'x', categorie: 'Klassiek', ingredienten: 'basilicum 1' } }, deps).fouten.id, 'Dit id bestaat al.');
   assert.equal(doe('beheerReceptOpslaan', { recept: { id: 'bestaat-niet', naam: 'x', categorie: 'Klassiek', ingredienten: 'basilicum 1' } }, deps).code, 'ONBEKEND');
   assert.equal(tab(deps, 'Recepten').length, 2);
@@ -381,7 +381,40 @@ test('keukenDashboard: zonder maximum is maximum null; zonder bestellingen geen 
   const deps = maak({ edities: [editieRij({ maxPizzas: '' })], bestellingen: [] });
   const d = doe('keukenDashboard', {}, deps);
   assert.equal(d.maximum, null); assert.equal(d.resterend, null); assert.equal(d.drukstKwartier, null); assert.equal(d.verkocht, 0); assert.deepEqual(d.inkooplijst, []);
-  assert.equal(doe('keukenDashboard', {}, maak({ edities: [editieRij({ actief: false })] })).code, 'GEEN_EDITIE');
+  const geen = doe('keukenDashboard', {}, maak({ edities: [editieRij({ actief: false })] }));
+  assert.equal(geen.ok, true); assert.equal(geen.editie, null); assert.equal(geen.verkocht, 0); assert.equal(geen.maximum, null);
+  assert.deepEqual([geen.perPizza, geen.perKwartier, geen.inkooplijst], [[], [], []]); assert.equal(geen.drukstKwartier, null);
+});
+
+test('zonder actieve editie werken alle beheeracties; categorie is optioneel', () => {
+  const deps = maak({ edities: [editieRij({ actief: false })] });
+  const l = doe('beheerLees', {}, deps);
+  assert.equal(l.ok, true); assert.equal(l.actieveEditie, null);
+  assert.equal(doe('beheerReceptOpslaan', { nieuw: true, recept: { id: 'zonder-cat', naam: 'Z', dieet: '', ingredienten: 'basilicum 1' } }, deps).ok, true);
+  assert.equal(rij(deps, 'Recepten', 'id', 'zonder-cat').categorie, '');
+  doe('beheerReceptOpslaan', { recept: { id: 'salami', naam: 'Salami', ingredienten: 'pizzadeeg 1' } }, deps);
+  assert.equal(rij(deps, 'Recepten', 'id', 'salami').categorie, 'Klassiek');
+  assert.equal(doe('beheerEditieActief', { editie: '2027-01' }, deps).actieveEditie, '2027-01');
+  assert.equal(doe('beheerInteresseLijst', {}, deps).ok, true);
+  assert.equal(doe('beheerMenuOpslaan', { editie: '2027-01', regels: [{ id: 'salami', prijs: '9' }] }, deps).ok, true);
+  assert.equal(doe('beheerLidOpslaan', { lid: { email: 'x@example.nl', naam: 'X' } }, deps).ok, true);
+  assert.equal(doe('keukenHerinner', {}, maak({ edities: [editieRij({ actief: false })] })).code, 'GEEN_EDITIE');
+});
+
+test('beheerEditieActief weigert een editie met fouten; keukenHerinner weigert een niet-tekst nummer', () => {
+  const deps = maak({ edities: [editieRij(), editieRij({ editie: '2027-03', actief: false, tikkieUrl: '', adres: '' })] });
+  const r = doe('beheerEditieActief', { editie: '2027-03' }, deps);
+  assert.equal(r.code, 'ONGELDIG'); assert.equal(typeof r.fouten.tikkieUrl, 'string'); assert.equal(typeof r.fouten.adres, 'string');
+  assert.deepEqual(tab(deps, 'Edities').map((e) => e.actief), [true, false]);
+  [5, [], {}, true].forEach((n) => assert.equal(doe('keukenHerinner', { nummer: n }, deps).code, 'ONGELDIG'));
+  assert.equal(deps.verstuurd.length, 0);
+  assert.equal(doe('keukenHerinner', { nummer: null }, deps).verstuurd, 1);
+});
+
+test('maxPizzas leeg = geen maximum bij opslaan en in het dashboard', () => {
+  const deps = maak();
+  doe('beheerEditieOpslaan', { editie: editieRij({ maxPizzas: null }) }, deps);
+  assert.equal(doe('keukenDashboard', {}, deps).maximum, null);
 });
 
 // ---- herinnering ----

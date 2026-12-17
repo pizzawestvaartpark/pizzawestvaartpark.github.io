@@ -139,6 +139,17 @@ var BEHEER_EDITIE_MELDINGEN_ = [
   [/laatste kwartier ligt/, 'laatsteKwartier'], [/harde grens/, 'hardeGrens'], [/Tikkie/, 'tikkieUrl'], [/^Het adres ontbreekt/, 'adres'], [/e-mailadres/, 'contactEmail']
 ];
 
+// valideerEditie-meldingen -> { veld: melding }
+function beheerMeldingenNaarFouten_(meldingen) {
+  var fouten = {};
+  meldingen.forEach(function (melding) {
+    var veld = 'algemeen';
+    BEHEER_EDITIE_MELDINGEN_.forEach(function (t) { if (veld === 'algemeen' && t[0].test(melding)) veld = t[1]; });
+    if (!fouten[veld]) fouten[veld] = melding;
+  });
+  return fouten;
+}
+
 function beheerGetal_(w, min) {
   if (typeof w === 'boolean' || w === null || w === undefined || String(w).trim() === '') return null;
   var n = leesGetal(w, null);
@@ -173,11 +184,8 @@ function beheerEditieRij_(inv) {
   if (kopie.zachteGrens === null) kopie.zachteGrens = 20;
   if (kopie.hardeGrens === null) kopie.hardeGrens = 30;
   var e = leesEditie(kopie);
-  valideerEditie(e).forEach(function (melding) {
-    var veld = 'algemeen';
-    BEHEER_EDITIE_MELDINGEN_.forEach(function (t) { if (veld === 'algemeen' && t[0].test(melding)) veld = t[1]; });
-    if (!fouten[veld]) fouten[veld] = melding;
-  });
+  var gemapt = beheerMeldingenNaarFouten_(valideerEditie(e));
+  Object.keys(gemapt).forEach(function (k) { if (!fouten[k]) fouten[k] = gemapt[k]; });
   return { rij: rij, fouten: fouten };
 }
 
@@ -207,14 +215,17 @@ function beheerEditieOpslaan_(verzoek, deps, lid) {
 function beheerEditieActief_(verzoek, deps, lid) {
   var id = beheerTekst_(verzoek.editie);
   var rijen = beheerRijen_(deps, 'Edities');
-  var gevonden = rijen.some(function (x) { return tekstCel_(x.editie) === id && id !== ''; });
-  if (!gevonden) return { ok: false, code: 'ONBEKEND' };
+  var doel = null;
+  rijen.forEach(function (x) { if (doel === null && id !== '' && tekstCel_(x.editie) === id) doel = x; });
+  if (!doel) return { ok: false, code: 'ONBEKEND' };
+  var meldingen = valideerEditie(leesEditie(doel));
+  if (meldingen.length) return beheerOngeldig_(beheerMeldingenNaarFouten_(meldingen));
+  // eerst de andere uit, dan deze aan: lezers buiten het slot zien nooit twee actieve avonden
   rijen.forEach(function (x) {
     var code = tekstCel_(x.editie);
-    if (code === '') return;
-    var moet = code === id;
-    if (leesJaNee(x.actief, false) !== moet) deps.opslag.werkRijBij('Edities', { editie: code }, { actief: moet });
+    if (code !== '' && code !== id && leesJaNee(x.actief, false)) deps.opslag.werkRijBij('Edities', { editie: code }, { actief: false });
   });
+  if (!leesJaNee(doel.actief, false)) deps.opslag.werkRijBij('Edities', { editie: id }, { actief: true });
   beheerLog_(deps, 'beheerEditieActief', id);
   return beheerVers_(deps, lid, { opgeslagen: id });
 }
@@ -276,8 +287,9 @@ function beheerReceptOpslaan_(verzoek, deps, lid) {
   var naam = beheerTekst_(inv.naam);
   if (naam === '') fouten.naam = 'Vul een naam in.';
   else if (naam.length > 80) fouten.naam = 'De naam is te lang (hoogstens 80 tekens).';
-  var categorie = beheerTekst_(inv.categorie);
-  if (BEHEER_CATEGORIEEN_.indexOf(categorie) === -1) fouten.categorie = 'Kies Klassiek, Deluxe special of Kinderen.';
+  // categorieën worden niet meer gebruikt: optioneel; leeg laten bewaart een bestaande waarde
+  var categorie = inv.categorie === undefined || inv.categorie === null ? (bestaand ? tekstCel_(bestaand.categorie) : '') : beheerTekst_(inv.categorie);
+  if (categorie.length > 40) fouten.categorie = 'De categorie is te lang (hoogstens 40 tekens).';
   var dieet = beheerTekst_(inv.dieet).toLowerCase();
   if (BEHEER_DIETEN_.indexOf(dieet) === -1) fouten.dieet = 'Kies vegan, vega of laat leeg.';
   var omschrijving = beheerTekst_(inv.omschrijving);
@@ -459,7 +471,12 @@ function beheerPizzaNaam_(actief, id) {
 
 function keukenDashboard_(deps) {
   var actief = leesActief_(deps);
-  if (!actief) return { ok: false, code: 'GEEN_EDITIE' };
+  if (!actief) {
+    return {
+      ok: true, editie: null, titel: '', datum: '', bijgewerktOp: deps.nu().toISOString(), bestellingen: 0, verkocht: 0, maximum: null, resterend: null,
+      omzetCenten: 0, ontvangenCenten: 0, openCenten: 0, perPizza: [], perKwartier: [], drukstKwartier: null, inkooplijst: [], deegballen: 0
+    };
+  }
   var e = actief.editie;
   var alle = deps.opslag.bestellingen(e.editie);
   var levend = alle.filter(function (b) { return b.status !== 'geannuleerd'; });
@@ -502,6 +519,7 @@ function keukenHerinner_(verzoek, deps) {
   var actief = leesActief_(deps);
   if (!actief) return { ok: false, code: 'GEEN_EDITIE' };
   var e = actief.editie;
+  if (verzoek.nummer !== undefined && verzoek.nummer !== null && typeof verzoek.nummer !== 'string') return beheerOngeldig_({ nummer: 'Geef een bestelnummer als tekst.' });
   var nummer = typeof verzoek.nummer === 'string' ? verzoek.nummer.trim() : '';
   var nu = deps.nu();
   var teVersturen = deps.metSlot(function () {
@@ -520,8 +538,12 @@ function keukenHerinner_(verzoek, deps) {
   if (teVersturen === null) return { ok: false, code: 'ONBEKEND' };
   var mislukt = [];
   teVersturen.forEach(function (g) {
-    var mail = sjabloonHerinnering(g.b, e);
-    if (!keukenMail_(deps, mail, g.b.email, g.b.nummer)) mislukt.push(g);
+    try {
+      if (!keukenMail_(deps, sjabloonHerinnering(g.b, e), g.b.email, g.b.nummer)) mislukt.push(g);
+    } catch (fout) {
+      meldFout_(deps, 'Herinnering voor ' + g.b.nummer + ' mislukt', fout);
+      mislukt.push(g);
+    }
   });
   if (mislukt.length) {
     deps.metSlot(function () {
