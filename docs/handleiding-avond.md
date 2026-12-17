@@ -1,0 +1,57 @@
+# Handleiding pizza-avond (voor Rienk en Edwin)
+
+## Voor de avond: de Sheet invullen
+Open de Google Sheet van de pizza-avond. Je werkt in twee tabbladen.
+
+**Tabblad Edities** (één rij per avond)
+- `titel`, `datum`, `adres` (Palmkool 31) en `contactEmail`.
+- `eersteKwartier` en `laatsteKwartier`: wanneer mensen kunnen afhalen (bijvoorbeeld 17:00 en 19:15).
+- `bestellenTot`: tot wanneer er besteld kan worden.
+- `tikkieUrl`: de link van de open Tikkie. Plak hem daar. Begint met `https://`.
+- `keukenPin`: de pincode voor het keukenscherm. Kies een eigen code.
+- `zachteGrens` en `hardeGrens`: hoeveel pizza's per kwartier (normaal 20 en 30). `maxPerBestelling`: normaal 8.
+- Zet `actief` op **TRUE**. Er mag maar één rij actief zijn.
+
+**Tabblad Menu** (één rij per pizza)
+- `naam`, `omschrijving` en `prijs` in euro's (`9` of `9,50`).
+- `uitgelicht` TRUE geeft de pizza een geel vlak (de bambini).
+- `actief` FALSE haalt een pizza van het menu.
+- `volgorde`: het cijfer bepaalt de volgorde.
+- Het veld `editie` moet bij elke pizza dezelfde code zijn als in het tabblad Edities.
+
+Open daarna de bestelpagina en kijk of alles klopt.
+
+## Het keukenscherm op de iPad
+1. Open in Safari: `https://pizzawestvaartpark.github.io/keuken.html`
+2. Tik op het deelicoon (vierkantje met pijl) en dan op **Zet op beginscherm**. Daarna kun je hem openen als een app.
+3. Voer de pincode in. Vijf keer fout in tien minuten? Dan blokkeert het scherm even. Wacht en probeer opnieuw.
+4. Zet de iPad op de lader en zet de automatische vergrendeling uit (Instellingen, Beeldscherm en helderheid).
+
+## Betalingen afvinken
+1. Open de Tikkie-app of de Tikkie-pagina. Daar zie je wie betaald heeft.
+2. Tik in het keukenscherm op **Nog niet betaald**. Je ziet een lijst.
+3. Zoek de naam en het bedrag uit de Tikkie in de lijst. Of gebruik het bestelnummer (P-001) als de betaler dat erbij zette.
+4. Tik op **Betaald** bij die bestelling. Klopt het toch niet? Tik op **Toch niet betaald**.
+
+## Wat de knoppen doen
+- **Betaald** / **Toch niet betaald**: zet het vinkje voor betaling aan of uit.
+- **Gaat de oven in**: de bestelling staat nu in de oven.
+- **Opgehaald**: de buur heeft de pizza's meegenomen.
+- **Annuleer**: de bestelling vervalt. Je moet even bevestigen.
+- **Nog niet betaald**: toont alleen wie nog niet betaald heeft.
+- **Bestelling toevoegen**: voor iemand die ter plekke bestelt of belt. Kies pizza's en een kwartier.
+- **Bedankmail naar iedereen**: zie hieronder.
+
+Bovenaan staan de totalen: aantal bestellingen, pizza's, ontvangen en nog open bedrag.
+
+## De bedankmail
+De dag erna: druk op **Bedankmail naar iedereen** en bevestig met **Ja, versturen**. Iedereen die zijn pizza's heeft opgehaald en een e-mailadres heeft opgegeven, krijgt een bedankmail. Niemand krijgt hem twee keer.
+
+## Opruimen
+Bestellingen worden automatisch **31 dagen na de avond** verwijderd uit de Sheet. Daar hoef je niets voor te doen.
+
+## Een nieuwe avond maken
+1. Tabblad **Edities**: maak een nieuwe rij, bijvoorbeeld met `editie` `2027-02`. Vul alle velden in.
+2. Tabblad **Menu**: maak de pizza's voor de nieuwe avond. Kopieer de oude menurijen, zet de nieuwe editiecode in de kolom `editie` en pas prijzen aan.
+3. Zet de nieuwe rij op `actief` **TRUE** en de oude rij op **FALSE**.
+4. Open de bestelpagina en kijk of hij klopt. De flyer en de QR-code blijven hetzelfde.

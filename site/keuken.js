@@ -523,6 +523,10 @@
   });
 
   var opgeslagen = sessie('lees');
-  if (opgeslagen) { toon('laad-scherm', true); probeerPin(opgeslagen, false); }
+  if (!API_URL) {
+    toon('pin-scherm', false); toon('app', false); toon('laad-scherm', true);
+    el('laad-tekst').textContent = 'Nog niet gekoppeld.';
+    el('laad-knop').hidden = true;
+  } else if (opgeslagen) { toon('laad-scherm', true); probeerPin(opgeslagen, false); }
   else naarPinScherm('');
 })();

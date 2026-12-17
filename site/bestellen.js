@@ -219,6 +219,10 @@
   }
 
   function laad() {
+    if (!API_URL) {
+      toonStatus('Binnenkort kun je hier pizza\'s bestellen.');
+      return;
+    }
     Api.haalConfig().then(function (c) {
       if (!c || !c.ok) {
         toonStatus('');

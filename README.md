@@ -13,3 +13,5 @@ npm test
 ```
 
 Ontwerp: `docs/ontwerp/2026-12-17-pizza-avond-design.md`.
+
+Online zetten: `docs/online-zetten.md`. Handleiding voor de avond zelf: `docs/handleiding-avond.md`.
