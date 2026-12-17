@@ -50,7 +50,7 @@ Zolang `apiUrl` in `omgeving/test.json` of `omgeving/prod.json` leeg is, laat de
 ## 6. Productie
 Doe stap 2 t/m 4 opnieuw, maar dan met een tweede Sheet en een tweede script, en met `omgeving/prod.json` en de opdrachten `push:prod` en `deploy:prod`. Commit en push. Controleer `https://pizzawestvaartpark.github.io/` en `https://pizzawestvaartpark.github.io/keuken.html`.
 
-Gebruik in de prod-Sheet een andere keukenpincode dan in de test-Sheet.
+Gebruik in de prod-Sheet een andere keukenpincode dan in de test-Sheet. Een pincode is minstens 6 cijfers.
 
 ## 7. De QR-code voor de flyer
 1. Maak een QR-code voor precies `https://pizzawestvaartpark.github.io` met een gratis QR-generator (kies een *statische* code, geen abonnement, geen doorverwijsdienst).

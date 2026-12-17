@@ -15,7 +15,7 @@ const app = laadApp();
 const editieRij = {
   editie: '2027-01', actief: true, titel: 'Pizza-avond', datum: '2027-01-23', eersteKwartier: '17:00', laatsteKwartier: '19:15',
   bestellenTot: '2099-01-01 12:00', zachteGrens: 20, hardeGrens: 30, maxPerBestelling: 8,
-  tikkieUrl: 'https://tikkie.me/pay/voorbeeld', adres: 'Palmkool 31', contactEmail: 'pizzawestvaartpark@gmail.com', keukenPin: '1234'
+  tikkieUrl: 'https://tikkie.me/pay/voorbeeld', adres: 'Palmkool 31', contactEmail: 'pizzawestvaartpark@gmail.com', keukenPin: '123456'
 };
 const menuRijen = [
   ['margherita', 'Margherita', 'Tomaat, mozzarella, basilicum', '9', false],
@@ -79,4 +79,4 @@ const server = http.createServer((req, res) => {
 });
 
 const poort = Number(process.env.PORT) || 8080;
-server.listen(poort, '127.0.0.1', () => console.log(`Pizza-avond lokaal op http://localhost:${poort}  (keukenpin 1234)`));
+server.listen(poort, '127.0.0.1', () => console.log(`Pizza-avond lokaal op http://localhost:${poort}  (keukenpin 123456)`));

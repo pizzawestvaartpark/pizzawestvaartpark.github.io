@@ -19,6 +19,7 @@ function maakNepDeps(opties) {
     opgeslagen: rijen,
     nu: () => o.nu || new Date('2027-01-10T12:00:00Z'),
     metSlot: (fn) => fn(),
+    hash: (tekst) => { let h = 7; for (const c of String(tekst)) h = (h * 31 + c.charCodeAt(0)) >>> 0; return h.toString(16); },
     cacheTtl: {},
     cacheLeeg: () => { Object.keys(cacheInhoud).forEach((k) => delete cacheInhoud[k]); },
     cache: { lees: (k) => (k in cacheInhoud ? cacheInhoud[k] : null), zet: (k, v, sec) => { cacheInhoud[k] = v; deps.cacheTtl[k] = sec; } },

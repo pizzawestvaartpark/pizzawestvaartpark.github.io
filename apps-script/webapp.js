@@ -10,6 +10,11 @@ function maakDeps_() {
     opslag: maakSheetOpslag_(),
     mailer: { stuur: verstuurMail_ },
     nu: function () { return new Date(); },
+    // korte hash (8 hex-tekens) van een tekst, voor in cachesleutels; de tekst zelf komt nergens terecht
+    hash: function (tekst) {
+      var bytes = Utilities.computeDigest(Utilities.DigestAlgorithm.SHA_256, String(tekst), Utilities.Charset.UTF_8);
+      return bytes.slice(0, 4).map(function (b) { return ('0' + (b & 255).toString(16)).slice(-2); }).join('');
+    },
     metSlot: function (fn) {
       var lock = LockService.getScriptLock();
       lock.waitLock(10000);

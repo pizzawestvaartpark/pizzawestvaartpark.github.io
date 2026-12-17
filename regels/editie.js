@@ -37,8 +37,8 @@ function leesMoment_(waarde) {
 // rij: object met de kolomnamen van het tabblad Edities.
 function leesEditie(rij) {
   var pin = rij.keukenPin;
-  // een pincode als getal (0123 -> 123) weer aanvullen tot vier cijfers
-  pin = typeof pin === 'number' ? ('0000' + pin).slice(-Math.max(4, String(pin).length)) : tekstWaarde_(pin);
+  // een pincode als getal (012345 -> 12345) weer aanvullen tot zes cijfers
+  pin = typeof pin === 'number' ? ('000000' + pin).slice(-Math.max(6, String(pin).length)) : tekstWaarde_(pin);
   return {
     editie: tekstWaarde_(rij.editie),
     actief: leesJaNee(rij.actief, false),
@@ -78,7 +78,7 @@ function valideerEditie(editie) {
   if (!/^https:\/\//.test(editie.tikkieUrl || '')) f.push('De Tikkie-link ontbreekt of begint niet met https://.');
   if (!editie.adres) f.push('Het adres ontbreekt.');
   if (!editie.contactEmail) f.push('Het contact-e-mailadres ontbreekt.');
-  if (!/^\d{4,}$/.test(editie.keukenPin || '')) f.push('De keukenpincode moet minstens 4 cijfers zijn.');
+  if (!/^\d{6,}$/.test(editie.keukenPin || '')) f.push('De keukenpincode moet minstens 6 cijfers zijn.');
   return f;
 }
 

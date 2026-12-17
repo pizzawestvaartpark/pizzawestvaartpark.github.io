@@ -8,7 +8,7 @@ Open de Google Sheet van de pizza-avond. Je werkt in twee tabbladen.
 - `eersteKwartier` en `laatsteKwartier`: wanneer mensen kunnen afhalen (bijvoorbeeld 17:00 en 19:15).
 - `bestellenTot`: tot wanneer er besteld kan worden.
 - `tikkieUrl`: de link van de open Tikkie. Plak hem daar. Begint met `https://`.
-- `keukenPin`: de pincode voor het keukenscherm. Kies een eigen code.
+- `keukenPin`: de pincode voor het keukenscherm. Kies een eigen code van **minstens 6 cijfers**.
 - `zachteGrens` en `hardeGrens`: hoeveel pizza's per kwartier (normaal 20 en 30). `maxPerBestelling`: normaal 8.
 - Zet `actief` op **TRUE**. Er mag maar één rij actief zijn.
 
@@ -24,7 +24,7 @@ Open daarna de bestelpagina en kijk of alles klopt.
 ## Het keukenscherm op de iPad
 1. Open in Safari: `https://pizzawestvaartpark.github.io/keuken.html`
 2. Tik op het deelicoon (vierkantje met pijl) en dan op **Zet op beginscherm**. Daarna kun je hem openen als een app.
-3. Voer de pincode in. Vijf keer fout in tien minuten? Dan blokkeert het scherm even. Wacht en probeer opnieuw.
+3. Voer de pincode in. Vijf keer fout in tien minuten? Dan blokkeert het scherm even. Wacht en probeer opnieuw. Gaat de blokkade niet weg? Verander de `keukenPin` in de Sheet: de nieuwe pincode werkt direct.
 4. Zet de iPad op de lader en zet de automatische vergrendeling uit (Instellingen, Beeldscherm en helderheid).
 
 ## Betalingen afvinken

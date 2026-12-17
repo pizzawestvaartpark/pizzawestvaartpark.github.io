@@ -16,24 +16,34 @@ function keukenGelijk_(a, b) {
   return verschil === 0;
 }
 
-function keukenFouten_(deps) {
-  var n = Number(deps.cache.lees(KEUKEN_PIN_SLEUTEL_));
+// De teller hoort bij de huidige pincode: een andere pin in de Sheet geeft een nieuwe teller (en heft dus een blokkade op).
+function keukenSleutel_(editie, deps) {
+  return KEUKEN_PIN_SLEUTEL_ + ':' + deps.hash(editie.keukenPin || '');
+}
+
+function keukenFouten_(deps, sleutel) {
+  var n = Number(deps.cache.lees(sleutel));
   return isFinite(n) && n > 0 ? n : 0;
 }
 
 // -> null als de pin klopt, anders een foutantwoord ({code:'PIN'} of {code:'GEBLOKKEERD'}). De teller staat alleen op de server.
+// Alles gebeurt binnen het slot: gelijktijdige pogingen komen na elkaar langs de teller, dus nooit meer dan 5 vergelijkingen per tijdvak.
 function keukenControleerPin_(verzoek, editie, deps) {
-  if (keukenFouten_(deps) >= KEUKEN_PIN_MAX_FOUTEN_) return { ok: false, code: 'GEBLOKKEERD' };
-  var ingevoerd = verzoek.pin === undefined || verzoek.pin === null ? '' : String(verzoek.pin).trim();
-  var echt = editie.keukenPin || '';
-  if (echt !== '' && ingevoerd !== '' && keukenGelijk_(ingevoerd, echt)) return null;
-  var fouten = deps.metSlot(function () {
-    var n = keukenFouten_(deps) + 1;
-    deps.cache.zet(KEUKEN_PIN_SLEUTEL_, String(n), KEUKEN_PIN_VENSTER_SEC_);
-    return n;
+  var sleutel = keukenSleutel_(editie, deps);
+  var uitkomst = deps.metSlot(function () {
+    var n = keukenFouten_(deps, sleutel);
+    if (n >= KEUKEN_PIN_MAX_FOUTEN_) return { geblokkeerd: true };
+    var ingevoerd = verzoek.pin === undefined || verzoek.pin === null ? '' : String(verzoek.pin).trim();
+    var echt = editie.keukenPin || '';
+    if (echt !== '' && ingevoerd !== '' && keukenGelijk_(ingevoerd, echt)) return { goed: true };
+    n++;
+    deps.cache.zet(sleutel, String(n), KEUKEN_PIN_VENSTER_SEC_);
+    return { fouten: n };
   });
-  veiligLog_(deps, 'pin', '', 'Foute keukenpincode (' + fouten + ' in dit tijdvak)');
-  return { ok: false, code: fouten >= KEUKEN_PIN_MAX_FOUTEN_ ? 'GEBLOKKEERD' : 'PIN' };
+  if (uitkomst.goed) return null;
+  if (uitkomst.geblokkeerd) return { ok: false, code: 'GEBLOKKEERD' };
+  veiligLog_(deps, 'pin', '', 'Foute keukenpincode (' + uitkomst.fouten + ' in dit tijdvak)');
+  return { ok: false, code: uitkomst.fouten >= KEUKEN_PIN_MAX_FOUTEN_ ? 'GEBLOKKEERD' : 'PIN' };
 }
 
 function keukenPizzaNaam_(pizzas, id) {
