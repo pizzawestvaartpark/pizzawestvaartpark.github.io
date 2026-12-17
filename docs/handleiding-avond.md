@@ -1,72 +1,80 @@
 # Handleiding pizza-avond (voor Rienk en Edwin)
 
-## Voor de avond: de Sheet invullen
-Open de Google Sheet van de pizza-avond. Je werkt in twee tabbladen.
+Alles doe je in de keuken: de pagina op de iPad. Je hoeft de Google Sheet niet meer te bewerken. De Sheet is alleen de opslag.
 
-**Tabblad Edities** (één rij per avond)
-- `titel`, `datum`, `adres` (Palmkool 31) en `contactEmail`.
-- `eersteKwartier` en `laatsteKwartier`: wanneer mensen kunnen afhalen (bijvoorbeeld 17:00 en 19:15).
-- `bestellenTot`: tot wanneer er besteld kan worden.
-- `tikkieUrl`: de link van de open Tikkie. Plak hem daar. Begint met `https://`.
-- `zachteGrens` en `hardeGrens`: hoeveel pizza's per kwartier (normaal 20 en 30). `maxPerBestelling`: normaal 8.
-- Zet `actief` op **TRUE**. Er mag maar één rij actief zijn.
-
-**Tabblad Menu** (één rij per pizza)
-- `naam`, `omschrijving` en `prijs` in euro's (`9` of `9,50`).
-- `uitgelicht` TRUE geeft de pizza een geel vlak (de bambini).
-- `actief` FALSE haalt een pizza van het menu.
-- `volgorde`: het cijfer bepaalt de volgorde.
-- Het veld `editie` moet bij elke pizza dezelfde code zijn als in het tabblad Edities.
-
-Open daarna de bestelpagina en kijk of alles klopt.
-
-## Het keukenscherm op de iPad
+## Inloggen
 1. Open in Safari: `https://pizzawestvaartpark.github.io/keuken.html`
-2. Tik op het deelicoon (vierkantje met pijl) en dan op **Zet op beginscherm**. Daarna kun je hem openen als een app.
-3. Tik op **Inloggen met Google** en kies je account. Je blijft 30 dagen ingelogd. Staat je account niet op de lijst, dan zie je "Dit Google-account heeft geen toegang tot de keuken." Met **Uitloggen** (bovenaan) log je weer uit.
-4. Zet de iPad op de lader en zet de automatische vergrendeling uit (Instellingen, Beeldscherm en helderheid).
+2. Tik op het deelicoon (vierkantje met pijl) en dan op **Zet op beginscherm**. Daarna open je de keuken als een app.
+3. Tik op **Inloggen met Google** en kies je account. Je blijft 30 dagen ingelogd. Met **Uitloggen** (bovenaan) log je uit.
+4. Staat je account niet op de lijst? Dan zie je "Dit Google-account heeft geen toegang tot de keuken."
+5. Zet de iPad aan de lader en zet de automatische vergrendeling uit (Instellingen, Beeldscherm en helderheid).
 
-## Iemand toevoegen of weghalen (tabblad Keukenleden)
-1. Open de Sheet en ga naar het tabblad `Keukenleden`.
-2. Zet op een nieuwe rij het Gmail- of Google-adres bij `email` (met of zonder hoofdletters, dat maakt niet uit) en een naam bij `naam`.
-3. Zet `actief` op **TRUE**. De persoon kan nu inloggen; dat kan meteen.
-4. Weghalen: zet `actief` op **FALSE** (of verwijder de rij). Wie al ingelogd was, wordt bij de eerstvolgende actie uitgelogd.
-5. iPad kwijt? Zet de persoon in `Keukenleden` op `actief` FALSE: die iPad komt er direct niet meer in. Wil je echt iedereen uitloggen, verwijder dan de scripteigenschap `SESSIE_GEHEIM` in Apps Script (Projectinstellingen); er komt vanzelf een nieuwe en iedereen moet opnieuw inloggen.
-6. Zet nooit persoonlijke adressen in de repo of in een chat; ze horen alleen in de Sheet.
+Het hamburgermenu (☰) heeft drie schermen: **Avond**, **Menu** en **Instellingen**.
 
-## Betalingen afvinken
-1. Open de Tikkie-app of de Tikkie-pagina. Daar zie je wie betaald heeft.
-2. Tik in het keukenscherm op **Nog niet betaald**. Je ziet een lijst.
-3. Zoek de naam en het bedrag uit de Tikkie in de lijst. Of gebruik het bestelnummer (P-001) als de betaler dat erbij zette.
-4. Tik op **Betaald** bij die bestelling. Klopt het toch niet? Tik op **Toch niet betaald**.
+## Voor de avond
 
-## Wat de knoppen doen
-- **Betaald** / **Toch niet betaald**: zet het vinkje voor betaling aan of uit.
-- **Gaat de oven in**: de bestelling staat nu in de oven.
-- **Opgehaald**: de buur heeft de pizza's meegenomen.
-- **Annuleer**: de bestelling vervalt. Je moet even bevestigen.
-- **Nog niet betaald**: toont alleen wie nog niet betaald heeft.
-- **Bestelling toevoegen**: voor iemand die ter plekke bestelt of belt. Kies pizza's en een kwartier.
-- **Bedankmail naar iedereen**: zie hieronder.
+### 1. Avond instellen (Instellingen → Avonden)
+- Vul de datum, het eerste en laatste ophaalkwartier, het moment waarop bestellen sluit, de Tikkie-link en het adres in.
+- Zet de zachte en harde grens (normaal 20 en 30 pizza's per kwartier).
+- Max per bestelling: normaal 8.
+- Max pizza's per avond is optioneel. Leeg betekent: geen maximum. Buren zien nooit hoeveel er nog over zijn.
+- Zet de avond op **actief**. Zet een oude avond die nog actief staat op niet actief; er kan er maar één actief zijn.
 
-Bovenaan staan de totalen: aantal bestellingen, pizza's, ontvangen en nog open bedrag.
+### 2. Pizza's kiezen en prijzen (Menu)
+- Het Menu-scherm is het receptenboek. Zet bij elk recept de schakelaar **op het menu** aan of uit.
+- Vul de prijs in. Zet **uitgelicht** aan voor de pizza's die geel moeten staan (zoals Pizza Bambini).
+- Met de volgorde bepaal je de volgorde op de bestelpagina.
+- Wil je een recept wijzigen? Tik op **Bewerken**. Daar staan de ingrediënten en de allergenen. Een ingrediënt dat nog niet bestaat, voeg je toe met **+ Nieuw ingrediënt…**.
 
-## Veel bestellingen tegelijk annuleren
-Is er een stapel nepbestellingen binnengekomen? Dat kan sneller in de Sheet dan op de iPad.
-1. Open het tabblad **Bestellingen**.
-2. Zet in de kolom `status` van elke nepbestelling **geannuleerd** (kopieer de cel naar beneden).
-3. Geannuleerde bestellingen tellen niet meer mee voor de plekken per kwartier, voor de totalen en voor de limiet van twee bestellingen per telefoonnummer of e-mailadres.
+### 3. Allergenen controleren
+- De allergenen per pizza komen uit de ingrediënten. Dat is een eerste opzet en nog niet gecontroleerd.
+- Controleer ze met de etiketten van je producten, voordat de avond begint. Let vooral op salami, salsiccia, pesto en truffelsalsa.
+- Open de bestelpagina en kijk of de pizza's, prijzen en allergenen kloppen.
 
-De site laat per telefoonnummer en per e-mailadres maximaal twee bestellingen toe en maximaal 15 bestellingen per 10 minuten. Wil iemand echt meer bestellen, voeg dat dan toe met **Bestelling toevoegen** op het keukenscherm; die limiet geldt daar niet.
+## Tijdens de avond (Avond-scherm)
+- Bovenaan staan de cijfers: pizza's, omzet, ontvangen en nog open.
+- Per kwartier staan de bestellingen. Dieetwensen staan in het rood.
+- Klap **Cijfers en inkooplijst** open om de totalen per pizza en de inkooplijst te zien.
 
-## De bedankmail
-De dag erna: druk op **Bedankmail naar iedereen** en bevestig met **Ja, versturen**. Iedereen die zijn pizza's heeft opgehaald en een e-mailadres heeft opgegeven, krijgt een bedankmail. Niemand krijgt hem twee keer.
+Knoppen per bestelling:
+- **Gaat de oven in**: de buur krijgt een mail. Op de iPad opent ook WhatsApp met een klaar bericht. Jij tikt op verzenden. Zonder 06-nummer gaat alleen de mail.
+- **Opgehaald**: de buur heeft de pizza's meegenomen. Er gaat geen mail uit.
+- **Betaald**: zet het vinkje aan. Doe dat pas na controle in het Tikkie-overzicht. Klopt het toch niet? Tik op **Toch niet betaald**.
+- **Annuleer**: de bestelling vervalt. Je moet bevestigen.
 
-## Opruimen
-Bestellingen worden automatisch **31 dagen na de avond** verwijderd uit de Sheet. Daar hoef je niets voor te doen.
+Betaald afvinken:
+- Zoek de naam en het bedrag uit de Tikkie in het Tikkie-overzicht.
+- Of zoek het P-nummer (bijvoorbeeld P-001), als de betaler dat erbij zette.
 
-## Een nieuwe avond maken
-1. Tabblad **Edities**: maak een nieuwe rij, bijvoorbeeld met `editie` `2027-02`. Vul alle velden in.
-2. Tabblad **Menu**: maak de pizza's voor de nieuwe avond. Kopieer de oude menurijen, zet de nieuwe editiecode in de kolom `editie` en pas prijzen aan.
-3. Zet de nieuwe rij op `actief` **TRUE** en de oude rij op **FALSE**.
+Overige knoppen:
+- **Bestelling toevoegen**: voor wie ter plekke bestelt of belt. Kies pizza's en een kwartier. Bij het maximum krijg je een melding, maar je kunt wel toevoegen.
+- **Stuur betaalherinnering**: mailt iedereen die nog niet betaald heeft en een e-mailadres heeft, met de Tikkie-link en het bedrag. Eén bestelling krijgt hooguit één herinnering per 12 uur.
+
+Buren kunnen hun bestelling zelf bekijken, wijzigen of annuleren. Dat doen ze met de link in hun bevestigingsmail, tot het moment dat bestellen sluit. Daar hoef je niets voor te doen.
+
+Staat er geen avond op actief? Dan zegt het Avond-scherm dat, met een knop naar Avonden. De keuken werkt gewoon door.
+
+## Na de avond
+- **Bedankmail naar iedereen**: de dag erna. Dit mailt alle buren die hun pizza's hebben opgehaald en een e-mailadres hebben. Niemand krijgt hem twee keer.
+- Bestellingen verdwijnen **31 dagen na de avond** vanzelf uit de Sheet. Je hoeft niets te doen.
+- De interesselijst blijft staan (zie hieronder).
+
+## Interesselijst (Instellingen → Interesse)
+- Buren die bij het bestellen hebben aangevinkt "Mail me als er weer een pizza-avond is", staan hier.
+- Tik op **Kopieer e-mailadressen** als je de adressen nodig hebt.
+- Elke mail heeft een afmeldlink. De lijst blijft ook na de opruiming van 31 dagen staan.
+
+## Nieuwe avond
+1. Ga naar **Instellingen → Avonden** en maak een nieuwe avond aan. Vul alles in.
+2. Ga naar **Menu** en zet de pizza's voor die avond aan of uit. Pas de prijzen aan.
+3. Zet de nieuwe avond op **actief**. Zet de oude avond op niet actief als die nog aan staat.
 4. Open de bestelpagina en kijk of hij klopt. De flyer en de QR-code blijven hetzelfde.
+
+## Iemand toevoegen of weghalen (Instellingen → Keukenleden)
+- **Toevoegen**: vul het Google-adres (met @) en de naam in, en zet **actief** aan. De persoon kan meteen inloggen.
+- **Weghalen**: zet **actief** uit. Wie al ingelogd was, wordt bij de eerstvolgende actie uitgelogd.
+- Je kunt jezelf niet verwijderen of uitzetten. Er blijft altijd minstens één actief lid.
+- Zet nooit persoonlijke adressen in de repo of in een chat. Ze horen alleen in de keuken en de Sheet.
+
+## iPad kwijt?
+Zet de persoon in **Instellingen → Keukenleden** op niet actief. Die iPad komt er dan direct niet meer in.

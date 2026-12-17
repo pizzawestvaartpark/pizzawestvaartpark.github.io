@@ -28,7 +28,7 @@ Zolang `apiUrl` in `omgeving/test.json` of `omgeving/prod.json` leeg is, laat de
 1. Ververs het Apps Script-venster in de browser. Je ziet nu de bestanden.
 2. Kies bovenin de functie `installeer` en druk op **Uitvoeren**.
 3. Geef toestemming als Google dat vraagt (kies "Geavanceerd" en dan "Doorgaan"; het is je eigen script).
-4. Kijk in de Sheet. Er staan nu tabbladen `Edities`, `Menu`, `Bestellingen`, `Mailwachtrij`, `Log`, `Keukenleden` en `Instellingen`, met voorbeeldgegevens in `Edities`, `Menu`, `Keukenleden` (alleen `pizzawestvaartpark@gmail.com`) en `Instellingen` (rij `oauthClientId`, nog leeg). Er staan ook twee triggers (Apps Script, links het klokje): `opschonen` (dagelijks) en `verwerkMailwachtrij` (elk kwartier).
+4. Kijk in de Sheet. Er staan nu tabbladen `Edities`, `Menu`, `Bestellingen`, `Mailwachtrij`, `Log`, `Keukenleden`, `Instellingen`, `Ingredienten`, `Recepten` en `Interesse`, met voorbeeldgegevens in `Edities`, `Menu`, `Ingredienten`, `Recepten`, `Keukenleden` (alleen `pizzawestvaartpark@gmail.com`) en `Instellingen` (rij `oauthClientId`, nog leeg). Er staan ook twee triggers (Apps Script, links het klokje): `opschonen` (dagelijks) en `verwerkMailwachtrij` (elk kwartier).
 5. Vul in `Edities` de echte gegevens in en zet `actief` op TRUE (zie `docs/handleiding-avond.md`).
 
 ## 3b. Inloggen met Google instellen (OAuth-client-ID)
@@ -70,6 +70,32 @@ Is het script niet aan de Sheet gekoppeld (los script), zet dan in Projectinstel
 2. Download hem als SVG of als PNG van minstens 1000 pixels breed.
 3. Zet hem op de flyer, minstens 3 cm breed, met witte rand eromheen.
 4. Scan hem met twee telefoons van papier. Je moet op de bestelpagina komen.
+
+## Nieuwe versie van het script online zetten
+Voor Claude en wie het beheert. Doe dit na elke wijziging in `regels/` of `apps-script/`. De Sheet en de site hoeven dan niet opnieuw ingesteld te worden; de URL van de webapp blijft gelijk.
+
+**Met de repo (aanbevolen)**
+1. `npm test` moet groen zijn.
+2. `npm run push:test`, daarna `npm run deploy:test`. Voor prod: `npm run push:prod` en `npm run deploy:prod`. Beide opdrachten draaien eerst `npm run sync`. Die kopieert `regels/*.js` naar `apps-script/regels_*.js`; die kopieën staan niet in git.
+3. `deploy` werkt de bestaande implementatie bij naar een nieuwe versie. Het deployment-ID uit `omgeving/*.json` blijft gelijk, dus de webapp-URL ook.
+
+**Handmatig in de Apps Script-editor** (alleen als clasp niet werkt)
+1. Draai eerst `npm run sync`, zodat de `regels_*.js`-bestanden in `apps-script/` bestaan.
+2. Zet de bestanden in deze volgorde in de editor, elk als eigen bestand (of samengevoegd in één `Code.gs` in dezelfde volgorde):
+   - regels: `regels_hulp`, `regels_geld`, `regels_editie`, `regels_menu`, `regels_capaciteit`, `regels_bestelling`, `regels_recepten`, `regels_inkoop`
+   - apps-script: `opslag`, `sjablonen`, `mail`, `publiek`, `sessie`, `eigen`, `keuken`, `beheer`, `opschonen`, `setup`, `webapp`
+
+   Het manifest `appsscript.json` hoort ook bij het project. Wijzig het alleen als de tijdzone of de webapp-instellingen veranderen.
+3. Sla op.
+4. Ga naar **Implementeren**, dan **Implementaties beheren**. Kies de bestaande implementatie, tik op het potlood (**Bewerken**), zet **Versie** op **Nieuwe versie** en druk op **Implementeren**. De URL (eindigt op `/exec`) blijft gelijk.
+
+**Daarna, in beide gevallen**
+1. Als de update nieuwe tabbladen of kolommen toevoegt: kies in de editor de functie `installeer` en druk op **Uitvoeren**. Die voegt ontbrekende tabbladen en kolommen toe (achteraan) en wist niets. Doe dit één keer na elke update die iets toevoegt.
+2. Controleer de keuken en de bestelpagina op de testsite voordat je prod aanraakt.
+
+**Instellingen die bij het script horen**
+- Tabblad `Instellingen`, rij `siteUrl`: de link die in de mails en op de persoonlijke bestelpagina komt. Op de testsite moet dat `https://pizzawestvaartpark.github.io/test/` zijn. `installeer()` zet bij een nieuwe Sheet de productie-URL als standaard; bij een bestaande waarde verandert er niets.
+- Scripteigenschap `SHEET_ID` (Projectinstellingen, Scripteigenschappen): alleen nodig als het script niet aan de Sheet is gekoppeld. Het ID is het stuk tussen `/d/` en `/edit` in de link van de Sheet.
 
 ## Als er iets misgaat
 - **Pagina blijft op "Binnenkort..."**: `apiUrl` in `omgeving/prod.json` is leeg, of je hebt niet gepusht.
