@@ -51,8 +51,7 @@ function leesEditie(rij) {
     hardeGrens: leesGetal(rij.hardeGrens, 30),
     maxPerBestelling: leesGetal(rij.maxPerBestelling, 8),
     tikkieUrl: tekstWaarde_(rij.tikkieUrl),
-    adresKort: tekstWaarde_(rij.adresKort),
-    adresVolledig: tekstWaarde_(rij.adresVolledig),
+    adres: tekstWaarde_(rij.adres),
     contactEmail: tekstWaarde_(rij.contactEmail),
     keukenPin: pin
   };
@@ -77,8 +76,7 @@ function valideerEditie(editie) {
   if (eerste !== null && laatste !== null && laatste < eerste) f.push('Het laatste kwartier ligt voor het eerste kwartier.');
   if (editie.hardeGrens < editie.zachteGrens) f.push('De harde grens is lager dan de zachte grens.');
   if (!/^https:\/\//.test(editie.tikkieUrl || '')) f.push('De Tikkie-link ontbreekt of begint niet met https://.');
-  if (!editie.adresKort) f.push('Het korte adres (zonder huisnummer) ontbreekt.');
-  if (!editie.adresVolledig) f.push('Het volledige adres ontbreekt.');
+  if (!editie.adres) f.push('Het adres ontbreekt.');
   if (!editie.contactEmail) f.push('Het contact-e-mailadres ontbreekt.');
   if (!/^\d{4,}$/.test(editie.keukenPin || '')) f.push('De keukenpincode moet minstens 4 cijfers zijn.');
   return f;

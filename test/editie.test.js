@@ -5,7 +5,7 @@ const { leesEditie, valideerEditie, kiesActieveEditie, kwartieren, kwartierLabel
 
 const basis = () => ({
   editie: '2027-01', actief: true, titel: 'Pizza-avond', datum: '2027-01-23', eersteKwartier: '17:00', laatsteKwartier: '19:15',
-  bestellenTot: '2027-01-21 23:59', tikkieUrl: 'https://tikkie.me/pay/abc', adresKort: 'Palmkool', adresVolledig: 'Palmkool 31',
+  bestellenTot: '2027-01-21 23:59', tikkieUrl: 'https://tikkie.me/pay/abc', adres: 'Palmkool 31',
   contactEmail: 'pizza@example.nl', keukenPin: '4821'
 });
 
@@ -75,8 +75,7 @@ test('valideerEditie: elke fout geeft een melding', () => {
   assert.match(fout({ zachteGrens: 30, hardeGrens: 20 }).join('|'), /harde grens/);
   assert.match(fout({ tikkieUrl: '' }).join('|'), /Tikkie/);
   assert.match(fout({ tikkieUrl: 'http://tikkie.me/x' }).join('|'), /Tikkie/);
-  assert.match(fout({ adresKort: '' }).join('|'), /korte adres/);
-  assert.match(fout({ adresVolledig: '' }).join('|'), /volledige adres/);
+  assert.match(fout({ adres: '' }).join('|'), /Het adres ontbreekt\./);
   assert.match(fout({ contactEmail: '' }).join('|'), /e-mail/);
   assert.match(fout({ keukenPin: '123' }).join('|'), /pincode/);
   assert.match(fout({ keukenPin: '' }).join('|'), /pincode/);
