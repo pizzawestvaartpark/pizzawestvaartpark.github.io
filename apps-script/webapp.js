@@ -6,8 +6,13 @@ function jsonUit_(antwoord) {
 
 function maakDeps_() {
   var cache = CacheService.getScriptCache();
-  return {
-    opslag: maakSheetOpslag_(),
+  var opslag = maakSheetOpslag_();
+  var deps = {
+    opslag: opslag,
+    // Inloggen met Google (keuken): OAuth-client-ID uit tabblad Instellingen, geheim uit de scripteigenschappen; pas gelezen bij gebruik
+    haalInlogbewijs: haalInlogbewijs_,
+    hmac: hmacApps_,
+    leesKeukenleden: function () { return opslag.keukenleden(); },
     mailer: { stuur: verstuurMail_ },
     nu: function () { return new Date(); },
     // korte hash (8 hex-tekens) van een tekst, voor in cachesleutels; de tekst zelf komt nergens terecht
@@ -22,6 +27,9 @@ function maakDeps_() {
     },
     cache: { lees: function (k) { return cache.get(k.slice(0, 200)); }, zet: function (k, v, sec) { cache.put(k.slice(0, 200), v, sec); } }
   };
+  Object.defineProperty(deps, 'clientId', { get: function () { return opslag.instelling('oauthClientId'); } });
+  Object.defineProperty(deps, 'geheim', { get: function () { return sessieGeheim_(); } });
+  return deps;
 }
 
 function doGet(e) {

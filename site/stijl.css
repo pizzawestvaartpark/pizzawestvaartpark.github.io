@@ -128,7 +128,9 @@ input[aria-invalid=true], textarea[aria-invalid=true] { border-color: var(--rood
 .keuken-pagina { font-size: 18px; }
 .kk-pin { max-width: 420px; margin: 0 auto; padding: 14vh 22px 40px; }
 .kk-pin-kop { font-size: 64px; margin-bottom: 22px; }
-.kk-pin input { font-size: 32px; letter-spacing: .3em; text-align: center; padding: 14px; margin-bottom: 14px; }
+.kk-pin .inlog-uitleg { margin: 0 0 16px; }
+.kk-pin .inlog-knoppen, .kk-pin .inlog-google { min-height: 44px; margin-bottom: 14px; }
+.kk-pin .inlog-melding { margin-top: 10px; }
 .kk-pin .knop { min-height: 56px; }
 
 .kk-balk { position: sticky; top: 0; z-index: 5; display: flex; flex-wrap: wrap; align-items: center; gap: 10px 22px; padding: 10px 18px; background: var(--rood); box-shadow: 0 3px 10px rgba(0,0,0,.35); }

@@ -94,6 +94,30 @@ function rijNaarBestelling_(rij) {
   };
 }
 
+// Rij van tabblad Keukenleden -> { email (kleine letters, getrimd), naam, actief }. De kolommen zijn tekst; een apostrof tegen formules wordt weggehaald.
+function leesKeukenlid_(rij) {
+  var o = rijNaarObject_(kolommenVan_('Keukenleden'), rij);
+  return {
+    email: String(leesVanSheet_(o.email)).trim().toLowerCase(),
+    naam: String(leesVanSheet_(o.naam)).trim(),
+    actief: leesJaNee(o.actief, false)
+  };
+}
+
+// Rijen van het tabblad Keukenleden -> alleen rijen met een e-mailadres.
+function leesKeukenleden_(rijen) {
+  return rijen.map(leesKeukenlid_).filter(function (l) { return l.email !== ''; });
+}
+
+// Rijen van het tabblad Instellingen ({ sleutel, waarde }) -> waarde van de sleutel, of ''.
+function leesInstelling_(rijen, sleutel) {
+  var gevonden = '';
+  rijen.forEach(function (r) {
+    if (gevonden === '' && String(leesVanSheet_(r.sleutel)).trim() === sleutel) gevonden = String(leesVanSheet_(r.waarde)).trim();
+  });
+  return gevonden;
+}
+
 // Editie-aanwezig-check voor opschonen: namen van edities waarvan de datum meer dan 31 dagen geleden is.
 function verlopenEdities_(editieRijen, nu) {
   var grens = 31 * 24 * 3600 * 1000;
@@ -124,6 +148,8 @@ function maakSheetOpslag_() {
   return {
     edities: function () { return opslagObjecten_('Edities'); },
     menuRijen: function () { return opslagObjecten_('Menu'); },
+    keukenleden: function () { return leesKeukenleden_(opslagBlad_('Keukenleden').getDataRange().getValues().slice(1)); },
+    instelling: function (sleutel) { return leesInstelling_(opslagObjecten_('Instellingen'), sleutel); },
     bestellingen: function (editie) {
       return opslagBlad_('Bestellingen').getDataRange().getValues().slice(1)
         .map(rijNaarBestelling_).filter(function (b) { return b.editie === editie; });

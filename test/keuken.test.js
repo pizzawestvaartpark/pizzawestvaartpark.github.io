@@ -5,7 +5,7 @@ const { behandelKeuken, routeerPost_ } = laadApp();
 const editieRij = (extra) => Object.assign({
   editie: '2027-01', actief: true, titel: 'Pizza-avond', datum: '2027-01-23', eersteKwartier: '17:00', laatsteKwartier: '17:45',
   bestellenTot: '2027-01-21 23:59', zachteGrens: 20, hardeGrens: 30, maxPerBestelling: 8,
-  tikkieUrl: 'https://tikkie.me/pay/geheim', adres: 'Palmkool 31', contactEmail: 'pizza@example.nl', keukenPin: '482159'
+  tikkieUrl: 'https://tikkie.me/pay/geheim', adres: 'Palmkool 31', contactEmail: 'pizza@example.nl'
 }, extra);
 const menu = [
   { editie: '2027-01', id: 'margherita', naam: 'Margherita', omschrijving: 'Tomaat', prijs: '9', uitgelicht: false, actief: true, volgorde: 1 },
@@ -16,64 +16,95 @@ const best = (extra) => Object.assign({
   kwartier: '17:15', pizzas: { margherita: 2 }, aantal: 2, totaalCenten: 1800, dieetwens: '', betaald: false, status: 'besteld', bron: 'site', bedanktVerstuurd: false
 }, extra);
 const maak = (o) => maakNepDeps(Object.assign({ edities: [editieRij()], menu, bestellingen: [best()] }, o));
-const doe = (actie, extra, deps) => behandelKeuken(Object.assign({ actie, pin: '482159' }, extra), deps);
+const sessies = new WeakMap();
+const sessieVan = (deps) => { if (!sessies.has(deps)) sessies.set(deps, behandelKeuken({ actie: 'keukenInloggen', idToken: 'lokaal' }, deps).sessie); return sessies.get(deps); };
+const doe = (actie, extra, deps) => behandelKeuken(Object.assign({ actie, sessie: sessieVan(deps) }, extra), deps);
 const rijVan = (deps, nummer) => deps.opgeslagen.filter((b) => b.nummer === nummer)[0];
 
-test('pin: fout -> PIN, goed -> overzicht, 5 fouten -> GEBLOKKEERD ook bij juiste pin', () => {
-  const deps = maak();
-  assert.equal(doe('keukenOverzicht', { pin: '9999' }, deps).code, 'PIN');
-  assert.equal(doe('keukenOverzicht', { pin: '' }, deps).code, 'PIN');
-  assert.equal(doe('keukenOverzicht', { pin: ' 482159 ' }, deps).ok, true);
-  assert.equal(doe('keukenOverzicht', { pin: 482159 }, deps).ok, true);
-  assert.equal(doe('keukenOverzicht', { pin: '1111' }, deps).code, 'PIN');
-  assert.equal(doe('keukenOverzicht', { pin: '2222' }, deps).code, 'PIN');
-  assert.equal(doe('keukenOverzicht', { pin: '3333' }, deps).code, 'GEBLOKKEERD');
-  assert.equal(doe('keukenOverzicht', {}, deps).code, 'GEBLOKKEERD');
-  const sleutel = 'keukenpin:fouten:' + deps.hash('482159');
-  assert.equal(deps.cacheTtl[sleutel], 600);
-  // de client kan de teller niet terugzetten
-  assert.equal(doe('keukenOverzicht', { reset: true, fouten: 0, [sleutel]: 0 }, deps).code, 'GEBLOKKEERD');
-  // na afloop van het venster werkt de juiste pin weer
-  deps.cacheLeeg();
-  assert.equal(doe('keukenOverzicht', {}, deps).ok, true);
+const bewijs = (extra) => Object.assign({ aud: 'client-nep', iss: 'https://accounts.google.com', email: 'Buur@Example.nl', email_verified: 'true', exp: String(Math.floor(new Date('2027-01-10T12:00:00Z').getTime() / 1000) + 3600), name: 'Buur' }, extra);
+const login = (deps, token) => behandelKeuken({ actie: 'keukenInloggen', idToken: token || 'lokaal' }, deps);
+const ALLE_ACTIES = [['keukenOverzicht', {}], ['keukenBetaald', { nummer: 'P-001', betaald: true }], ['keukenOven', { nummer: 'P-001' }], ['keukenOpgehaald', { nummer: 'P-001' }],
+  ['keukenAnnuleer', { nummer: 'P-001' }], ['keukenToevoegen', { naam: 'Aad', kwartier: '17:00', pizzas: { margherita: 1 } }], ['keukenBedankt', {}]];
+
+test('inloggen: lid met een goed bewijs krijgt een sessie en naam; de sessie werkt', () => {
+  const deps = maak({ keukenleden: [{ email: 'buur@example.nl', naam: 'Buurman', actief: true }], bewijzen: { t1: bewijs() } });
+  const r = login(deps, 't1');
+  assert.equal(r.ok, true); assert.equal(r.naam, 'Buurman'); assert.equal(typeof r.sessie, 'string');
+  assert.equal(behandelKeuken({ actie: 'keukenOverzicht', sessie: r.sessie }, deps).ok, true);
+  assert.deepEqual(deps.logregels.map((l) => l.soort + ':' + l.melding), ['inloggen:ok']);
 });
 
-test('pin: teller wordt binnen het slot gelezen en gezet, ook bij parallelle pogingen', () => {
-  const deps = maak();
-  let binnen = false;
-  const lees = deps.cache.lees; const zet = deps.cache.zet;
-  const fout = [];
-  deps.cache.lees = (k) => { if (k.indexOf('keukenpin') === 0 && !binnen) fout.push('lees ' + k); return lees(k); };
-  deps.cache.zet = (k, v, s) => { if (k.indexOf('keukenpin') === 0 && !binnen) fout.push('zet ' + k); return zet(k, v, s); };
-  deps.metSlot = (fn) => { binnen = true; try { return fn(); } finally { binnen = false; } };
-  for (let i = 0; i < 30; i++) doe('keukenOverzicht', { pin: String(100000 + i) }, deps);
-  assert.deepEqual(fout, []);
-  // na 5 fouten wordt er niet meer vergeleken: ook de juiste pin komt niet door
-  assert.equal(doe('keukenOverzicht', {}, deps).code, 'GEBLOKKEERD');
-  assert.equal(deps.logregels.filter((l) => l.soort === 'pin').length, 5);
+test('inloggen: e-mail wordt hoofdletter- en spatie-ongevoelig vergeleken; de naam valt terug op die van Google', () => {
+  const deps = maak({ keukenleden: [{ email: 'buur@example.nl', naam: '', actief: true }], bewijzen: { t1: bewijs({ email: ' BUUR@example.nl ' }) } });
+  const r = login(deps, 't1');
+  assert.equal(r.ok, true); assert.equal(r.naam, 'Buur');
 });
 
-test('pin: de pincode in de Sheet veranderen heft een blokkade op', () => {
-  const deps = maak();
-  for (let i = 0; i < 5; i++) doe('keukenOverzicht', { pin: '000000' }, deps);
-  assert.equal(doe('keukenOverzicht', {}, deps).code, 'GEBLOKKEERD');
-  deps.opslag.edities = () => [editieRij({ keukenPin: '777888' })];
-  assert.equal(doe('keukenOverzicht', { pin: '777888' }, deps).ok, true);
-  // de oude pin werkt niet meer
-  assert.equal(doe('keukenOverzicht', { pin: '482159' }, deps).code, 'PIN');
+test('inloggen: geen lid, niet-actief lid, onbekend bewijs en slecht bewijs worden geweigerd; het e-mailadres staat niet in het log', () => {
+  const deps = maak({ keukenleden: [{ email: 'uit@example.nl', naam: 'Uit', actief: false }], bewijzen: { t1: bewijs(), t2: bewijs({ email: 'uit@example.nl' }), t3: bewijs({ aud: 'andere' }), t4: bewijs({ exp: '5' }) } });
+  assert.deepEqual(login(deps, 't1'), { ok: false, code: 'SESSIE', melding: 'Dit Google-account heeft geen toegang tot de keuken.' });
+  assert.equal(login(deps, 't2').melding, 'Dit Google-account heeft geen toegang tot de keuken.');
+  assert.equal(login(deps, 't3').code, 'SESSIE');
+  assert.match(login(deps, 't4').melding, /verlopen/);
+  assert.equal(login(deps, 'onbekend').code, 'SESSIE');
+  assert.equal(login(deps, '').code, 'SESSIE');
+  assert.equal(behandelKeuken({ actie: 'keukenInloggen' }, deps).code, 'SESSIE');
+  const log = JSON.stringify(deps.logregels);
+  assert.ok(!log.includes('example.nl') && !log.includes('uit@'));
+  assert.ok(deps.logregels.some((l) => l.soort === 'inloggen' && l.melding === 'geweigerd'));
 });
 
-test('pin: nooit gelogd; lege pincode in de Sheet laat niemand binnen', () => {
-  const deps = maak();
-  doe('keukenOverzicht', { pin: '9876' }, deps);
-  assert.ok(!JSON.stringify(deps.logregels).includes('9876'));
-  const leeg = maak({ edities: [editieRij({ keukenPin: '' })] });
-  assert.equal(doe('keukenOverzicht', { pin: '' }, leeg).code, 'PIN');
+test('inloggen zonder OAuth-client-ID in de Sheet geeft FOUT', () => {
+  const deps = maak({ clientId: '' });
+  assert.equal(login(deps).code, 'FOUT');
 });
 
-test('pin: een te korte pincode in de Sheet laat niemand binnen', () => {
-  const kort = maak({ edities: [editieRij({ keukenPin: '1234' })] });
-  assert.equal(doe('keukenOverzicht', { pin: '1234' }, kort).code, 'PIN');
+test('elke keukenactie zonder, met een foute, een gewijzigde of een verlopen sessie geeft SESSIE en verandert niets', () => {
+  const deps = maak();
+  const goed = login(deps).sessie;
+  const [p, h] = goed.split('.');
+  const verlopen = maak({ nu: new Date('2027-03-01T12:00:00Z') });
+  for (const [actie, extra] of ALLE_ACTIES) {
+    for (const sessie of [undefined, '', 'rommel', goed + 'x', p + '.' + h.slice(1) + 'A', 42, null]) {
+      const r = behandelKeuken(Object.assign({ actie, sessie }, extra), deps);
+      assert.equal(r.code, 'SESSIE', actie + ' ' + String(sessie)); assert.equal(r.ok, false);
+    }
+    assert.equal(behandelKeuken(Object.assign({ actie, sessie: goed }, extra), verlopen).code, 'SESSIE', actie + ' verlopen');
+  }
+  assert.equal(deps.opgeslagen.length, 1); assert.equal(rijVan(deps, 'P-001').status, 'besteld'); assert.equal(rijVan(deps, 'P-001').betaald, false);
+  assert.equal(deps.verstuurd.length, 0);
+  // een pin van vroeger doet niets meer
+  assert.equal(behandelKeuken({ actie: 'keukenOverzicht', pin: '482159' }, deps).code, 'SESSIE');
+});
+
+test('met een goede sessie werkt elke keukenactie', () => {
+  for (const [actie, extra] of ALLE_ACTIES) {
+    const deps = maak();
+    assert.equal(doe(actie, extra, deps).ok, true, actie);
+  }
+});
+
+test('sessie van een lid dat van de lijst is gehaald of gedeactiveerd werkt direct niet meer', () => {
+  const leden = [{ email: 'pizzawestvaartpark@gmail.com', naam: 'Beheer', actief: true }];
+  const deps = maak({ keukenleden: leden });
+  const sessie = login(deps).sessie;
+  assert.equal(behandelKeuken({ actie: 'keukenOverzicht', sessie }, deps).ok, true);
+  leden[0].actief = false;
+  deps.leesKeukenleden = () => leden.map((l) => Object.assign({}, l));
+  assert.equal(behandelKeuken({ actie: 'keukenOverzicht', sessie }, deps).code, 'SESSIE');
+  deps.leesKeukenleden = () => [];
+  assert.equal(behandelKeuken({ actie: 'keukenOverzicht', sessie }, deps).code, 'SESSIE');
+});
+
+test('de sessiecontrole zelf neemt geen slot en de sessie bevat geen e-mailadres', () => {
+  const deps = maak();
+  const sessie = login(deps).sessie;
+  let sloten = 0;
+  deps.metSlot = (fn) => { sloten++; return fn(); };
+  doe('keukenOverzicht', {}, deps);
+  assert.equal(sloten, 0);
+  assert.ok(!Buffer.from(sessie.split('.')[0], 'base64url').toString().includes('pizzawestvaartpark'));
+  assert.ok(!sessie.includes('pizzawestvaartpark'));
 });
 
 test('geen actieve editie en onbekende actie', () => {
@@ -103,7 +134,7 @@ test('overzicht: teMaken per pizzanaam, dieetwens erin, geannuleerd telt niet me
   assert.deepEqual(r.nietBetaald, [{ nummer: 'P-002', naam: 'De Vries', totaalTekst: '€ 22,00' }]);
   assert.deepEqual(r.totalen, { bestellingen: 2, pizzas: 5, ontvangenCenten: 1800, openCenten: 2200 });
   const tekst = JSON.stringify(r);
-  assert.ok(!tekst.includes('482159') && !tekst.includes('geheim'));
+  assert.ok(!tekst.includes('geheim'));
 });
 
 test('betaald, opgehaald en annuleren geven het nieuwe overzicht', () => {
@@ -190,7 +221,7 @@ test('toevoegen draait binnen het slot', () => {
   doe('keukenToevoegen', { naam: 'Aad', kwartier: '17:00', pizzas: { margherita: 1 } }, deps);
   assert.equal(tijdensSchrijven, true);
   doe('keukenOven', { nummer: 'P-001' }, deps); doe('keukenBetaald', { nummer: 'P-001', betaald: true }, deps);
-  assert.equal(teller, 6); // per actie: pincontrole + actie
+  assert.equal(teller, 3); // per actie één slot; de sessiecontrole neemt er geen
 });
 
 test('bedankt: mail naar opgehaald met e-mail, vlag gezet, tweede keer 0', () => {
@@ -235,9 +266,11 @@ test('logregels en foutantwoorden bevatten nooit dieetwens, naam, telefoon of e-
 
 test('routeerPost_: keuken-acties naar de keuken, rest naar bestellen', () => {
   const deps = maak();
-  const k = routeerPost_(JSON.stringify({ actie: 'keukenOverzicht', pin: '482159' }), deps);
+  const i = routeerPost_(JSON.stringify({ actie: 'keukenInloggen', idToken: 'lokaal' }), deps);
+  assert.equal(i.ok, true);
+  const k = routeerPost_(JSON.stringify({ actie: 'keukenOverzicht', sessie: i.sessie }), deps);
   assert.equal(k.ok, true); assert.ok(k.kwartieren);
-  assert.equal(routeerPost_(JSON.stringify({ actie: 'keukenOverzicht', pin: 'x' }), deps).code, 'PIN');
+  assert.equal(routeerPost_(JSON.stringify({ actie: 'keukenOverzicht', sessie: 'x' }), deps).code, 'SESSIE');
   const b = routeerPost_(JSON.stringify({ actie: 'bestellen' }), deps);
   assert.equal(b.code, 'ONGELDIG');
   assert.equal(routeerPost_('kapot{', deps).code, 'FOUT');

@@ -1,8 +1,8 @@
-// Keukenscherm voor de iPad. Pincode alleen in sessionStorage. Alle data via textContent (geen innerHTML).
+// Keukenscherm voor de iPad. Inloggen met Google (zie inloggen.js); de sessiesleutel (geen persoonsgegevens) staat in localStorage. Alle data via textContent (geen innerHTML).
 (function () {
-  var SLEUTEL = 'pizzaKeukenPin';
+  var SLEUTEL = 'pizzaKeukenSessie';
   var VERVERS_MS = 30000;
-  var pin = '';
+  var sessieSleutel = '';
   var overzicht = null;
   var config = null;            // publieke config: menu en maximum per bestelling (voor "toevoegen")
   var bezig = false;            // een actie is onderweg
@@ -28,10 +28,10 @@
   function toon(id, waar) { el(id).hidden = !waar; }
   function sessie(actie, waarde) {
     try {
-      if (actie === 'zet') sessionStorage.setItem(SLEUTEL, waarde);
-      else if (actie === 'wis') sessionStorage.removeItem(SLEUTEL);
-      else return sessionStorage.getItem(SLEUTEL) || '';
-    } catch (e) { /* sessionStorage niet beschikbaar: dan blijft de pin alleen in het geheugen */ }
+      if (actie === 'zet') localStorage.setItem(SLEUTEL, waarde);
+      else if (actie === 'wis') localStorage.removeItem(SLEUTEL);
+      else return localStorage.getItem(SLEUTEL) || '';
+    } catch (e) { /* localStorage niet beschikbaar: dan blijft de sessie alleen in het geheugen */ }
     return '';
   }
 
@@ -40,24 +40,25 @@
   function stuur(object) {
     var o = {};
     Object.keys(object).forEach(function (k) { o[k] = object[k]; });
-    o.pin = pin;
+    o.sessie = sessieSleutel;
     return Api.stuur(o);
   }
 
-  function naarPinScherm(melding) {
-    pin = ''; sessie('wis');
+  function naarInlogScherm(melding) {
+    sessieSleutel = ''; sessie('wis');
     overzicht = null;
     if (timer) { clearInterval(timer); timer = null; }
-    toon('app', false); toon('laad-scherm', false); toon('pin-scherm', true);
-    var f = el('pin-fout');
-    f.textContent = melding || ''; f.hidden = !melding;
-    el('pin').value = '';
-    el('pin').focus();
+    toon('app', false); toon('laad-scherm', false); toon('inlog-scherm', true);
+    inloggenTeken(el('inlog-vak'), melding || '', function (a) {
+      toon('inlog-scherm', false); toon('laad-scherm', true);
+      el('laad-tekst').textContent = 'Laden…'; el('laad-knop').hidden = true;
+      probeerSessie(a.sessie, true);
+    });
   }
 
-  function pinFout(a) {
-    if (a && a.code === 'PIN') { naarPinScherm('Verkeerde pincode.'); return true; }
-    if (a && a.code === 'GEBLOKKEERD') { naarPinScherm('Te vaak een verkeerde pincode. Probeer het over 10 minuten opnieuw.'); return true; }
+  // true (en terug naar het inlogscherm) als de server de sessie niet meer goedkeurt
+  function sessieFout(a) {
+    if (a && a.code === 'SESSIE') { naarInlogScherm('Je sessie is verlopen of je hebt geen toegang meer. Log opnieuw in.'); return true; }
     return false;
   }
 
@@ -76,7 +77,7 @@
 
   // Verwerkt een antwoord met een overzicht; geeft true als het gelukt is.
   function neemOver(a) {
-    if (pinFout(a)) return false;
+    if (sessieFout(a)) return false;
     if (a && a.ok && a.kwartieren) {
       overzicht = a;
       melding('');
@@ -94,7 +95,7 @@
       bezig = false;
       if (nr !== seq) return;
       if (neemOver(a)) { if (naGelukt) naGelukt(a); return; }
-      if (a && (a.code === 'PIN' || a.code === 'GEBLOKKEERD')) return;
+      if (a && a.code === 'SESSIE') return;
       melding(foutTekst(a), 'fout');
       teken();
     }, function () {
@@ -105,14 +106,14 @@
   }
 
   function ververs() {
-    if (bezig || verversBezig || !pin) return;
+    if (bezig || verversBezig || !sessieSleutel) return;
     verversBezig = true;
     var nr = ++seq;
     stuur({ actie: 'keukenOverzicht' }).then(function (a) {
       verversBezig = false;
       if (bezig || nr !== seq) return;
       if (neemOver(a)) { toon('kk-voet', true); return; }
-      if (a && (a.code === 'PIN' || a.code === 'GEBLOKKEERD')) return;
+      if (a && a.code === 'SESSIE') return;
       melding(foutTekst(a), 'fout');
     }, function () {
       verversBezig = false;
@@ -430,7 +431,7 @@
         melding('Bestelling toegevoegd.', 'info');
         return;
       }
-      if (a && (a.code === 'PIN' || a.code === 'GEBLOKKEERD')) return;
+      if (a && a.code === 'SESSIE') return;
       if (a && a.code === 'ONGELDIG') {
         var fouten = a.fouten || {}, overig = '';
         Object.keys(fouten).forEach(function (v) {
@@ -454,53 +455,39 @@
 
   /* ---------- opstarten ---------- */
 
-  // Opgeslagen pin, maar laden mislukt om een andere reden dan de pin: pin houden en opnieuw laten proberen.
+  // Laden mislukt om een andere reden dan de sessie: sessie houden en opnieuw laten proberen.
   function laadFout(tekst, kandidaat) {
-    toon('pin-scherm', false); toon('app', false); toon('laad-scherm', true);
+    toon('inlog-scherm', false); toon('app', false); toon('laad-scherm', true);
     el('laad-tekst').textContent = tekst;
     el('laad-knop').hidden = false;
-    el('laad-knop').onclick = function () { el('laad-knop').hidden = true; el('laad-tekst').textContent = 'Laden…'; probeerPin(kandidaat, false); };
+    el('laad-knop').onclick = function () { el('laad-knop').hidden = true; el('laad-tekst').textContent = 'Laden…'; probeerSessie(kandidaat, false); };
   }
 
-  function probeerPin(kandidaat, uitPinScherm) {
-    pin = kandidaat;
-    var knopPin = el('pin-knop');
-    knopPin.disabled = true;
+  function probeerSessie(kandidaat, naInloggen) {
+    sessieSleutel = kandidaat;
     stuur({ actie: 'keukenOverzicht' }).then(function (a) {
-      knopPin.disabled = false;
       if (a && a.ok && a.kwartieren) {
-        sessie('zet', pin);
+        sessie('zet', sessieSleutel);
         toon('laad-scherm', false);
-        toon('pin-scherm', false); toon('app', true);
+        toon('inlog-scherm', false); toon('app', true);
         eersteKeer = true;
         neemOver(a);
         if (timer) clearInterval(timer);
         timer = setInterval(ververs, VERVERS_MS);
         return;
       }
-      if (pinFout(a)) return;
-      if (uitPinScherm) {
-        pin = '';
-        var f = el('pin-fout');
-        f.textContent = foutTekst(a);
-        f.hidden = false;
-      } else laadFout(foutTekst(a), kandidaat);
+      if (sessieFout(a)) return;
+      if (naInloggen) sessie('zet', sessieSleutel); // ingelogd, maar het overzicht laden mislukt: sessie bewaren voor "Opnieuw proberen"
+      laadFout(foutTekst(a), kandidaat);
     }, function () {
-      knopPin.disabled = false;
-      if (uitPinScherm) {
-        pin = '';
-        var f = el('pin-fout');
-        f.textContent = 'Geen verbinding. Probeer het opnieuw.'; f.hidden = false;
-      } else laadFout('Geen verbinding.', kandidaat);
+      if (naInloggen) sessie('zet', sessieSleutel);
+      laadFout('Geen verbinding.', kandidaat);
     });
   }
 
-  el('pin-formulier').addEventListener('submit', function (ev) {
-    ev.preventDefault();
-    var p = el('pin').value.trim();
-    if (!p) { var f = el('pin-fout'); f.textContent = 'Vul de pincode in.'; f.hidden = false; return; }
-    el('pin-fout').hidden = true;
-    probeerPin(p, true);
+  el('knop-uitloggen').addEventListener('click', function () {
+    inloggenUitgelogd();
+    naarInlogScherm('Je bent uitgelogd.');
   });
 
   el('knop-onbetaald').addEventListener('click', function () { onbetaaldOpen = !onbetaaldOpen; teken(); });
@@ -524,9 +511,9 @@
 
   var opgeslagen = sessie('lees');
   if (!API_URL) {
-    toon('pin-scherm', false); toon('app', false); toon('laad-scherm', true);
+    toon('inlog-scherm', false); toon('app', false); toon('laad-scherm', true);
     el('laad-tekst').textContent = 'Nog niet gekoppeld.';
     el('laad-knop').hidden = true;
-  } else if (opgeslagen) { toon('laad-scherm', true); probeerPin(opgeslagen, false); }
-  else naarPinScherm('');
+  } else if (opgeslagen) { toon('laad-scherm', true); probeerSessie(opgeslagen, false); }
+  else naarInlogScherm('');
 })();

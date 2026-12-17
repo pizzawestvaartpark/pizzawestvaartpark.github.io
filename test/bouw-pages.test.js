@@ -12,13 +12,14 @@ test('bouw-pages: prod en test krijgen eigen config.js, zonder scripts en apps-s
     bouwPages(wortel, uit);
     const prod = fs.readFileSync(path.join(uit, 'config.js'), 'utf8');
     const tst = fs.readFileSync(path.join(uit, 'test', 'config.js'), 'utf8');
-    assert.match(prod, /^var API_URL = "[^"]*"; var SITE_URL = "https:\/\/pizzawestvaartpark\.github\.io\/";\n$/);
-    assert.match(tst, /^var API_URL = "[^"]*"; var SITE_URL = "https:\/\/pizzawestvaartpark\.github\.io\/test\/";\n$/);
+    assert.match(prod, /^var API_URL = "[^"]*"; var SITE_URL = "https:\/\/pizzawestvaartpark\.github\.io\/"; var OAUTH_CLIENT_ID = "[^"]*";\n$/);
+    assert.match(tst, /^var API_URL = "[^"]*"; var SITE_URL = "https:\/\/pizzawestvaartpark\.github\.io\/test\/"; var OAUTH_CLIENT_ID = "[^"]*";\n$/);
     for (const m of [uit, path.join(uit, 'test')]) {
       assert.ok(fs.existsSync(path.join(m, 'index.html')));
       assert.ok(fs.existsSync(path.join(m, 'keuken.html')));
       assert.ok(fs.existsSync(path.join(m, 'regels')));
     }
+    assert.doesNotMatch(prod + tst, /LOKAAL/);
     assert.ok(fs.existsSync(path.join(uit, '.nojekyll')));
     for (const naam of ['index.html', 'keuken.html']) {
       const h = fs.readFileSync(path.join(uit, 'test', naam), 'utf8');

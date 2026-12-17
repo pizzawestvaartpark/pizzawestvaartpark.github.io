@@ -45,3 +45,15 @@ test('verlopenEdities_: 31 dagen na de editiedatum', () => {
   assert.deepEqual(verlopenEdities_(rijen, new Date('2027-02-25T04:00:00Z')), ['oud']);
   assert.deepEqual(verlopenEdities_(rijen, new Date('2027-02-23T04:00:00Z')), []);
 });
+
+test('Keukenleden: e-mail getrimd en in kleine letters, formule-apostrof weg, actief als TRUE/FALSE; lege adressen vallen weg', () => {
+  const { leesKeukenleden_, leesInstelling_ } = laadApp();
+  const leden = leesKeukenleden_([[' Beheer@Example.nl ', 'Beheer', true], ["'=x@example.nl", "'=Naam", 'FALSE'], ['', 'Leeg', true], ['ander@example.nl', 'Ander', '']]);
+  assert.deepEqual(leden, [
+    { email: 'beheer@example.nl', naam: 'Beheer', actief: true },
+    { email: '=x@example.nl', naam: '=Naam', actief: false },
+    { email: 'ander@example.nl', naam: 'Ander', actief: false }
+  ]);
+  assert.equal(leesInstelling_([{ sleutel: 'iets', waarde: 'x' }, { sleutel: ' oauthClientId ', waarde: ' abc.apps.googleusercontent.com ' }], 'oauthClientId'), 'abc.apps.googleusercontent.com');
+  assert.equal(leesInstelling_([], 'oauthClientId'), '');
+});

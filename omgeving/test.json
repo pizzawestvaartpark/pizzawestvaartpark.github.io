@@ -2,5 +2,6 @@
   "scriptId": "",
   "deploymentId": "",
   "apiUrl": "",
-  "siteUrl": "https://pizzawestvaartpark.github.io/test/"
+  "siteUrl": "https://pizzawestvaartpark.github.io/test/",
+  "oauthClientId": ""
 }

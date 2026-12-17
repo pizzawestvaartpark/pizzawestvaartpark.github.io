@@ -1,5 +1,6 @@
 // Bouwt de GitHub Pages-map: <uit>/ = site/ met prod-config, <uit>/test/ = site/ met test-config.
 // Gebruik: node scripts/bouw-pages.mjs [uitmap]   (standaard _site)
+// oauthClientId (openbaar OAuth-client-ID voor "Inloggen met Google" op de keuken) komt als OAUTH_CLIENT_ID in config.js. LOKAAL wordt hier nooit gezet.
 // apiUrl leeg: toch bouwen; de pagina toont dan "Binnenkort ..." (zie site/bestellen.js en keuken.js).
 import { cpSync, existsSync, mkdirSync, readdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { dirname, join, resolve } from 'node:path';
@@ -18,7 +19,7 @@ export function bouwPages(wortel, uit) {
     mkdirSync(doelen[naam], { recursive: true });
     cpSync(join(wortel, 'site'), doelen[naam], { recursive: true, filter: (p) => !p.endsWith('config.js') || dirname(p) !== join(wortel, 'site') });
     writeFileSync(join(doelen[naam], 'config.js'),
-      `var API_URL = ${JSON.stringify(o.apiUrl || '')}; var SITE_URL = ${JSON.stringify(o.siteUrl || '')};\n`);
+      `var API_URL = ${JSON.stringify(o.apiUrl || '')}; var SITE_URL = ${JSON.stringify(o.siteUrl || '')}; var OAUTH_CLIENT_ID = ${JSON.stringify(o.oauthClientId || '')};\n`);
   }
   // de testsite hoort niet in zoekmachines (en buren stuiten er niet per ongeluk op)
   const testMap = join(uit, 'test');

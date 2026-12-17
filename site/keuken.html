@@ -13,14 +13,9 @@
   <link rel="stylesheet" href="stijl.css">
 </head>
 <body class="keuken-pagina">
-  <section id="pin-scherm" class="kk-pin" hidden>
+  <section id="inlog-scherm" class="kk-pin" hidden>
     <h1 class="kk-pin-kop">Keuken</h1>
-    <form id="pin-formulier" novalidate>
-      <label for="pin">Pincode</label>
-      <input id="pin" name="pin" type="password" inputmode="numeric" autocomplete="off" maxlength="12" autocapitalize="off" autocorrect="off" spellcheck="false">
-      <p id="pin-fout" class="veldfout" role="alert" hidden></p>
-      <button id="pin-knop" class="knop knop-geel" type="submit">Openen</button>
-    </form>
+    <div id="inlog-vak"></div>
   </section>
 
   <section id="laad-scherm" class="kk-pin" hidden>
@@ -42,6 +37,7 @@
         <button type="button" class="kk-knop" id="knop-onbetaald" aria-expanded="false">Nog niet betaald</button>
         <button type="button" class="kk-knop" id="knop-toevoegen" aria-expanded="false">Bestelling toevoegen</button>
         <button type="button" class="kk-knop" id="knop-bedankt">Bedankmail naar iedereen</button>
+        <button type="button" class="kk-knop" id="knop-uitloggen">Uitloggen</button>
       </div>
     </header>
 
@@ -112,6 +108,8 @@
   <script src="regels/hulp.js"></script>
   <script src="regels/geld.js"></script>
   <script src="api.js"></script>
+  <script src="inloggen.js"></script>
   <script src="keuken.js"></script>
+  <script src="https://accounts.google.com/gsi/client" async defer onload="if(window.inloggenGisKlaar)inloggenGisKlaar()" onerror="if(window.inloggenGisFout)inloggenGisFout()"></script>
 </body>
 </html>

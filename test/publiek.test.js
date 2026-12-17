@@ -5,7 +5,7 @@ const { behandelGet, behandelPost } = laadApp();
 const editieRij = (extra) => Object.assign({
   editie: '2027-01', actief: true, titel: 'Pizza-avond', datum: '2027-01-23', eersteKwartier: '17:00', laatsteKwartier: '17:45',
   bestellenTot: '2027-01-21 23:59', zachteGrens: 20, hardeGrens: 30, maxPerBestelling: 8,
-  tikkieUrl: 'https://tikkie.me/pay/geheim', adres: 'Palmkool 31', contactEmail: 'pizza@example.nl', keukenPin: '482159'
+  tikkieUrl: 'https://tikkie.me/pay/geheim', adres: 'Palmkool 31', contactEmail: 'pizza@example.nl'
 }, extra);
 const menu = [
   { editie: '2027-01', id: 'margherita', naam: 'Margherita', omschrijving: 'Tomaat', prijs: '9', uitgelicht: false, actief: true, volgorde: 1 },
@@ -30,7 +30,7 @@ test('config: twee actief -> eerste plus logregel', () => {
   assert.ok(deps.logregels.some((l) => l.soort === 'instelling'));
 });
 
-test('config toont adres, menu en vrije kwartieren, nooit pin of Tikkie-link', () => {
+test('config toont adres, menu en vrije kwartieren, nooit de Tikkie-link', () => {
   const deps = maak({ bestellingen: [{ editie: '2027-01', nummer: 'P-001', kwartier: '17:00', aantal: 5, status: 'besteld' }] });
   const r = behandelGet({ actie: 'config' }, deps);
   assert.equal(r.ok, true);
@@ -42,7 +42,7 @@ test('config toont adres, menu en vrije kwartieren, nooit pin of Tikkie-link', (
   assert.deepEqual(r.kwartieren[0], { kwartier: '17:00', label: '17:00–17:15', vrij: 15 });
   assert.equal(r.kwartieren.length, 4);
   const tekst = JSON.stringify(r);
-  assert.ok(!tekst.includes('482159') && !tekst.includes('geheim') && !tekst.includes('keukenPin') && !tekst.includes('tikkieUrl'));
+  assert.ok(!tekst.includes('geheim') && !tekst.includes('tikkieUrl'));
 });
 
 test('config: gesloten na bestellenTot; ongeldige prijs geeft instellingslog, geen crash', () => {

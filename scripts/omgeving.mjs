@@ -1,5 +1,5 @@
 // Gebruik: node scripts/omgeving.mjs <test|prod> [push|deploy]
-// Schrijft .clasp.json uit omgeving/<naam>.json ({ scriptId, deploymentId, apiUrl, siteUrl }).
+// Schrijft .clasp.json uit omgeving/<naam>.json ({ scriptId, deploymentId, apiUrl, siteUrl, oauthClientId }).
 // Met push: npx clasp push -f. Met deploy: npx clasp deploy -i <deploymentId> -d <naam>.
 import { existsSync, readFileSync, writeFileSync } from 'node:fs';
 import { spawnSync } from 'node:child_process';
@@ -27,6 +27,8 @@ try {
 } catch (fout) {
   stop(`Het bestand omgeving/${naam}.json is geen geldige JSON: ${fout.message}`);
 }
+// oauthClientId is voor de site (scripts/bouw-pages.mjs); hier alleen controleren dat het tekst is.
+if (instellingen.oauthClientId !== undefined && typeof instellingen.oauthClientId !== 'string') stop(`In omgeving/${naam}.json moet oauthClientId tekst zijn.`);
 const nodig = ['scriptId'].concat(opdracht === 'deploy' ? ['deploymentId'] : []);
 const ontbreekt = nodig.filter((k) => !instellingen[k]);
 if (ontbreekt.length > 0) stop(`In omgeving/${naam}.json ontbreekt: ${ontbreekt.join(', ')}.`);

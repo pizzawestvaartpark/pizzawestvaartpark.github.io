@@ -21,8 +21,8 @@
 - Dieetwens: vrij tekstveld, max **200** tekens, één per bestelling. **Nooit** in een mail, logregel of foutmelding; de bevestigingsmail zegt alleen "Dieetwens doorgegeven: ja".
 - Het adres (kolom `adres`, bv. "Palmkool 31") is openbaar: het staat op de bestelpagina, het bedankscherm en in de mails. (Besluit Rienk 17-12: het huisnummer hoeft niet verborgen te blijven; `adresKort`/`adresVolledig` vervallen.)
 - Bestelnummer: `P-` + drie cijfers, oplopend per editie (`P-001`).
-- Geen persoonsgegevens in `localStorage`. De keukenpincode mag in `sessionStorage`.
-- Geen geheimen in de repo (repo wordt openbaar). Pincode en Tikkie-link staan alleen in de Sheet.
+- Geen persoonsgegevens in `localStorage`. De keuken-sessiesleutel (zonder persoonsgegevens) mag in `localStorage` (`pizzaKeukenSessie`).
+- Geen geheimen in de repo (repo wordt openbaar). Keukenleden, het OAuth-client-ID (openbaar) en de Tikkie-link staan in de Sheet; het sessiegeheim staat in de scripteigenschappen.
 - Bestellingen worden **31 dagen** na de editiedatum verwijderd (dagelijkse trigger).
 - Huisstijl (flyer): donkergroen `#163D2F`, rood `#B5271A`, geel `#F9C935`, lichtgroen labels `#9FCF86`, wit; koppen `Shrikhand`, tekst `Outfit` (Google Fonts). Pizza bambini (kolom `uitgelicht`) in een geel vlak met donkergroene tekst. Onder het menu: "Allergie? Geef het door bij je bestelling."
 - Tijdzone `Europe/Amsterdam`.
@@ -32,11 +32,13 @@
 
 | Tabblad | Kolommen (rij 1 = kop, exact deze namen) |
 |---|---|
-| `Edities` | `editie` (bv. `2027-01`), `actief` (TRUE/FALSE), `titel`, `datum` (datumcel), `eersteKwartier` (`17:00`), `laatsteKwartier` (`19:15`, begin van het laatste kwartier), `bestellenTot` (datum+tijdcel), `zachteGrens`, `hardeGrens`, `maxPerBestelling`, `tikkieUrl`, `adres`, `contactEmail`, `keukenPin` |
+| `Edities` | `editie` (bv. `2027-01`), `actief` (TRUE/FALSE), `titel`, `datum` (datumcel), `eersteKwartier` (`17:00`), `laatsteKwartier` (`19:15`, begin van het laatste kwartier), `bestellenTot` (datum+tijdcel), `zachteGrens`, `hardeGrens`, `maxPerBestelling`, `tikkieUrl`, `adres`, `contactEmail` |
 | `Menu` | `editie`, `id` (bv. `margherita`), `naam`, `omschrijving`, `prijs` (euro, bv. `9` of `9,50`), `uitgelicht` (TRUE/FALSE), `actief` (TRUE/FALSE), `volgorde` |
 | `Bestellingen` | `editie`, `nummer`, `moment` (ISO), `naam`, `email`, `telefoon`, `kwartier` (`17:15`), `pizzas` (JSON `{"margherita":2}`), `aantal`, `totaalCenten`, `dieetwens`, `betaald` (TRUE/FALSE), `status` (`besteld`/`in de oven`/`opgehaald`/`geannuleerd`), `bron` (`site`/`keuken`), `bedanktVerstuurd` (TRUE/FALSE) |
 | `Mailwachtrij` | `moment`, `aan`, `onderwerp`, `tekst`, `status` (`wachtend`/`bezig`/`mislukt`), `fout`, `pogingen` (aantal mislukte pogingen; na 3 wordt de status `mislukt` en wordt de mail niet meer geprobeerd) |
 | `Log` | `moment`, `soort`, `nummer`, `melding` (nooit dieetwens of e-mailadres) |
+| `Keukenleden` | `email` (tekstkolom, vergeleken zonder hoofdletters en spaties), `naam` (tekstkolom), `actief` (TRUE/FALSE). Alleen deze Google-accounts komen in het keukenscherm; `installeer()` zet er één voorbeeldrij `pizzawestvaartpark@gmail.com` in. Persoonlijke adressen staan nooit in de repo. |
+| `Instellingen` | `sleutel`, `waarde`; rij `oauthClientId` (het openbare OAuth-client-ID voor "Inloggen met Google") |
 
 ## Review Focus
 
@@ -44,7 +46,7 @@
 2. Editie zonder `actief`, of twee actief → pagina toont "Er is nu geen pizza-avond gepland" resp. de eerste actieve plus een logregel; nooit een crash.
 3. Bestellen na `bestellenTot` (ook als de pagina nog openstond) → server weigert met `GESLOTEN`.
 4. Prijs met komma in de Sheet (`9,50`), lege prijs of niet-getal → prijs 950; lege/foute prijs maakt de pizza onbestelbaar en geeft een instellingsmelding, geen NaN-totaal.
-5. Verkeerde keukenpincode herhaald → na 5 fouten in 10 minuten `GEBLOKKEERD`; juiste pin daarna pas na afloop.
+5. Keukenactie zonder geldige sessie, of met een sessie van een lid dat van de lijst `Keukenleden` is gehaald → `SESSIE`; nooit een overzicht of wijziging.
 
 ---
 
@@ -69,8 +71,8 @@
 **Interfaces:**
 - Consumes: `euroNaarCenten`.
 - Produces:
-  - `leesEditie(rij: object) -> { editie, actief, titel, datum: 'YYYY-MM-DD', eersteKwartier, laatsteKwartier, bestellenTot: Date, zachteGrens, hardeGrens, maxPerBestelling, tikkieUrl, adres, contactEmail, keukenPin }` — rij komt uit de Sheet (Date-cellen of strings); getallen met defaults 20/30/8.
-  - `valideerEditie(editie) -> string[]` (Nederlandse meldingen; fout bij: tijd niet `HH:MM` op een kwartier, laatste < eerste, harde < zachte, ontbrekende `tikkieUrl` niet beginnend met `https://`, ontbrekende `adres`/`contactEmail`, pin korter dan 4 cijfers).
+  - `leesEditie(rij: object) -> { editie, actief, titel, datum: 'YYYY-MM-DD', eersteKwartier, laatsteKwartier, bestellenTot: Date, zachteGrens, hardeGrens, maxPerBestelling, tikkieUrl, adres, contactEmail }` — rij komt uit de Sheet (Date-cellen of strings); getallen met defaults 20/30/8.
+  - `valideerEditie(editie) -> string[]` (Nederlandse meldingen; fout bij: tijd niet `HH:MM` op een kwartier, laatste < eerste, harde < zachte, ontbrekende `tikkieUrl` niet beginnend met `https://`, ontbrekende `adres`/`contactEmail`).
   - `kiesActieveEditie(edities: object[]) -> { editie: object|null, waarschuwing: string|null }` (geen actieve → null; meer dan één → eerste + waarschuwing).
   - `kwartieren(editie) -> string[]` (`17:00`..`19:15` → `['17:00','17:15',…,'19:15']`).
   - `kwartierLabel(kwartier: string) -> string` (`'17:15'` → `'17:15–17:30'`).
@@ -104,14 +106,14 @@
 - Consumes: alle `regels/`.
 - Produces:
   - `deps = { opslag: { edities(): object[], menuRijen(): object[], bestellingen(editie): object[], voegBestellingToe(rij), werkBestellingBij(editie, nummer, velden), log(soort, nummer, melding) }, mailer: { stuur({aan, onderwerp, html}) }, nu(): Date, metSlot(fn), cache: { lees(k), zet(k, v, sec) } }`; `test/hulp/nepdeps.js` exporteert `maakNepDeps({ edities, menu, bestellingen }) -> deps` met in-memory opslag, verzamelde mails in `deps.verstuurd`, `metSlot` voert fn direct uit.
-  - `behandelGet(params, deps) -> object`: `actie=config` → `{ ok: true, editie: { editie, titel, datum, adres, bestellenTot (ISO), open, maxPerBestelling }, menu: Pizza[], kwartieren: [{ kwartier, label, vrij: number }] }` (vrij = zachteGrens − bezet, min 0) of `{ ok: true, editie: null }`. Nooit `keukenPin` of `tikkieUrl` in config.
+  - `behandelGet(params, deps) -> object`: `actie=config` → `{ ok: true, editie: { editie, titel, datum, adres, bestellenTot (ISO), open, maxPerBestelling }, menu: Pizza[], kwartieren: [{ kwartier, label, vrij: number }] }` (vrij = zachteGrens − bezet, min 0) of `{ ok: true, editie: null }`. Nooit `tikkieUrl` in config.
   - `behandelPost(tekst, deps) -> object`: `{ actie: 'bestellen', ... }` → binnen `deps.metSlot`: valideren, `GESLOTEN` als niet open, `VOL` + `kwartieren` (vers) als niet past met zachte grens, anders opslaan (`bron: 'site'`, `status: 'besteld'`, `betaald: false`), mail sturen, antwoord `{ ok: true, nummer, totaalCenten, totaalTekst, kwartierLabel, adres, tikkieUrl }`. Fouten: `{ ok: false, code: 'ONGELDIG', fouten }`, `{ ok:false, code:'GESLOTEN' }`, `{ ok:false, code:'VOL', kwartieren }`, `{ ok:false, code:'FOUT', contact }`. Elke onverwachte fout → `FOUT` + logregel zonder persoonsgegevens.
   - `sjabloonBevestiging(bestelling, editie, pizzas) -> { onderwerp, html }` — onderwerp `Je pizzabestelling P-023`; bevat nummer, pizza's met aantallen, kwartierlabel, `adres`, totaal, Tikkie-link met tekst `Betaal € 24,00 en zet je naam of P-023 erbij`, regel `Dieetwens doorgegeven: ja`/`nee`; alle invoer HTML-geëscaped.
   - `sjabloonOven(bestelling, editie)` (onderwerp `Je pizza's gaan nu de oven in`, met kwartier en adres) en `sjabloonBedankt(bestelling, editie)` (onderwerp `We hopen dat je het lekker vond`).
   - `setup.js`: `installeer()` maakt ontbrekende tabbladen met exacte koppen, vult bij lege `Edities`/`Menu` een voorbeeldeditie `2027-01` (datum 2027-01-23, 17:00–19:15, bestellenTot 2027-01-21 23:59, adres `Palmkool 31`, tikkieUrl leeg, actief FALSE) en de zes pizza's van de flyer met lege prijs; installeert dagelijkse trigger `opschonen`.
   - `webapp.js`: `doGet`/`doPost` dun, bouwen echte deps (LockService script-lock 10 s, `MailApp` via `verstuurMetWachtrij_` uit Burendag-patroon).
 
-- [ ] Step 1: Failing tests (via `laad` + `maakNepDeps`): config zonder actieve editie; config verbergt `keukenPin`/`tikkieUrl`; geslaagde bestelling (opslag-rij, mail naar buur, antwoord bevat `adres`); mail bevat geen dieetwens-tekst maar wel "Dieetwens doorgegeven: ja"; `GESLOTEN`; `VOL` als bezet 19 en bestelling van 2 (Review Focus 1: twee opeenvolgende bestellingen van 10 in een kwartier met bezet 0 → tweede ok tot precies 20, derde `VOL`); ongeldige JSON → `FOUT`; HTML-escape van naam `<b>`; logregels bevatten nooit e-mail of dieetwens.
+- [ ] Step 1: Failing tests (via `laad` + `maakNepDeps`): config zonder actieve editie; config verbergt `tikkieUrl`; geslaagde bestelling (opslag-rij, mail naar buur, antwoord bevat `adres`); mail bevat geen dieetwens-tekst maar wel "Dieetwens doorgegeven: ja"; `GESLOTEN`; `VOL` als bezet 19 en bestelling van 2 (Review Focus 1: twee opeenvolgende bestellingen van 10 in een kwartier met bezet 0 → tweede ok tot precies 20, derde `VOL`); ongeldige JSON → `FOUT`; HTML-escape van naam `<b>`; logregels bevatten nooit e-mail of dieetwens.
 - [ ] Step 2–4: FAIL → implement → PASS. Step 5: Commit "Apps Script: opslag, setup en bestellen".
 
 ### Task 5: Apps Script — keuken-API en opschonen
@@ -120,13 +122,13 @@
 
 **Interfaces:**
 - Consumes: Task 4 deps en sjablonen.
-- Produces: `behandelKeuken(verzoek: { actie, pin, ... }, deps) -> object`.
-  - Pincontrole tegen actieve editie; fout → `{ ok:false, code:'PIN' }` en teller in cache (`keukenpin:fouten`, 600 s); bij ≥ 5 fouten → `{ ok:false, code:'GEBLOKKEERD' }` ook bij juiste pin.
+- Produces: `behandelKeuken(verzoek: { actie, sessie, ... }, deps) -> object`.
+  - Sessiecontrole (zie Task 9); fout → `{ ok:false, code:'SESSIE' }`.
   - `keukenOverzicht` → `{ ok:true, editie, kwartieren: [{ kwartier, label, bezet, zacht, hard, teMaken: {pizzaNaam: aantal}, bestellingen: [{ nummer, naam, telefoon, aantal, pizzas: [{naam, aantal}], totaalTekst, dieetwens, betaald, status, bron }] }], nietBetaald: [{ nummer, naam, totaalTekst }], totalen: { bestellingen, pizzas, ontvangenCenten, openCenten } }` (geannuleerde bestellingen niet in teMaken/bezet/totalen, wel zichtbaar met status).
   - `keukenBetaald {nummer, betaald: boolean}`, `keukenOven {nummer}` (status `in de oven` + oven-mail), `keukenOpgehaald {nummer}`, `keukenAnnuleer {nummer}`, `keukenToevoegen { naam, email?, telefoon?, kwartier, pizzas, dieetwens }` (zelfde validatie, maar e-mail en telefoon optioneel, harde grens, mag na `bestellenTot`, `bron: 'keuken'`, bevestigingsmail alleen als e-mail is ingevuld), `keukenBedankt` (bedankmail naar alle `opgehaald` met e-mail en `bedanktVerstuurd` FALSE; zet vlag; antwoord `{ ok:true, verstuurd: n }`). Elke actie antwoordt met het nieuwe `keukenOverzicht`.
   - `opschonen(deps)` verwijdert bestellingen (en mailwachtrij-rijen ouder dan 31 dagen) van edities waarvan `datum` + 31 dagen < nu; opslag krijgt `verwijderBestellingen(editie)`.
 
-- [ ] Step 1: Failing tests: pin fout/goed/geblokkeerd (Review Focus 5); overzicht-teMaken telt pizza's per naam; dieetwens zit in overzicht; oven-mail verstuurd en status gezet; dubbel op "Gaat de oven in" stuurt geen tweede mail; toevoegen zonder e-mail geen mail; toevoegen tot 30 ok, 31 `VOL`; bedankt twee keer → tweede `verstuurd: 0`; opschonen op dag 32 wel, dag 30 niet.
+- [ ] Step 1: Failing tests: sessie goed/fout/verlopen (Review Focus 5); overzicht-teMaken telt pizza's per naam; dieetwens zit in overzicht; oven-mail verstuurd en status gezet; dubbel op "Gaat de oven in" stuurt geen tweede mail; toevoegen zonder e-mail geen mail; toevoegen tot 30 ok, 31 `VOL`; bedankt twee keer → tweede `verstuurd: 0`; opschonen op dag 32 wel, dag 30 niet.
 - [ ] Step 2–4: FAIL → implement → PASS. Step 5: Commit "Keuken-API en opschonen".
 
 ### Task 6: Bestelpagina in huisstijl
@@ -149,12 +151,12 @@
 **Files:** Create `site/keuken.html`, `site/keuken.js` (zelfde `stijl.css`, aanvullende klassen).
 
 **Gedrag (iPad liggend, 1366×1024, grote tikvlakken ≥ 44 px):**
-- Pincodescherm; pin in `sessionStorage`; bij `PIN`/`GEBLOKKEERD` duidelijke melding.
+- Inlogscherm (Google, zie Task 9); sessie in `localStorage`; bij `SESSIE` terug naar het inlogscherm.
 - Bovenbalk: totalen (bestellingen, pizza's, ontvangen, open), knoppen "Nog niet betaald", "Bestelling toevoegen", "Bedankmail naar iedereen" (met bevestigingsvraag op het scherm zelf, geen `alert`/`confirm`).
 - Per kwartier een kaart: label, `bezet / zacht` (oranje boven zacht, rood op hard), "Te maken: 4× Margherita …", per bestelling rij met nummer, naam, pizza's, totaal, dieetwens in rood vlak met ⚠, betaald ✔/✖, knoppen Betaald/Gaat de oven in/Opgehaald, en "Annuleer" (met bevestiging op het scherm). Kwartier dat nu loopt bovenaan uitgelicht; elke 30 s verversen.
 - "Bestelling toevoegen": zelfde menu + kwartierkeuze met harde grens, e-mail/telefoon optioneel.
 
-- [ ] Step 1: Via `npm run lokaal` screenshots van pin, overzicht met dieetwens, toevoegen-scherm; klik Betaald en Gaat de oven in en controleer dat het overzicht bijwerkt.
+- [ ] Step 1: Via `npm run lokaal` screenshots van inloggen, overzicht met dieetwens, toevoegen-scherm; klik Betaald en Gaat de oven in en controleer dat het overzicht bijwerkt.
 - [ ] Step 2: Commit "Keukenscherm".
 
 ### Task 8: Online zetten (GitHub Pages en clasp)

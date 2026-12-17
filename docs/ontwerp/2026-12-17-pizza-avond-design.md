@@ -62,7 +62,7 @@ Totaal: € 24,00        [Bestellen]
 
 ## Wat jullie zien (iPad in de keuken)
 
-Een keukenscherm achter een geheime link plus pincode.
+Een keukenscherm waar je inlogt met Google (alleen accounts op de lijst `Keukenleden` in de Sheet).
 
 ```
 17:15–17:30   12 / 20 pizza's      Te maken: 4× Margherita, 3× Salami, ...
@@ -93,7 +93,7 @@ Een keukenscherm achter een geheime link plus pincode.
   - de Tikkie-link;
   - het moment waarop bestellen sluit;
   - de afzendernaam;
-  - de pincode van de keuken.
+  - wie er in de keuken mag (tabblad `Keukenleden`).
 - **Tabblad Bestellingen:** alles wat binnenkomt, ook leesbaar als reservekopie.
 
 ## Herbruikbaar voor versie 2.0
@@ -112,7 +112,7 @@ Ze worden getest met Node, net als de `kern` van Samen Doen. In versie 2.0 kunne
 - **Huisstijl van de flyer.** Donkergroen (#163D2F), rood (#B5271A), geel (#F9C935), lichtgroen voor labels (#9FCF86), wit. Koppen in een dik schuin display-lettertype (Shrikhand), tekst in een rond schreefloos lettertype (Outfit), beide van Google Fonts. Pizza Bambini gemarkeerd in een geel vlak, net als op de flyer. Zin onder het menu: "Allergie? Geef het door bij je bestelling."
 - **Menu zoals op de flyer:** Margherita, Marinara (vegan), Diavola, Prosciutto e funghi, Quattro formaggi, Pizza bambini, elk met omschrijving.
 - **Adres openbaar.** Het afhaaladres (Palmkool 31) staat gewoon op de bestelpagina, de bedankpagina en in de mails; de flyer wordt daarop aangepast.
-- **Webadres.** De bestelpagina komt op GitHub Pages: pizzawestvaartpark.github.io, via een gratis GitHub-organisatie "pizzawestvaartpark". GitHub Pages is gratis alleen voor openbare repo's, dus de repo is **openbaar**. Er staan geen geheimen in de code; pincode en Tikkie-link staan in de Sheet.
+- **Webadres.** De bestelpagina komt op GitHub Pages: pizzawestvaartpark.github.io, via een gratis GitHub-organisatie "pizzawestvaartpark". GitHub Pages is gratis alleen voor openbare repo's, dus de repo is **openbaar**. Er staan geen geheimen in de code; keukenleden, OAuth-client-ID en Tikkie-link staan in de Sheet.
 - **Google-account:** pizzawestvaartpark@gmail.com.
 
 ## Keuzes die ik heb gemaakt (graag even nakijken)

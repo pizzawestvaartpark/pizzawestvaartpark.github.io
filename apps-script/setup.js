@@ -4,11 +4,13 @@
 // Tekstkolommen: Sheets maakt van '17:15' een tijd en van '0612345678' een getal; deze kolommen blijven tekst.
 function tabbladDefinities() {
   return [
-    { naam: 'Edities', kolommen: ['editie', 'actief', 'titel', 'datum', 'eersteKwartier', 'laatsteKwartier', 'bestellenTot', 'zachteGrens', 'hardeGrens', 'maxPerBestelling', 'tikkieUrl', 'adres', 'contactEmail', 'keukenPin'], tekstKolommen: ['editie', 'eersteKwartier', 'laatsteKwartier', 'keukenPin'] },
+    { naam: 'Edities', kolommen: ['editie', 'actief', 'titel', 'datum', 'eersteKwartier', 'laatsteKwartier', 'bestellenTot', 'zachteGrens', 'hardeGrens', 'maxPerBestelling', 'tikkieUrl', 'adres', 'contactEmail'], tekstKolommen: ['editie', 'eersteKwartier', 'laatsteKwartier'] },
     { naam: 'Menu', kolommen: ['editie', 'id', 'naam', 'omschrijving', 'prijs', 'uitgelicht', 'actief', 'volgorde'], tekstKolommen: ['editie', 'id'] },
     { naam: 'Bestellingen', kolommen: ['editie', 'nummer', 'moment', 'naam', 'email', 'telefoon', 'kwartier', 'pizzas', 'aantal', 'totaalCenten', 'dieetwens', 'betaald', 'status', 'bron', 'bedanktVerstuurd'], tekstKolommen: ['editie', 'nummer', 'moment', 'naam', 'email', 'telefoon', 'kwartier', 'pizzas', 'dieetwens'] },
     { naam: 'Mailwachtrij', kolommen: ['moment', 'aan', 'onderwerp', 'tekst', 'status', 'fout', 'pogingen'], tekstKolommen: [] },
-    { naam: 'Log', kolommen: ['moment', 'soort', 'nummer', 'melding'], tekstKolommen: [] }
+    { naam: 'Log', kolommen: ['moment', 'soort', 'nummer', 'melding'], tekstKolommen: [] },
+    { naam: 'Keukenleden', kolommen: ['email', 'naam', 'actief'], tekstKolommen: ['email', 'naam'] },
+    { naam: 'Instellingen', kolommen: ['sleutel', 'waarde'], tekstKolommen: ['sleutel', 'waarde'] }
   ];
 }
 
@@ -21,8 +23,10 @@ function voorbeeldRijen() {
     Edities: [{
       editie: '2027-01', actief: false, titel: 'Pizza-avond Westvaartpark', datum: '2027-01-23',
       eersteKwartier: '17:00', laatsteKwartier: '19:15', bestellenTot: '2027-01-21 23:59',
-      zachteGrens: 20, hardeGrens: 30, maxPerBestelling: 8, tikkieUrl: '', adres: 'Palmkool 31', contactEmail: '', keukenPin: ''
+      zachteGrens: 20, hardeGrens: 30, maxPerBestelling: 8, tikkieUrl: '', adres: 'Palmkool 31', contactEmail: ''
     }],
+    Keukenleden: [{ email: 'pizzawestvaartpark@gmail.com', naam: 'Beheer', actief: true }],
+    Instellingen: [{ sleutel: 'oauthClientId', waarde: '' }],
     Menu: [
       pizza('margherita', 'Margherita', 'Tomaat, mozzarella, basilicum', false, 1),
       pizza('marinara', 'Marinara', 'Tomaat, knoflook, oregano (vegan)', false, 2),

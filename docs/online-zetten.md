@@ -28,8 +28,19 @@ Zolang `apiUrl` in `omgeving/test.json` of `omgeving/prod.json` leeg is, laat de
 1. Ververs het Apps Script-venster in de browser. Je ziet nu de bestanden.
 2. Kies bovenin de functie `installeer` en druk op **Uitvoeren**.
 3. Geef toestemming als Google dat vraagt (kies "Geavanceerd" en dan "Doorgaan"; het is je eigen script).
-4. Kijk in de Sheet. Er staan nu tabbladen `Edities`, `Menu`, `Bestellingen`, `Mailwachtrij` en `Log`, met voorbeeldgegevens in `Edities` en `Menu`. Er staan ook twee triggers (Apps Script, links het klokje): `opschonen` (dagelijks) en `verwerkMailwachtrij` (elk kwartier).
+4. Kijk in de Sheet. Er staan nu tabbladen `Edities`, `Menu`, `Bestellingen`, `Mailwachtrij`, `Log`, `Keukenleden` en `Instellingen`, met voorbeeldgegevens in `Edities`, `Menu`, `Keukenleden` (alleen `pizzawestvaartpark@gmail.com`) en `Instellingen` (rij `oauthClientId`, nog leeg). Er staan ook twee triggers (Apps Script, links het klokje): `opschonen` (dagelijks) en `verwerkMailwachtrij` (elk kwartier).
 5. Vul in `Edities` de echte gegevens in en zet `actief` op TRUE (zie `docs/handleiding-avond.md`).
+
+## 3b. Inloggen met Google instellen (OAuth-client-ID)
+Het keukenscherm logt in met Google. Daarvoor heb je een OAuth-client-ID nodig. Dat is **openbaar** (het staat in de pagina), dus het mag in de repo; er is geen client-secret nodig.
+1. Ga naar `https://console.cloud.google.com/` en log in als `pizzawestvaartpark@gmail.com`. Maak een project "Pizza Westvaartpark".
+2. Open **APIs en services**, dan **OAuth-toestemmingsscherm**. Kies gebruikerstype **Extern**, vul de app-naam "Pizza Westvaartpark" en het e-mailadres in, en sla op. Zet de status op **In productie** (anders werken alleen testgebruikers).
+3. Open **Inloggegevens**, dan **Inloggegevens maken**, dan **OAuth-client-ID**. Kies als type **Webapplicatie**.
+4. Zet bij **Geautoriseerde JavaScript-bronnen** deze twee: `https://pizzawestvaartpark.github.io` en `http://localhost:8080`. (Zonder slash achteraan; ook voor de testsite is dit dezelfde bron.) Laat de omleidings-URI's leeg.
+5. Kopieer het **client-ID** (eindigt op `.apps.googleusercontent.com`).
+6. Zet het client-ID op twee plekken: in het tabblad `Instellingen` van de Sheet (rij `oauthClientId`, kolom `waarde`) en in `omgeving/test.json` of `omgeving/prod.json` bij `oauthClientId`. Commit en push het JSON-bestand; daarna staat het in `config.js` van de site.
+7. Zet in het tabblad `Keukenleden` de Google-accounts die de keuken mogen openen (zie `docs/handleiding-avond.md`). Persoonlijke adressen komen dus alleen in de Sheet, nooit in de repo.
+8. Open `https://pizzawestvaartpark.github.io/test/keuken.html`. Je ziet de knop "Inloggen met Google". Is `oauthClientId` leeg, dan staat er "Inloggen is nog niet ingesteld."
 
 ## 4. Uitrollen als webapp
 1. In Apps Script: **Implementeren** en dan **Nieuwe implementatie**.
@@ -43,14 +54,14 @@ Zolang `apiUrl` in `omgeving/test.json` of `omgeving/prod.json` leeg is, laat de
 1. Commit en push de ingevulde `omgeving/test.json`. Wacht tot de Pages-run groen is.
 2. Open `https://pizzawestvaartpark.github.io/test/`. Je ziet het menu uit de Sheet.
 3. Bestel een pizza met je eigen e-mailadres. Je krijgt een bedankscherm en een bevestigingsmail (de mail kan tot 15 minuten duren).
-4. Open `https://pizzawestvaartpark.github.io/test/keuken.html` en voer de pincode uit de Sheet in. De bestelling staat erin.
+4. Open `https://pizzawestvaartpark.github.io/test/keuken.html` en log in met Google (een account uit `Keukenleden`). De bestelling staat erin.
 5. Probeer in het keukenscherm: betaald afvinken, "Gaat de oven in", "Opgehaald", annuleren en "Bedankmail naar iedereen".
 6. Haal daarna de proefbestellingen uit de testSheet.
 
 ## 6. Productie
 Doe stap 2 t/m 4 opnieuw, maar dan met een tweede Sheet en een tweede script, en met `omgeving/prod.json` en de opdrachten `push:prod` en `deploy:prod`. Commit en push. Controleer `https://pizzawestvaartpark.github.io/` en `https://pizzawestvaartpark.github.io/keuken.html`.
 
-Gebruik in de prod-Sheet een andere keukenpincode dan in de test-Sheet. Een pincode is minstens 6 cijfers.
+Het OAuth-client-ID uit stap 3b mag voor test en prod hetzelfde zijn. Het sessiegeheim (`SESSIE_GEHEIM`) maakt elk script zelf aan bij de eerste keer inloggen, en is dus per omgeving anders.
 
 ## 7. De QR-code voor de flyer
 1. Maak een QR-code voor precies `https://pizzawestvaartpark.github.io` met een gratis QR-generator (kies een *statische* code, geen abonnement, geen doorverwijsdienst).

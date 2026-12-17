@@ -1,10 +1,11 @@
 // In-memory deps voor de Apps Script-handlers, zodat ze zonder Google met Node getest worden.
+const crypto = require('node:crypto');
 const { laad } = require('./laad.js');
 
 const BESTANDEN = [
   'regels/hulp.js', 'regels/geld.js', 'regels/editie.js', 'regels/menu.js', 'regels/capaciteit.js', 'regels/bestelling.js',
   'apps-script/setup.js', 'apps-script/opslag.js', 'apps-script/mail.js', 'apps-script/sjablonen.js', 'apps-script/publiek.js',
-  'apps-script/keuken.js', 'apps-script/opschonen.js'
+  'apps-script/sessie.js', 'apps-script/keuken.js', 'apps-script/opschonen.js'
 ];
 
 function laadApp() { return laad(BESTANDEN); }
@@ -25,6 +26,18 @@ function maakNepDeps(opties) {
     cache: { lees: (k) => (k in cacheInhoud ? cacheInhoud[k] : null), zet: (k, v, sec) => { cacheInhoud[k] = v; deps.cacheTtl[k] = sec; } },
     verwijderd: { bestellingen: [], mail: 0 },
     wachtrij: (o.mailwachtrij || []).map((m) => Object.assign({}, m)),
+    // inloggen met Google: nep-bewijzen. 'lokaal' (alleen voor de lokale server en de tests) is het adres van de beheerder.
+    clientId: o.clientId === undefined ? 'client-nep' : o.clientId,
+    geheim: o.geheim || 'geheim-nep',
+    hmac: (tekst, geheim) => crypto.createHmac('sha256', geheim).update(tekst).digest('base64url'),
+    leesKeukenleden: () => (o.keukenleden || [{ email: 'pizzawestvaartpark@gmail.com', naam: 'Beheer', actief: true }]).map((l) => Object.assign({}, l)),
+    haalInlogbewijs: (idToken) => {
+      if (o.bewijzen && Object.prototype.hasOwnProperty.call(o.bewijzen, idToken)) return o.bewijzen[idToken];
+      if (idToken === 'lokaal') {
+        return { aud: deps.clientId, iss: 'https://accounts.google.com', email: 'pizzawestvaartpark@gmail.com', email_verified: 'true', exp: String(Math.floor(deps.nu().getTime() / 1000) + 3600), name: 'Beheer' };
+      }
+      return null;
+    },
     mailer: { stuur: (mail) => { if (o.mailFout) throw new Error('mail stuk'); deps.verstuurd.push(mail); } },
     opslag: {
       edities: () => (o.edities || []).map((e) => Object.assign({}, e)),

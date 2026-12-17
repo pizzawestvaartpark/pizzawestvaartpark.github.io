@@ -8,7 +8,6 @@ Open de Google Sheet van de pizza-avond. Je werkt in twee tabbladen.
 - `eersteKwartier` en `laatsteKwartier`: wanneer mensen kunnen afhalen (bijvoorbeeld 17:00 en 19:15).
 - `bestellenTot`: tot wanneer er besteld kan worden.
 - `tikkieUrl`: de link van de open Tikkie. Plak hem daar. Begint met `https://`.
-- `keukenPin`: de pincode voor het keukenscherm. Kies een eigen code van **minstens 6 cijfers**.
 - `zachteGrens` en `hardeGrens`: hoeveel pizza's per kwartier (normaal 20 en 30). `maxPerBestelling`: normaal 8.
 - Zet `actief` op **TRUE**. Er mag maar één rij actief zijn.
 
@@ -24,8 +23,15 @@ Open daarna de bestelpagina en kijk of alles klopt.
 ## Het keukenscherm op de iPad
 1. Open in Safari: `https://pizzawestvaartpark.github.io/keuken.html`
 2. Tik op het deelicoon (vierkantje met pijl) en dan op **Zet op beginscherm**. Daarna kun je hem openen als een app.
-3. Voer de pincode in. Vijf keer fout in tien minuten? Dan blokkeert het scherm even. Wacht en probeer opnieuw. Gaat de blokkade niet weg? Verander de `keukenPin` in de Sheet: de nieuwe pincode werkt direct.
+3. Tik op **Inloggen met Google** en kies je account. Je blijft 30 dagen ingelogd. Staat je account niet op de lijst, dan zie je "Dit Google-account heeft geen toegang tot de keuken." Met **Uitloggen** (bovenaan) log je weer uit.
 4. Zet de iPad op de lader en zet de automatische vergrendeling uit (Instellingen, Beeldscherm en helderheid).
+
+## Iemand toevoegen of weghalen (tabblad Keukenleden)
+1. Open de Sheet en ga naar het tabblad `Keukenleden`.
+2. Zet op een nieuwe rij het Gmail- of Google-adres bij `email` (met of zonder hoofdletters, dat maakt niet uit) en een naam bij `naam`.
+3. Zet `actief` op **TRUE**. De persoon kan nu inloggen; dat kan meteen.
+4. Weghalen: zet `actief` op **FALSE** (of verwijder de rij). Wie al ingelogd was, wordt bij de eerstvolgende actie uitgelogd.
+5. Zet nooit persoonlijke adressen in de repo of in een chat; ze horen alleen in de Sheet.
 
 ## Betalingen afvinken
 1. Open de Tikkie-app of de Tikkie-pagina. Daar zie je wie betaald heeft.

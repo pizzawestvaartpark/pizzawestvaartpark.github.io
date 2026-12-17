@@ -1,50 +1,39 @@
-// Keuken-API voor het iPad-scherm: pincontrole, overzicht en acties. Puur met een deps-object (zie publiek.js), getest met Node.
-// Vereist: alle bestanden in regels/, sjablonen.js, publiek.js (leesActief_, veiligLog_, meldFout_, contactVan_).
-// De keukenpincode, naam, telefoon, e-mailadres en dieetwens komen nooit in een logregel of foutantwoord;
+// Keuken-API voor het iPad-scherm: inloggen met Google, overzicht en acties. Puur met een deps-object (zie publiek.js), getest met Node.
+// Vereist: alle bestanden in regels/, sjablonen.js, publiek.js (leesActief_, veiligLog_, meldFout_, contactVan_), sessie.js.
+// Het e-mailadres van de ingelogde, naam, telefoon, e-mailadres en dieetwens komen nooit in een logregel of foutantwoord;
 // naam, telefoon en dieetwens staan wel in het overzicht (dat is voor de keuken).
-
-var KEUKEN_PIN_SLEUTEL_ = 'keukenpin:fouten';
-var KEUKEN_PIN_MAX_FOUTEN_ = 5;
-var KEUKEN_PIN_VENSTER_SEC_ = 600;
 
 var KEUKEN_ACTIES_ = ['keukenOverzicht', 'keukenBetaald', 'keukenOven', 'keukenOpgehaald', 'keukenAnnuleer', 'keukenToevoegen', 'keukenBedankt'];
 
-function keukenGelijk_(a, b) {
-  if (a.length !== b.length) return false;
-  var verschil = 0;
-  for (var i = 0; i < a.length; i++) verschil |= a.charCodeAt(i) ^ b.charCodeAt(i);
-  return verschil === 0;
+var KEUKEN_MELDING_GEEN_LID_ = 'Dit Google-account heeft geen toegang tot de keuken.';
+var KEUKEN_MELDING_ONGELDIG_ = 'Het inlogbewijs is niet geldig. Log opnieuw in.';
+
+// -> null als de sessie klopt, anders { ok:false, code:'SESSIE' }. Alleen lezen; geen slot nodig.
+function keukenControleerSessie_(verzoek, deps) {
+  var s = controleerSessie(verzoek.sessie, deps.nu().getTime(), deps.geheim, deps.hmac, deps.leesKeukenleden());
+  return s.ok ? null : { ok: false, code: 'SESSIE', melding: 'Je bent niet ingelogd. Log in met Google.' };
 }
 
-// De teller hoort bij de huidige pincode: een andere pin in de Sheet geeft een nieuwe teller (en heft dus een blokkade op).
-function keukenSleutel_(editie, deps) {
-  return KEUKEN_PIN_SLEUTEL_ + ':' + deps.hash(editie.keukenPin || '');
-}
-
-function keukenFouten_(deps, sleutel) {
-  var n = Number(deps.cache.lees(sleutel));
-  return isFinite(n) && n > 0 ? n : 0;
-}
-
-// -> null als de pin klopt, anders een foutantwoord ({code:'PIN'} of {code:'GEBLOKKEERD'}). De teller staat alleen op de server.
-// Alles gebeurt binnen het slot: gelijktijdige pogingen komen na elkaar langs de teller, dus nooit meer dan 5 vergelijkingen per tijdvak.
-function keukenControleerPin_(verzoek, editie, deps) {
-  var sleutel = keukenSleutel_(editie, deps);
-  var uitkomst = deps.metSlot(function () {
-    var n = keukenFouten_(deps, sleutel);
-    if (n >= KEUKEN_PIN_MAX_FOUTEN_) return { geblokkeerd: true };
-    var ingevoerd = verzoek.pin === undefined || verzoek.pin === null ? '' : String(verzoek.pin).trim();
-    var echt = editie.keukenPin || '';
-    // een te korte pincode in de Sheet (minder dan 6 cijfers) opent de keuken nooit
-    if (/^\d{6,}$/.test(echt) && ingevoerd !== '' && keukenGelijk_(ingevoerd, echt)) return { goed: true };
-    n++;
-    deps.cache.zet(sleutel, String(n), KEUKEN_PIN_VENSTER_SEC_);
-    return { fouten: n };
-  });
-  if (uitkomst.goed) return null;
-  if (uitkomst.geblokkeerd) return { ok: false, code: 'GEBLOKKEERD' };
-  veiligLog_(deps, 'pin', '', 'Foute keukenpincode (' + uitkomst.fouten + ' in dit tijdvak)');
-  return { ok: false, code: uitkomst.fouten >= KEUKEN_PIN_MAX_FOUTEN_ ? 'GEBLOKKEERD' : 'PIN' };
+// verzoek: { idToken } -> { ok:true, sessie, naam } of { ok:false, code:'SESSIE', melding }. Logt nooit het e-mailadres.
+function keukenInloggen_(verzoek, deps) {
+  if (!deps.clientId) {
+    veiligLog_(deps, 'inloggen', '', 'fout: OAUTH_CLIENT_ID ontbreekt in tabblad Instellingen');
+    return { ok: false, code: 'FOUT' };
+  }
+  var ongeldig = { ok: false, code: 'SESSIE', melding: KEUKEN_MELDING_ONGELDIG_ };
+  if (typeof verzoek.idToken !== 'string' || verzoek.idToken === '') return ongeldig;
+  var claims = deps.haalInlogbewijs(verzoek.idToken);
+  if (claims === null || claims === undefined) return ongeldig;
+  var controle = controleerInlogbewijs(claims, deps.clientId, Math.floor(deps.nu().getTime() / 1000));
+  if (!controle.ok) return { ok: false, code: 'SESSIE', melding: controle.melding };
+  var lid = null;
+  deps.leesKeukenleden().forEach(function (l) { if (lid === null && l.actief && l.email === controle.email) lid = l; });
+  if (lid === null) {
+    veiligLog_(deps, 'inloggen', '', 'geweigerd');
+    return { ok: false, code: 'SESSIE', melding: KEUKEN_MELDING_GEEN_LID_ };
+  }
+  veiligLog_(deps, 'inloggen', '', 'ok');
+  return { ok: true, sessie: maakSessie(controle.email, deps.nu().getTime(), deps.geheim, deps.hmac), naam: lid.naam || controle.naam || '' };
 }
 
 function keukenPizzaNaam_(pizzas, id) {
@@ -221,16 +210,17 @@ function keukenBedankt_(deps) {
   return antwoord;
 }
 
-// verzoek: { actie, pin, ... } -> object. Gooit nooit.
+// verzoek: { actie, sessie, ... } -> object. Gooit nooit.
 function behandelKeuken(verzoek, deps) {
   try {
-    if (!verzoek || typeof verzoek !== 'object' || KEUKEN_ACTIES_.indexOf(verzoek.actie) === -1) {
+    if (!verzoek || typeof verzoek !== 'object' || (verzoek.actie !== 'keukenInloggen' && KEUKEN_ACTIES_.indexOf(verzoek.actie) === -1)) {
       return { ok: false, code: 'ONGELDIG', fouten: { actie: 'Onbekende actie.' } };
     }
+    if (verzoek.actie === 'keukenInloggen') return keukenInloggen_(verzoek, deps);
+    var sessieFout = keukenControleerSessie_(verzoek, deps);
+    if (sessieFout) return sessieFout;
     var actief = leesActief_(deps);
     if (!actief) return { ok: false, code: 'GEEN_EDITIE' };
-    var pinFout = keukenControleerPin_(verzoek, actief.editie, deps);
-    if (pinFout) return pinFout;
     var actie = verzoek.actie;
     if (actie === 'keukenOverzicht') return keukenVers_(deps);
     if (actie === 'keukenBedankt') return keukenBedankt_(deps); // neemt zelf het slot, alleen waar nodig

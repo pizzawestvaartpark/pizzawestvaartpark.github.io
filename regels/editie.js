@@ -36,9 +36,6 @@ function leesMoment_(waarde) {
 
 // rij: object met de kolomnamen van het tabblad Edities.
 function leesEditie(rij) {
-  var pin = rij.keukenPin;
-  // geen aanvulling met nullen: een als getal gelezen pin telt zoals hij er staat (installeer zet de kolom op tekst)
-  pin = typeof pin === 'number' ? String(pin) : tekstWaarde_(pin);
   return {
     editie: tekstWaarde_(rij.editie),
     actief: leesJaNee(rij.actief, false),
@@ -52,8 +49,7 @@ function leesEditie(rij) {
     maxPerBestelling: leesGetal(rij.maxPerBestelling, 8),
     tikkieUrl: tekstWaarde_(rij.tikkieUrl),
     adres: tekstWaarde_(rij.adres),
-    contactEmail: tekstWaarde_(rij.contactEmail),
-    keukenPin: pin
+    contactEmail: tekstWaarde_(rij.contactEmail)
   };
 }
 
@@ -78,7 +74,6 @@ function valideerEditie(editie) {
   if (!/^https:\/\//.test(editie.tikkieUrl || '')) f.push('De Tikkie-link ontbreekt of begint niet met https://.');
   if (!editie.adres) f.push('Het adres ontbreekt.');
   if (!editie.contactEmail) f.push('Het contact-e-mailadres ontbreekt.');
-  if (!/^\d{6,}$/.test(editie.keukenPin || '')) f.push('De keukenpincode moet minstens 6 cijfers zijn.');
   return f;
 }
 

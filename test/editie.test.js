@@ -25,7 +25,7 @@ test('leesEditie: strings blijven strings', () => {
   assert.equal(e.eersteKwartier, '17:00');
   assert.equal(e.laatsteKwartier, '19:15');
   assert.equal(e.actief, true);
-  assert.equal(e.keukenPin, '482159');
+  assert.ok(!('keukenPin' in e));
 });
 test('leesEditie: bestellenTot als Amsterdamse tijd (winter, UTC+1)', () => {
   assert.equal(leesEditie(basis()).bestellenTot.toISOString(), '2027-01-21T22:59:00.000Z');
@@ -58,10 +58,6 @@ test('leesEditie: booleans', () => {
     assert.equal(leesEditie(Object.assign(basis(), { actief: invoer })).actief, uitkomst, String(invoer));
   }
 });
-test('leesEditie: pincode als getal wordt niet aangevuld met nullen', () => {
-  assert.equal(leesEditie(Object.assign(basis(), { keukenPin: 1234 })).keukenPin, '1234');
-  assert.equal(leesEditie(Object.assign(basis(), { keukenPin: 482159 })).keukenPin, '482159');
-});
 
 test('valideerEditie: goede editie geeft geen meldingen', () => {
   assert.deepEqual(valideerEditie(leesEditie(basis())), []);
@@ -77,12 +73,7 @@ test('valideerEditie: elke fout geeft een melding', () => {
   assert.match(fout({ tikkieUrl: 'http://tikkie.me/x' }).join('|'), /Tikkie/);
   assert.match(fout({ adres: '' }).join('|'), /Het adres ontbreekt\./);
   assert.match(fout({ contactEmail: '' }).join('|'), /e-mail/);
-  assert.match(fout({ keukenPin: '123' }).join('|'), /pincode/);
-  assert.match(fout({ keukenPin: '4821' }).join('|'), /minstens 6 cijfers/);
-  assert.match(fout({ keukenPin: '12345' }).join('|'), /pincode/);
-  assert.match(fout({ keukenPin: '12345a' }).join('|'), /pincode/);
-  assert.deepEqual(fout({ keukenPin: '123456' }), []);
-  assert.match(fout({ keukenPin: '' }).join('|'), /pincode/);
+  assert.ok(!('keukenPin' in leesEditie(basis())));
   assert.match(fout({ bestellenTot: '' }).join('|'), /Bestellen tot/);
   assert.match(fout({ datum: '' }).join('|'), /datum/);
 });
