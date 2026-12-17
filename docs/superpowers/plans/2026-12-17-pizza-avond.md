@@ -164,3 +164,26 @@
 - [ ] Step 1: Workflow lokaal droog controleren (`node scripts/omgeving.mjs test` schrijft config; `_site` bouwstap als npm-script `bouw:pages`).
 - [ ] Step 2: Commit "Online zetten".
 - [ ] Step 3 (controller, met Rienk): organisatie + repo aanmaken, Pages aanzetten, Sheet + script aanmaken onder pizzawestvaartpark@gmail.com, `installeer()` draaien, twee deployments (test/prod), omgeving-bestanden vullen, eindtest op test-URL.
+
+### Task 9: Keuken inloggen met Google (vervangt de pincode)
+
+Besluit Rienk 17-12: de keuken werkt zoals de Burendag-beheerpagina — "Inloggen met Google", alleen adressen op een lijst in de Sheet, 30 dagen ingelogd. De pincode vervalt volledig.
+
+**Bron om over te nemen (alleen lezen):** `/home/claude/burendag-westvaartpark/apps-script/sessie.js` (maakSessie, controleerSessie, controleerInlogbewijs, sessieGeheim_, hmacApps_, haalInlogbewijs_, base64url-helpers), `apps-script/beheer.js` (`beheerInloggen_`), `beheer/inloggen.js` (Google Identity Services-knop) en de bijbehorende tests in `test/`.
+
+**Files:** Create `apps-script/sessie.js`, `site/inloggen.js`, `test/sessie.test.js`; Modify `apps-script/keuken.js`, `apps-script/setup.js`, `apps-script/webapp.js`, `regels/editie.js`, `site/keuken.html`, `site/keuken.js`, `scripts/omgeving.mjs`, `scripts/bouw-pages.mjs`, `scripts/lokaal.mjs`, `omgeving/*.json`, `docs/online-zetten.md`, `docs/handleiding-avond.md`, tests.
+
+**Interfaces / regels:**
+- Nieuw tabblad `Keukenleden` met kolommen `email`, `naam`, `actief`. `installeer()` maakt het aan met één voorbeeldrij `pizzawestvaartpark@gmail.com`, `Beheer`, TRUE. Persoonlijke adressen staan nooit in de repo; die zet de beheerder in de Sheet.
+- Nieuw tabblad `Instellingen` met kolommen `sleutel`, `waarde`; rij `oauthClientId`. Het OAuth-client-ID is openbaar; het staat ook in `omgeving/*.json` (`oauthClientId`) en komt via `config.js` (`var OAUTH_CLIENT_ID = …`) in de site.
+- `keukenInloggen { idToken }` → Google tokeninfo (`deps.haalInlogbewijs`) → `controleerInlogbewijs(claims, clientId, nuSec)` → e-mail moet een actief keukenlid zijn → `{ ok:true, sessie, naam }`; anders `{ ok:false, code:'SESSIE', melding }`. Melding voor een onbekend adres: "Dit Google-account heeft geen toegang tot de keuken."
+- **Sessie zonder persoonsgegevens:** `sessie = base64url(JSON{ v: vervalMs, h: hashVanEmail }) + '.' + hmac`, met `hashVanEmail` = eerste 16 tekens van HMAC(email, geheim). `controleerSessie` controleert hmac (constant-time), verval (30 dagen) en dat `h` hoort bij een **nu nog actief** keukenlid (zo werkt iemand van de lijst halen meteen). Geheim in scripteigenschap `SESSIE_GEHEIM` (aangemaakt als het ontbreekt).
+- Elke andere keukenactie vraagt `sessie` i.p.v. `pin`; fout → `{ ok:false, code:'SESSIE' }`. Pin-logica, `keukenPin`-kolom, pin-validatie en de pin-teller verdwijnen (ook uit `Edities`, de datamodeltabel en de docs).
+- Logregels: `inloggen` + `ok`/`geweigerd`, zonder e-mailadres.
+- Site: `keuken.html` laadt `https://accounts.google.com/gsi/client`; `site/inloggen.js` toont de Google-knop; sessie in `localStorage` onder `pizzaKeukenSessie` (bevat geen persoonsgegevens; mag); bij `SESSIE` → sessie wissen en inlogscherm. Knop "Uitloggen" in de bovenbalk. Lege `OAUTH_CLIENT_ID` → "Inloggen is nog niet ingesteld." Lege `API_URL` blijft "Nog niet gekoppeld.".
+- `lokaal.mjs`: geen Google; een knop "Lokaal inloggen" die `keukenInloggen` aanroept met een nep-idToken die de nep-`haalInlogbewijs` accepteert voor `pizzawestvaartpark@gmail.com` (alleen in de lokale server).
+- **Docs:** `online-zetten.md` krijgt de stappen voor het OAuth-client-ID (Google Cloud Console onder pizzawestvaartpark@gmail.com, OAuth-toestemmingsscherm "Extern", type "Webapplicatie", geautoriseerde JavaScript-bronnen `https://pizzawestvaartpark.github.io` en `http://localhost:8080`); `handleiding-avond.md` legt uit hoe je iemand toevoegt aan `Keukenleden`.
+
+- [ ] Step 1: Tests (Node) voor: maakSessie/controleerSessie (geldig, verlopen, gewijzigd, lid gedeactiveerd → ongeldig), controleerInlogbewijs (aud, iss, email_verified, exp), keukenInloggen (lid ok, geen lid geweigerd, geen e-mail in log), elke keukenactie zonder/met foute sessie → `SESSIE`, met goede sessie → ok. Oude pin-tests weg.
+- [ ] Step 2–4: FAIL → implement → PASS; Playwright-check met `npm run lokaal`: lokaal inloggen, overzicht, uitloggen.
+- [ ] Step 5: Commit "Keuken: inloggen met Google".
