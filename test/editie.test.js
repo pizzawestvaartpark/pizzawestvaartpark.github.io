@@ -58,8 +58,8 @@ test('leesEditie: booleans', () => {
     assert.equal(leesEditie(Object.assign(basis(), { actief: invoer })).actief, uitkomst, String(invoer));
   }
 });
-test('leesEditie: pincode als getal behoudt voorloopnul', () => {
-  assert.equal(leesEditie(Object.assign(basis(), { keukenPin: 12345 })).keukenPin, '012345');
+test('leesEditie: pincode als getal wordt niet aangevuld met nullen', () => {
+  assert.equal(leesEditie(Object.assign(basis(), { keukenPin: 1234 })).keukenPin, '1234');
   assert.equal(leesEditie(Object.assign(basis(), { keukenPin: 482159 })).keukenPin, '482159');
 });
 

@@ -37,8 +37,8 @@ function leesMoment_(waarde) {
 // rij: object met de kolomnamen van het tabblad Edities.
 function leesEditie(rij) {
   var pin = rij.keukenPin;
-  // een pincode als getal (012345 -> 12345) weer aanvullen tot zes cijfers
-  pin = typeof pin === 'number' ? ('000000' + pin).slice(-Math.max(6, String(pin).length)) : tekstWaarde_(pin);
+  // geen aanvulling met nullen: een als getal gelezen pin telt zoals hij er staat (installeer zet de kolom op tekst)
+  pin = typeof pin === 'number' ? String(pin) : tekstWaarde_(pin);
   return {
     editie: tekstWaarde_(rij.editie),
     actief: leesJaNee(rij.actief, false),
