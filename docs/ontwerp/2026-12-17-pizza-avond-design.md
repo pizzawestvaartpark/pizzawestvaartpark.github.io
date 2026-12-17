@@ -177,3 +177,8 @@ De Sheet is alleen nog opslag; Rienk hoeft er niets in te doen. De keukenpagina 
 - **Keukenleden** — wie mag inloggen (e-mail, naam, actief). Je kunt jezelf niet verwijderen.
 - **Interesse** — lijst van buren die een volgende avond willen horen; kopiëren van de e-mailadressen.
 Alle wijzigingen lopen via de keuken-API (sessie verplicht, in het lock, gevalideerd, logregel zonder persoonsgegevens). De Sheet-tabbladen blijven leesbaar als reservekopie.
+
+### Bijstellingen (Rienk 17-12, 20:33)
+- De keuken (inloggen, beheerschermen, dashboard) werkt ook als er geen avond op actief staat; het Avond-scherm toont dan "Er staat nu geen pizza-avond op actief" met een knop naar Avonden.
+- Categorieën worden nergens getoond (geen groepering op de bestelpagina, geen veld in het receptformulier); de kolom blijft ongebruikt.
+- Het maximum per avond is alleen een optionele rem (Rienk draait de deegballen op basis van de bestellingen). De bestelpagina toont geen "nog N beschikbaar", alleen "Helaas, de pizza's zijn op." als de rem bereikt is.
