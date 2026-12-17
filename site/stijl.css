@@ -350,3 +350,8 @@ input[aria-invalid=true], textarea[aria-invalid=true] { border-color: var(--rood
   .kk-editie-raster { grid-template-columns: 1fr 1fr; }
   .kk-ing-rij { grid-template-columns: minmax(0, 1fr) 100px 40px auto 48px; }
 }
+
+/* geopende schakelknoppen blijven leesbaar, ook bij (blijvende) hover op de iPad */
+.kk-knop[aria-expanded=true], .kk-knop[aria-expanded=true]:hover:not(:disabled) { background: var(--geel); color: var(--groen); }
+.kk-waarschuwing-vak { margin: 12px 0 0; }
+.kk-waarschuwing-vak p { margin: 0 0 10px; }

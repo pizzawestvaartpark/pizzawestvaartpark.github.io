@@ -58,6 +58,7 @@
 
   function tekenSamenvatting(a) {
     huidig = a;
+    if (typeof a.tikkieUrl === 'string') tikkie = a.tikkieUrl;
     var b = a.bestelling;
     B.zetTekst('eigen-nummer', b.nummer);
     B.zetTekst('eigen-naam', b.naam);

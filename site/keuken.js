@@ -52,7 +52,7 @@
 
   function naarInlogScherm(melding, neutraal) {
     sessieSleutel = ''; sessie('wis');
-    overzicht = null; dash = null;
+    overzicht = null; dash = null; vorigScherm = '';
     Beheer.wis(el('scherm-beheer')); menuOpen = false;
     if (timer) { clearInterval(timer); timer = null; }
     toon('app', false); toon('laad-scherm', false); toon('inlog-scherm', true);
@@ -135,6 +135,7 @@
     stuur({ actie: 'keukenDashboard' }).then(function (a) {
       if (sessieFout(a)) return;
       if (a && a.ok) { dash = a; tekenStrip(); tekenCijfers(); }
+      else if (a && a.code === 'GEEN_EDITIE') { dash = null; tekenStrip(); tekenCijfers(); }
     }, function () { /* het volgende verversmoment probeert het opnieuw */ });
   }
 
@@ -247,7 +248,7 @@
     if (b.status === 'besteld') {
       acties.appendChild(knop('Gaat de oven in', '', function () {
         // WhatsApp openen vóór de API-aanroep, binnen de klik (anders blokkeert Safari op de iPad het nieuwe tabblad)
-        if (b.whatsapp && /^https:\/\/wa\.me\//.test(b.whatsapp)) window.open(b.whatsapp, '_blank');
+        if (b.whatsapp && /^https:\/\/wa\.me\//.test(b.whatsapp)) window.open(b.whatsapp, '_blank', 'noopener');
         actie({ actie: 'keukenOven', nummer: b.nummer });
       }));
     }
@@ -599,10 +600,22 @@
     }
     vorigScherm = scherm;
     if (overzicht) teken();
+    if (scherm === 'avond') { ververs(); haalDash(); }  // wijzigingen in Menu of Instellingen direct zichtbaar
   }
 
   Beheer.init({ stuur: stuur, sessieFout: sessieFout });
-  window.addEventListener('hashchange', function () { vorigScherm = ''; toonScherm(); });
+  var negeerHash = false;
+  window.addEventListener('hashchange', function () {
+    if (negeerHash) { negeerHash = false; return; }
+    var doel = schermUitHash();
+    // niet-opgeslagen menuwijzigingen: terug naar het Menu en eerst vragen
+    if (vorigScherm === 'menu' && doel !== 'menu' && Beheer.vuil()) {
+      negeerHash = true; location.hash = '#menu'; sluitMenu();
+      Beheer.waarschuw(function () { location.hash = '#' + doel; });
+      return;
+    }
+    vorigScherm = ''; toonScherm();
+  });
   el('knop-menu').addEventListener('click', function () { zetMenu(!menuOpen); });
   el('kk-menu-doek').addEventListener('click', function () { zetMenu(false); el('knop-menu').focus(); });
   document.addEventListener('keydown', function (ev) { if (ev.key === 'Escape' && menuOpen) { zetMenu(false); el('knop-menu').focus(); } });

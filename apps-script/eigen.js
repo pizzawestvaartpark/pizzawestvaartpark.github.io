@@ -79,6 +79,7 @@ function eigenBekijken_(invoer, deps) {
       bestellenTot: e.bestellenTot ? e.bestellenTot.toISOString() : null, open: open
     },
     kanWijzigen: open && b.status === 'besteld',
+    tikkieUrl: /^https:\/\//.test(e.tikkieUrl || '') ? e.tikkieUrl : '',
     // zonder de eigen bestelling: die komt vrij zodra de koper wijzigt
     menu: menuVoorPagina_(t.actief.pizzas),
     kwartieren: kwartierLijst_(e, t.anderen),

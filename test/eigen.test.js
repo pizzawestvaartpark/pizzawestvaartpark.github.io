@@ -44,7 +44,7 @@ test('bekijken: eigen bestelling met menu, kwartieren zonder de eigen bestelling
   assert.equal(r.resterend, null);
   assert.deepEqual(r.menu[0].allergenen, ['Gluten']);
   const tekst = JSON.stringify(r);
-  assert.ok(!tekst.includes('jan@example.nl') && !tekst.includes('0612345678') && !tekst.includes('geheim') && !tekst.includes(k.sleutel));
+  assert.ok(!tekst.includes('jan@example.nl') && !tekst.includes('0612345678') && !tekst.includes(k.sleutel));
 });
 
 test('verkeerde sleutel, onbekend nummer, ontbrekende velden en rare typen geven allemaal hetzelfde ONBEKEND', () => {
@@ -287,4 +287,13 @@ test('een onverwachte fout geeft FOUT zonder gegevens in het antwoord of het log
   assert.equal(r.code, 'FOUT');
   assert.ok(!JSON.stringify(r).includes('jan@example.nl'));
   assert.ok(!JSON.stringify(deps.logregels).includes('jan@example.nl'));
+});
+
+test('bekijken: geeft de Tikkie-link terug (alleen https), ook voor een onbetaalde bestelling', () => {
+  const deps = maak();
+  const k = bestel(deps);
+  assert.equal(eigen('eigenBekijken', k, {}, deps).tikkieUrl, 'https://tikkie.me/pay/geheim');
+  const slecht = maak({ edities: [editieRij({ tikkieUrl: 'http://tikkie.me/pay/x' })] });
+  const k2 = bestel(slecht);
+  assert.equal(eigen('eigenBekijken', k2, {}, slecht).tikkieUrl, '');
 });
