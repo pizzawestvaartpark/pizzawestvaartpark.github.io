@@ -71,6 +71,11 @@ test('pin: nooit gelogd; lege pincode in de Sheet laat niemand binnen', () => {
   assert.equal(doe('keukenOverzicht', { pin: '' }, leeg).code, 'PIN');
 });
 
+test('pin: een te korte pincode in de Sheet laat niemand binnen', () => {
+  const kort = maak({ edities: [editieRij({ keukenPin: '1234' })] });
+  assert.equal(doe('keukenOverzicht', { pin: '1234' }, kort).code, 'PIN');
+});
+
 test('geen actieve editie en onbekende actie', () => {
   const geen = maak({ edities: [editieRij({ actief: false })] });
   assert.equal(doe('keukenOverzicht', {}, geen).ok, false);

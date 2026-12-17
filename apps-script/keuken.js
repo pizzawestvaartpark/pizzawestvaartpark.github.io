@@ -35,7 +35,8 @@ function keukenControleerPin_(verzoek, editie, deps) {
     if (n >= KEUKEN_PIN_MAX_FOUTEN_) return { geblokkeerd: true };
     var ingevoerd = verzoek.pin === undefined || verzoek.pin === null ? '' : String(verzoek.pin).trim();
     var echt = editie.keukenPin || '';
-    if (echt !== '' && ingevoerd !== '' && keukenGelijk_(ingevoerd, echt)) return { goed: true };
+    // een te korte pincode in de Sheet (minder dan 6 cijfers) opent de keuken nooit
+    if (/^\d{6,}$/.test(echt) && ingevoerd !== '' && keukenGelijk_(ingevoerd, echt)) return { goed: true };
     n++;
     deps.cache.zet(sleutel, String(n), KEUKEN_PIN_VENSTER_SEC_);
     return { fouten: n };
