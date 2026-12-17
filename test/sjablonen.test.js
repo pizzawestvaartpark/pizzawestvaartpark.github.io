@@ -1,6 +1,6 @@
 const test = require('node:test'); const assert = require('node:assert/strict');
 const { laadApp } = require('./hulp/nepdeps.js');
-const { sjabloonBevestiging, sjabloonOven, sjabloonBedankt } = laadApp();
+const { sjabloonBevestiging, sjabloonOven, sjabloonBedankt, sjabloonWijziging, sjabloonAnnulering, eigenLink_ } = laadApp();
 
 const editie = { editie: '2027-01', titel: 'Pizza-avond', datum: '2027-01-23', adres: 'Palmkool 31', tikkieUrl: 'https://tikkie.me/pay/abc', contactEmail: 'pizza@example.nl' };
 const pizzas = [{ id: 'margherita', naam: 'Margherita', prijsCenten: 900 }, { id: 'bambini', naam: 'Pizza <bambini>', prijsCenten: 600 }];
@@ -36,4 +36,32 @@ test('oven- en bedankmail', () => {
   const b = sjabloonBedankt(bestelling({ naam: '<b>' }), editie);
   assert.equal(b.onderwerp, 'We hopen dat je het lekker vond');
   assert.ok(!b.html.includes('<b>'));
+});
+
+test('bevestiging met opties: wijzig-link en afmeldlink, geëscaped; zonder opties ongewijzigd', () => {
+  const link = 'https://x.nl/?bestelling=P-023&sleutel=abc';
+  const m = sjabloonBevestiging(bestelling(), editie, pizzas, { link, afmeldLink: 'https://x.nl/?afmelden=zzz' });
+  assert.ok(m.html.includes('href="https://x.nl/?bestelling=P-023&amp;sleutel=abc"'));
+  assert.ok(m.html.includes('href="https://x.nl/?afmelden=zzz"'));
+  const kaal = sjabloonBevestiging(bestelling(), editie, pizzas);
+  assert.ok(!/sleutel|afmelden|wijzigen/.test(kaal.html));
+  const fout = sjabloonBevestiging(bestelling(), editie, pizzas, { link: 'javascript:alert(1)' });
+  assert.ok(!fout.html.includes('javascript:'));
+});
+
+test('wijziging: nieuwe gegevens, link; annulering: bevestiging zonder link; pizza zonder naam valt terug op het id', () => {
+  const link = 'https://x.nl/?bestelling=P-023&sleutel=abc';
+  const w = sjabloonWijziging(bestelling({ pizzas: { margherita: 1, oud: 2 } }), editie, pizzas, { link });
+  assert.equal(w.onderwerp, 'Je pizzabestelling P-023 is gewijzigd');
+  for (const t of ['P-023', '1× Margherita', '2× oud', '17:15–17:30', 'Palmkool 31', 'Dieetwens doorgegeven: nee', 'sleutel=abc']) assert.ok(w.html.includes(t), t);
+  const a = sjabloonAnnulering(bestelling(), editie);
+  assert.equal(a.onderwerp, 'Je pizzabestelling P-023 is geannuleerd');
+  assert.ok(a.html.includes('P-023') && a.html.includes('geannuleerd'));
+  assert.ok(!/sleutel/.test(a.html));
+  const x = sjabloonAnnulering(bestelling({ naam: '<b>' }), editie);
+  assert.ok(!x.html.includes('<b>'));
+});
+
+test('eigenLink_: alleen https, encodeURIComponent, ? of & afhankelijk van de siteUrl', () => {
+  assert.equal(eigenLink_('https://x.nl/', 'P-001', 'abc'), 'https://x.nl/?bestelling=P-001&sleutel=abc');
 });

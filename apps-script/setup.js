@@ -4,14 +4,120 @@
 // Tekstkolommen: Sheets maakt van '17:15' een tijd en van '0612345678' een getal; deze kolommen blijven tekst.
 function tabbladDefinities() {
   return [
-    { naam: 'Edities', kolommen: ['editie', 'actief', 'titel', 'datum', 'eersteKwartier', 'laatsteKwartier', 'bestellenTot', 'zachteGrens', 'hardeGrens', 'maxPerBestelling', 'tikkieUrl', 'adres', 'contactEmail'], tekstKolommen: ['editie', 'eersteKwartier', 'laatsteKwartier'] },
+    { naam: 'Edities', kolommen: ['editie', 'actief', 'titel', 'datum', 'eersteKwartier', 'laatsteKwartier', 'bestellenTot', 'zachteGrens', 'hardeGrens', 'maxPerBestelling', 'tikkieUrl', 'adres', 'contactEmail', 'maxPizzas'], tekstKolommen: ['editie', 'eersteKwartier', 'laatsteKwartier'] },
     { naam: 'Menu', kolommen: ['editie', 'id', 'naam', 'omschrijving', 'prijs', 'uitgelicht', 'actief', 'volgorde'], tekstKolommen: ['editie', 'id'] },
-    { naam: 'Bestellingen', kolommen: ['editie', 'nummer', 'moment', 'naam', 'email', 'telefoon', 'kwartier', 'pizzas', 'aantal', 'totaalCenten', 'dieetwens', 'betaald', 'status', 'bron', 'bedanktVerstuurd'], tekstKolommen: ['editie', 'nummer', 'moment', 'naam', 'email', 'telefoon', 'kwartier', 'pizzas', 'dieetwens'] },
+    { naam: 'Bestellingen', kolommen: ['editie', 'nummer', 'moment', 'naam', 'email', 'telefoon', 'kwartier', 'pizzas', 'aantal', 'totaalCenten', 'dieetwens', 'betaald', 'status', 'bron', 'bedanktVerstuurd', 'sleutelHash', 'herinnerdOp', 'interesse'], tekstKolommen: ['editie', 'nummer', 'moment', 'naam', 'email', 'telefoon', 'kwartier', 'pizzas', 'dieetwens', 'sleutelHash', 'herinnerdOp'] },
     { naam: 'Mailwachtrij', kolommen: ['moment', 'aan', 'onderwerp', 'tekst', 'status', 'fout', 'pogingen'], tekstKolommen: [] },
     { naam: 'Log', kolommen: ['moment', 'soort', 'nummer', 'melding'], tekstKolommen: [] },
     { naam: 'Keukenleden', kolommen: ['email', 'naam', 'actief'], tekstKolommen: ['email', 'naam'] },
-    { naam: 'Instellingen', kolommen: ['sleutel', 'waarde'], tekstKolommen: ['sleutel', 'waarde'] }
+    { naam: 'Instellingen', kolommen: ['sleutel', 'waarde'], tekstKolommen: ['sleutel', 'waarde'] },
+    { naam: 'Ingredienten', kolommen: ['ingredient', 'eenheid', 'allergenen', 'opmerking'], tekstKolommen: ['ingredient', 'eenheid', 'allergenen', 'opmerking'] },
+    { naam: 'Recepten', kolommen: ['id', 'naam', 'categorie', 'dieet', 'omschrijving', 'ingredienten', 'actief'], tekstKolommen: ['id', 'naam', 'categorie', 'dieet', 'omschrijving', 'ingredienten'] },
+    { naam: 'Interesse', kolommen: ['email', 'naam', 'sinds', 'sleutelHash', 'actief'], tekstKolommen: ['email', 'naam', 'sinds', 'sleutelHash'] }
   ];
+}
+
+// Instellingen die er altijd moeten zijn; ontbrekende worden bij installeer() toegevoegd (bestaande waarden blijven staan).
+function standaardInstellingen() {
+  return [
+    { sleutel: 'oauthClientId', waarde: '' },
+    { sleutel: 'siteUrl', waarde: 'https://pizzawestvaartpark.github.io/' }
+  ];
+}
+
+// Kolommen uit `gewenst` die in de bestaande kop ontbreken, in de volgorde van `gewenst`. Spaties worden genegeerd.
+function ontbrekendeKolommen(bestaand, gewenst) {
+  var aanwezig = {};
+  (bestaand || []).forEach(function (k) { aanwezig[String(k === undefined || k === null ? '' : k).trim()] = true; });
+  return (gewenst || []).filter(function (k) { return !aanwezig[k]; });
+}
+
+// De rijen lezen we op positie: klopt de bestaande kop als voorvoegsel van de gewenste kolommen? (lege cellen achteraan tellen niet)
+function kopKomtOvereen(bestaand, gewenst) {
+  var kop = (bestaand || []).map(function (k) { return String(k === undefined || k === null ? '' : k).trim(); });
+  while (kop.length && kop[kop.length - 1] === '') kop.pop();
+  if (kop.length > gewenst.length) return false;
+  for (var i = 0; i < kop.length; i++) if (kop[i] !== gewenst[i]) return false;
+  return true;
+}
+
+// Instellingsrijen uit `gewenst` waarvan de sleutel nog niet in `rijen` staat.
+function ontbrekendeInstellingen(rijen, gewenst) {
+  var aanwezig = {};
+  (rijen || []).forEach(function (r) { aanwezig[String(r.sleutel === undefined || r.sleutel === null ? '' : r.sleutel).trim()] = true; });
+  return gewenst.filter(function (r) { return !aanwezig[r.sleutel]; });
+}
+
+// Ingrediënten van de startvulling: [naam, eenheid, allergenen, opmerking]. Hoeveelheden in de recepten zijn schattingen.
+function startIngredienten_() {
+  var etiket = 'etiket controleren';
+  return [
+    ['pizzadeeg', 'stuk', 'gluten', ''],
+    ['San Marzano tomatensaus', 'g', '', ''],
+    ['fior di latte mozzarella', 'g', 'melk', ''],
+    ['knoflook', 'g', '', ''],
+    ['oregano', 'g', '', ''],
+    ['basilicum', 'g', '', ''],
+    ['gegrilde courgette', 'g', '', ''],
+    ['honing', 'g', '', ''],
+    ['Parmezaanse kaas', 'g', 'melk', ''],
+    ['rucola', 'g', '', ''],
+    ['kastanjechampignons', 'g', '', ''],
+    ['salami Milano', 'g', '', etiket],
+    ['rode ui', 'g', '', ''],
+    ['ricotta', 'g', 'melk', ''],
+    ['pikante salami', 'g', '', etiket],
+    ['groene peper', 'g', '', ''],
+    ['hot honey', 'g', '', ''],
+    ['Prosciutto Cotto', 'g', '', ''],
+    ['Prosciutto Crudo', 'g', '', ''],
+    ['balsamicostroop', 'g', 'sulfiet', ''],
+    ['gekruide kip', 'g', '', etiket],
+    ['paprika', 'g', '', ''],
+    ['gekruid rundergehakt', 'g', '', etiket],
+    ['groene paprika', 'g', '', ''],
+    ['truffelsalsa', 'g', '', ''],
+    ['basilicumpesto', 'g', 'melk,noten', ''],
+    ['zongedroogde tomaten', 'g', '', ''],
+    ['crème fraîche met citroenrasp', 'g', 'melk', ''],
+    ['groene asperges', 'g', '', ''],
+    ['pancetta', 'g', '', ''],
+    ['gekookt ei', 'stuk', 'ei', ''],
+    ['Italiaanse salsiccia', 'g', '', etiket],
+    ['friarielli', 'g', '', ''],
+    ['pittige olie', 'ml', '', '']
+  ];
+}
+
+// Recepten van de startvulling: [id, naam, categorie, dieet, ingrediëntenregel]. De omschrijving is de lijst met toppings.
+function startRecepten_() {
+  var d = 'pizzadeeg 1; ';
+  var saus = 'San Marzano tomatensaus 80; ';
+  var mozz = 'fior di latte mozzarella 100; ';
+  return [
+    ['marinara', 'Marinara', 'Klassiek', 'vegan', d + saus + 'knoflook 2; oregano 2'],
+    ['margherita', 'Margherita', 'Klassiek', 'vega', d + saus + mozz + 'basilicum 2'],
+    ['dolce-verde', 'Dolce Verde', 'Klassiek', 'vega', d + saus + mozz + 'gegrilde courgette 40; honing 10; Parmezaanse kaas 15; rucola 15'],
+    ['funghi', 'Funghi', 'Klassiek', 'vega', d + saus + mozz + 'kastanjechampignons 40; basilicum 2'],
+    ['salami', 'Salami', 'Klassiek', '', d + saus + mozz + 'salami Milano 50; rode ui 40; ricotta 15'],
+    ['diavola', 'Diavola', 'Klassiek', '', d + saus + mozz + 'pikante salami 50; groene peper 40; hot honey 10'],
+    ['prosciutto-funghi', 'Prosciutto Cotto e Funghi', 'Klassiek', '', d + saus + mozz + 'Prosciutto Cotto 50; kastanjechampignons 40'],
+    ['prosciutto-crudo', 'Prosciutto Crudo', 'Klassiek', '', d + saus + mozz + 'Prosciutto Crudo 50; rucola 15; Parmezaanse kaas 15; balsamicostroop 10'],
+    ['pollo', 'Pollo', 'Klassiek', '', d + saus + mozz + 'gekruide kip 50; paprika 40; rode ui 40'],
+    ['gehakt', 'Gekruid gehakt', 'Klassiek', '', d + saus + mozz + 'gekruid rundergehakt 50; rode ui 40; groene paprika 40'],
+    ['bianca-tartufo', 'Bianca Tartufo e Funghi', 'Deluxe special', 'vega', d + 'ricotta 60; ' + mozz + 'kastanjechampignons 40; truffelsalsa 10'],
+    ['pesto-pomodori', 'Pesto e Pomodori Secchi', 'Deluxe special', 'vega', d + 'basilicumpesto 40; ' + mozz + 'zongedroogde tomaten 40; ricotta 15; Parmezaanse kaas 15; basilicum 2'],
+    ['asperge-deluxe', 'Asperge Deluxe', 'Deluxe special', '', d + 'crème fraîche met citroenrasp 60; ' + mozz + 'groene asperges 40; pancetta 50; gekookt ei 1; Parmezaanse kaas 15'],
+    ['salsiccia-friarielli', 'Salsiccia e Friarielli', 'Deluxe special', '', d + mozz + 'Italiaanse salsiccia 50; friarielli 40; Parmezaanse kaas 15; pittige olie 10'],
+    ['salsiccia-funghi-truffel', 'Salsiccia e Funghi Truffel', 'Deluxe special', '', d + mozz + 'Italiaanse salsiccia 50; kastanjechampignons 40; truffelsalsa 10'],
+    ['bambini', 'Pizza bambini', 'Kinderen', 'vega', d + 'San Marzano tomatensaus 40; fior di latte mozzarella 60']
+  ];
+}
+
+// "Basis, topping, topping" uit een ingrediëntenregel, zonder hoeveelheden en zonder deeg: dit is de omschrijving op de bestelpagina.
+function omschrijvingUitRegel_(regel) {
+  return regel.split(';').map(function (stuk) { return stuk.trim().replace(/\s+\d+$/, ''); })
+    .filter(function (naam) { return naam !== '' && naam !== 'pizzadeeg'; }).join(', ');
 }
 
 // Voorbeeldeditie en de zes pizza's van de flyer (prijzen leeg: die vult de organisator in).
@@ -26,7 +132,11 @@ function voorbeeldRijen() {
       zachteGrens: 20, hardeGrens: 30, maxPerBestelling: 8, tikkieUrl: '', adres: 'Palmkool 31', contactEmail: ''
     }],
     Keukenleden: [{ email: 'pizzawestvaartpark@gmail.com', naam: 'Beheer', actief: true }],
-    Instellingen: [{ sleutel: 'oauthClientId', waarde: '' }],
+    Instellingen: standaardInstellingen(),
+    Ingredienten: startIngredienten_().map(function (i) { return { ingredient: i[0], eenheid: i[1], allergenen: i[2], opmerking: i[3] }; }),
+    Recepten: startRecepten_().map(function (r) {
+      return { id: r[0], naam: r[1], categorie: r[2], dieet: r[3], omschrijving: omschrijvingUitRegel_(r[4]), ingredienten: r[4], actief: true };
+    }),
     Menu: [
       pizza('margherita', 'Margherita', 'Tomaat, mozzarella, basilicum', false, 1),
       pizza('marinara', 'Marinara', 'Tomaat, knoflook, oregano (vegan)', false, 2),
@@ -38,8 +148,26 @@ function voorbeeldRijen() {
   };
 }
 
-// Maakt ontbrekende tabbladen met de juiste koppen, vult voorbeeldgegevens bij lege Edities/Menu en zet de triggers.
-// Veilig om nog eens te draaien: bestaande tabbladen en gegevens blijven staan.
+// Zorgt dat de kop van een tabblad alle kolommen heeft: een leeg tabblad krijgt de volledige kop, een bestaand tabblad krijgt alleen de
+// ontbrekende kolommen achteraan. Niets wordt gewist of verplaatst. Gooit als de bestaande kop in een andere volgorde staat
+// (de rijen worden op positie gelezen). -> lijst van toegevoegde kolommen.
+function migreerKop_(blad, def) {
+  var breed = blad.getLastColumn();
+  var kop = breed > 0 ? blad.getRange(1, 1, 1, breed).getValues()[0].map(function (k) { return String(k).trim(); }) : [];
+  if (!kopKomtOvereen(kop, def.kolommen)) {
+    throw new Error('Tabblad ' + def.naam + ' heeft de kolommen in een andere volgorde dan verwacht (' + def.kolommen.join(', ') + '); pas de kop handmatig aan.');
+  }
+  while (kop.length && kop[kop.length - 1] === '') kop.pop();
+  var ontbreekt = ontbrekendeKolommen(kop, def.kolommen);
+  if (ontbreekt.length === 0) return [];
+  var begin = kop.length + 1;
+  if (begin + ontbreekt.length - 1 > blad.getMaxColumns()) blad.insertColumnsAfter(blad.getMaxColumns(), begin + ontbreekt.length - 1 - blad.getMaxColumns());
+  blad.getRange(1, begin, 1, ontbreekt.length).setValues([ontbreekt]).setFontWeight('bold');
+  return ontbreekt;
+}
+
+// Maakt ontbrekende tabbladen en kolommen, vult voorbeeldgegevens bij lege tabbladen (Edities, Menu, Ingredienten, Recepten, ...),
+// voegt ontbrekende instellingen toe en zet de triggers. Veilig om nog eens te draaien: bestaande tabbladen en gegevens blijven staan.
 function installeer() {
   var ss = pizzaSpreadsheet_();
   ss.setSpreadsheetTimeZone(TIJDZONE);
@@ -47,15 +175,24 @@ function installeer() {
   tabbladDefinities().forEach(function (def) {
     var blad = ss.getSheetByName(def.naam);
     if (!blad) blad = ss.insertSheet(def.naam);
-    var kop = blad.getRange(1, 1, 1, def.kolommen.length);
-    kop.setValues([def.kolommen]).setFontWeight('bold');
+    migreerKop_(blad, def);
     blad.setFrozenRows(1);
     def.tekstKolommen.forEach(function (k) {
       blad.getRange(1, def.kolommen.indexOf(k) + 1, blad.getMaxRows(), 1).setNumberFormat('@');
     });
-    if (voorbeeld[def.naam] && blad.getLastRow() < 2) {
-      var rijen = voorbeeld[def.naam].map(function (o) { return objectNaarRij_(def.kolommen, o); });
-      blad.getRange(2, 1, rijen.length, def.kolommen.length).setValues(rijen);
+    var rijen = null;
+    if (def.naam === 'Instellingen') {
+      var bestaand = blad.getLastRow() < 2 ? [] : blad.getRange(2, 1, blad.getLastRow() - 1, def.kolommen.length).getValues()
+        .map(function (r) { return rijNaarObject_(def.kolommen, r); });
+      rijen = ontbrekendeInstellingen(bestaand, standaardInstellingen());
+    } else if (voorbeeld[def.naam] && blad.getLastRow() < 2) {
+      rijen = voorbeeld[def.naam];
+    }
+    if (rijen && rijen.length) {
+      var waarden = rijen.map(function (o) { return objectNaarRij_(def.kolommen, o); });
+      var eerste = Math.max(2, blad.getLastRow() + 1);
+      if (eerste + waarden.length - 1 > blad.getMaxRows()) blad.insertRowsAfter(blad.getMaxRows(), eerste + waarden.length - 1 - blad.getMaxRows());
+      blad.getRange(eerste, 1, waarden.length, def.kolommen.length).setValues(waarden);
     }
   });
   var leeg = ss.getSheetByName('Sheet1') || ss.getSheetByName('Blad1');

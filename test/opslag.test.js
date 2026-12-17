@@ -57,3 +57,56 @@ test('Keukenleden: e-mail getrimd en in kleine letters, formule-apostrof weg, ac
   assert.equal(leesInstelling_([{ sleutel: 'iets', waarde: 'x' }, { sleutel: ' oauthClientId ', waarde: ' abc.apps.googleusercontent.com ' }], 'oauthClientId'), 'abc.apps.googleusercontent.com');
   assert.equal(leesInstelling_([], 'oauthClientId'), '');
 });
+
+test('bestelling: sleutelHash, herinnerdOp en interesse worden bewaard; oude rijen zonder die kolommen blijven leesbaar', () => {
+  const kolommen = tabbladDefinities().filter((t) => t.naam === 'Bestellingen')[0].kolommen;
+  const hash = 'a'.repeat(64);
+  const b = { editie: '2027-01', nummer: 'P-001', moment: '2027-01-10T12:00:00.000Z', naam: 'Jan', email: 'j@x.nl', telefoon: '0612345678', kwartier: '17:15',
+    pizzas: { margherita: 1 }, aantal: 1, totaalCenten: 900, dieetwens: '', betaald: false, status: 'besteld', bron: 'site', bedanktVerstuurd: false,
+    sleutelHash: hash, herinnerdOp: '2027-01-20T10:00:00.000Z', interesse: true };
+  const rij = bestellingNaarRij_(b);
+  assert.equal(rij[kolommen.indexOf('sleutelHash')], hash);
+  assert.equal(rij[kolommen.indexOf('herinnerdOp')], '2027-01-20T10:00:00.000Z');
+  assert.equal(rij[kolommen.indexOf('interesse')], true);
+  const terug = rijNaarBestelling_(rij);
+  assert.equal(terug.sleutelHash, hash); assert.equal(terug.herinnerdOp, '2027-01-20T10:00:00.000Z'); assert.equal(terug.interesse, true);
+  // oude rij: 15 kolommen
+  const oud = rijNaarBestelling_(rij.slice(0, 15));
+  assert.equal(oud.sleutelHash, ''); assert.equal(oud.herinnerdOp, ''); assert.equal(oud.interesse, false);
+  // zonder nieuwe velden in het object
+  const kaal = bestellingNaarRij_(Object.assign({}, b, { sleutelHash: undefined, herinnerdOp: undefined, interesse: undefined }));
+  assert.equal(kaal[kolommen.indexOf('sleutelHash')], '');
+  // herinnerdOp als Date van Sheets
+  const dt = rijNaarBestelling_(rij.map((w, i) => (i === kolommen.indexOf('herinnerdOp') ? new Date('2027-01-20T10:00:00Z') : w)));
+  assert.equal(dt.herinnerdOp, '2027-01-20T10:00:00.000Z');
+});
+
+test('vindRij_: zoekt een rij op sleutelvelden (getrimd, als tekst), nooit de kop', () => {
+  const { vindRij_ } = laadApp();
+  const kolommen = ['id', 'naam', 'actief'];
+  const waarden = [['id', 'naam', 'actief'], ['a', 'Eerste', true], [' b ', 'Tweede', true], [5, 'Vijf', false]];
+  assert.equal(vindRij_(kolommen, waarden, { id: 'b' }), 2);
+  assert.equal(vindRij_(kolommen, waarden, { id: '5' }), 3);
+  assert.equal(vindRij_(kolommen, waarden, { id: 'id' }), -1);
+  assert.equal(vindRij_(kolommen, waarden, { id: 'x' }), -1);
+  assert.equal(vindRij_(kolommen, waarden, { id: 'a', naam: 'Tweede' }), -1);
+  assert.equal(vindRij_(kolommen, waarden, { id: 'a', naam: 'Eerste' }), 1);
+  assert.equal(vindRij_(kolommen, waarden, {}), -1);
+  assert.equal(vindRij_(kolommen, waarden, { onbekend: 'a' }), -1);
+});
+
+test('sheetRij_: tekst tegen formules beschermd, objecten als JSON, lege velden leeg', () => {
+  const { sheetRij_, objectUitSheetRij_ } = laadApp();
+  const kolommen = ['id', 'naam', 'actief', 'extra'];
+  assert.deepEqual(sheetRij_(kolommen, { id: 'a', naam: '=boom', actief: true }), ['a', "'=boom", true, '']);
+  assert.deepEqual(sheetRij_(kolommen, { id: 'a', extra: { x: 1 } }), ['a', '', '', '{"x":1}']);
+  assert.deepEqual(objectUitSheetRij_(kolommen, ['a', "'=boom", true]), { id: 'a', naam: '=boom', actief: true, extra: '' });
+});
+
+test('Interesse: rij <-> object; e-mail in kleine letters; actief als TRUE/FALSE; sinds als Date wordt ISO', () => {
+  const { rijNaarInteresse_, interesseNaarRij_ } = laadApp();
+  const i = rijNaarInteresse_([' Jan@X.nl ', 'Jan', new Date('2027-01-10T12:00:00Z'), 'h'.repeat(64), 'FALSE']);
+  assert.deepEqual(i, { email: 'jan@x.nl', naam: 'Jan', sinds: '2027-01-10T12:00:00.000Z', sleutelHash: 'h'.repeat(64), actief: false });
+  assert.deepEqual(rijNaarInteresse_(['a@b.nl']), { email: 'a@b.nl', naam: '', sinds: '', sleutelHash: '', actief: false });
+  assert.deepEqual(interesseNaarRij_({ email: '+a@b.nl', naam: '=x', sinds: 's', sleutelHash: 'h', actief: true }), ["'+a@b.nl", "'=x", 's', 'h', true]);
+});

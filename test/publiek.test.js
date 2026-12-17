@@ -1,6 +1,6 @@
 const test = require('node:test'); const assert = require('node:assert/strict');
 const { laadApp, maakNepDeps } = require('./hulp/nepdeps.js');
-const { behandelGet, behandelPost } = laadApp();
+const { behandelGet, behandelPost, eigenLink_ } = laadApp();
 
 const editieRij = (extra) => Object.assign({
   editie: '2027-01', actief: true, titel: 'Pizza-avond', datum: '2027-01-23', eersteKwartier: '17:00', laatsteKwartier: '17:45',
@@ -231,4 +231,160 @@ test('DRUK en DUBBEL worden binnen het slot gecontroleerd, vóór het opslaan', 
   deps.cache.lees = (k) => { if (!binnen) fout.push(k); return lees(k); };
   assert.equal(post(invoer(), deps).code, 'DUBBEL');
   assert.deepEqual(fout.filter((k) => k.indexOf('log:') !== 0), []);
+});
+
+// ---- Uitbreiding 2: receptenboek, maximum, interesse, persoonlijke sleutel ----
+const SITE = 'https://pizzawestvaartpark.github.io/';
+const ingredienten = [
+  { ingredient: 'pizzadeeg', eenheid: 'stuk', allergenen: 'gluten', opmerking: '' },
+  { ingredient: 'mozzarella', eenheid: 'g', allergenen: 'melk', opmerking: '' },
+  { ingredient: 'basilicum', eenheid: 'g', allergenen: '', opmerking: '' }
+];
+const recepten = [
+  { id: 'margherita', naam: 'Margherita', categorie: 'Klassiek', dieet: 'vega', omschrijving: 'Tomaat, mozzarella', ingredienten: 'pizzadeeg 1; mozzarella 100; basilicum 2', actief: true },
+  { id: 'bambini', naam: 'Pizza bambini', categorie: 'Kinderen', dieet: 'vega', omschrijving: 'Klein', ingredienten: 'pizzadeeg 1; mozzarella 60', actief: true }
+];
+const maakR = (o) => maak(Object.assign({ ingredienten, recepten, instellingen: { siteUrl: SITE } }, o));
+const sleutelUitMail = (mail) => /sleutel=([A-Za-z0-9_-]+)/.exec(mail.html)[1];
+
+test('config met receptenboek: categorie, dieet en allergenen (labels) per pizza; resterend null zonder maximum', () => {
+  const r = behandelGet({ actie: 'config' }, maakR());
+  assert.deepEqual(r.menu[0], { id: 'margherita', naam: 'Margherita', omschrijving: 'Tomaat', prijsCenten: 900, uitgelicht: false, categorie: 'Klassiek', dieet: 'vega', allergenen: ['Gluten', 'Melk'] });
+  assert.equal(r.menu[1].categorie, 'Kinderen');
+  assert.equal(r.resterend, null);
+});
+
+test('config: resterend telt niet-geannuleerde pizza\'s mee; nooit onder 0', () => {
+  const b = (nummer, aantal, status) => ({ editie: '2027-01', nummer, kwartier: '17:00', aantal, status });
+  const deps = maakR({ edities: [editieRij({ maxPizzas: 10 })], bestellingen: [b('P-001', 4, 'besteld'), b('P-002', 3, 'geannuleerd')] });
+  assert.equal(behandelGet({ actie: 'config' }, deps).resterend, 6);
+  const vol = maakR({ edities: [editieRij({ maxPizzas: 3 })], bestellingen: [b('P-001', 4, 'besteld')] });
+  assert.equal(behandelGet({ actie: 'config' }, vol).resterend, 0);
+});
+
+test('menuregel zonder recept: eigen tekst, geen allergenen, wel een instellingsmelding (quattro-formaggi)', () => {
+  const eigen = menu.concat([{ editie: '2027-01', id: 'quattro-formaggi', naam: 'Quattro formaggi', omschrijving: 'Vier kazen', prijs: '10', actief: true, volgorde: 3 }]);
+  const deps = maakR({ menu: eigen });
+  const r = behandelGet({ actie: 'config' }, deps);
+  const q = r.menu.find((p) => p.id === 'quattro-formaggi');
+  assert.deepEqual([q.naam, q.omschrijving, q.allergenen, q.categorie, q.dieet], ['Quattro formaggi', 'Vier kazen', [], '', '']);
+  assert.ok(deps.logregels.some((l) => l.soort === 'instelling' && l.melding.includes('quattro-formaggi')));
+});
+
+test('Review Focus 2: gedeactiveerd recept valt van de bestelpagina met een instellingsmelding; bestellen ervan wordt geweigerd', () => {
+  const deps = maakR({ recepten: [recepten[0], Object.assign({}, recepten[1], { actief: false })] });
+  const r = behandelGet({ actie: 'config' }, deps);
+  assert.deepEqual(r.menu.map((p) => p.id), ['margherita']);
+  assert.ok(deps.logregels.some((l) => l.soort === 'instelling' && l.melding.includes('bambini')));
+  const b = post(invoer({ pizzas: { bambini: 1 } }), deps);
+  assert.equal(b.code, 'ONGELDIG');
+  assert.equal(deps.opgeslagen.length, 0);
+});
+
+test('Review Focus 3: typfout in een ingrediëntenregel geeft een melding, geen crash; recept blijft bestelbaar', () => {
+  const kapot = [Object.assign({}, recepten[0], { ingredienten: 'pizzadeeg 1; mozarella 100; basilicum; saus 80g' }), recepten[1]];
+  const deps = maakR({ recepten: kapot });
+  const r = behandelGet({ actie: 'config' }, deps);
+  assert.equal(r.ok, true);
+  assert.equal(r.menu.length, 2);
+  assert.ok(deps.logregels.some((l) => l.soort === 'instelling' && l.melding.includes('mozarella')));
+});
+
+test('kapot of ontbrekend receptenboek breekt de bestelpagina niet (menu valt terug op eigen tekst)', () => {
+  const deps = maakR();
+  deps.opslag.recepten = () => { throw new Error('Tabblad Recepten ontbreekt; voer installeer uit.'); };
+  deps.opslag.ingredienten = () => { throw new Error('Tabblad Ingredienten ontbreekt; voer installeer uit.'); };
+  const r = behandelGet({ actie: 'config' }, deps);
+  assert.equal(r.ok, true);
+  assert.equal(r.menu.length, 2);
+  assert.deepEqual(r.menu[0].allergenen, []);
+  assert.ok(deps.logregels.some((l) => l.soort === 'instelling' && /installeer/.test(l.melding)));
+});
+
+test('UITVERKOCHT: meer dan resterend wordt geweigerd binnen het slot, precies resterend mag; daarna uitverkocht', () => {
+  const deps = maakR({ edities: [editieRij({ maxPizzas: 3 })] });
+  let slot = 0; const metSlot = deps.metSlot; deps.metSlot = (fn) => { slot++; return metSlot(fn); };
+  const te = post(invoer({ pizzas: { margherita: 2, bambini: 2 } }), deps);
+  assert.deepEqual(te, { ok: false, code: 'UITVERKOCHT', resterend: 3 });
+  assert.equal(deps.opgeslagen.length, 0);
+  assert.equal(slot, 1);
+  assert.equal(post(invoer({ pizzas: { margherita: 3 } }), deps).ok, true);
+  const nul = post(invoer({ pizzas: { margherita: 1 }, email: 'ander@example.nl', telefoon: '0655555555' }), deps);
+  assert.deepEqual(nul, { ok: false, code: 'UITVERKOCHT', resterend: 0 });
+  assert.equal(deps.opgeslagen.length, 1);
+});
+
+test('geannuleerde bestellingen tellen niet mee voor het maximum', () => {
+  const deps = maakR({ edities: [editieRij({ maxPizzas: 3 })], bestellingen: [{ editie: '2027-01', nummer: 'P-001', kwartier: '17:00', aantal: 3, status: 'geannuleerd' }] });
+  assert.equal(post(invoer({ pizzas: { margherita: 3 } }), deps).ok, true);
+});
+
+test('bestelling krijgt sleutel van 24 tekens: alleen de volledige hash wordt bewaard, de mail bevat de link', () => {
+  const deps = maakR();
+  post(invoer(), deps);
+  const sleutel = sleutelUitMail(deps.verstuurd[0]);
+  assert.equal(sleutel.length, 24);
+  assert.equal(deps.opgeslagen[0].sleutelHash, deps.hashVol(sleutel));
+  assert.equal(deps.opgeslagen[0].sleutelHash.length, 64);
+  assert.ok(!JSON.stringify(deps.opgeslagen).includes(sleutel));
+  assert.ok(deps.verstuurd[0].html.includes('https://pizzawestvaartpark.github.io/?bestelling=P-001&amp;sleutel=' + sleutel));
+  assert.equal(deps.opgeslagen[0].interesse, false);
+  assert.ok(!JSON.stringify(deps.logregels).includes(sleutel));
+});
+
+test('zonder siteUrl geen link in de mail (de bestelling zelf lukt wel, de hash is bewaard)', () => {
+  const deps = maakR({ instellingen: {} });
+  assert.equal(post(invoer(), deps).ok, true);
+  assert.ok(!/sleutel=/.test(deps.verstuurd[0].html));
+  assert.equal(deps.opgeslagen[0].sleutelHash.length, 64);
+  const http = maakR({ instellingen: { siteUrl: 'javascript:alert(1)' } });
+  post(invoer(), http);
+  assert.ok(!/sleutel=|javascript/.test(http.verstuurd[0].html));
+});
+
+test('siteUrl met vraagteken krijgt & in plaats van ?; waarden worden met encodeURIComponent opgebouwd', () => {
+  assert.equal(eigenLink_('https://x.nl/', 'P-001', 'abc'), 'https://x.nl/?bestelling=P-001&sleutel=abc');
+  assert.equal(eigenLink_('https://x.nl/?a=1', 'P 1', 'a&b'), 'https://x.nl/?a=1&bestelling=P%201&sleutel=a%26b');
+  assert.equal(eigenLink_('', 'P-001', 'abc'), '');
+  assert.equal(eigenLink_('ftp://x.nl/', 'P-001', 'abc'), '');
+});
+
+test('interesse: opt-in maakt een Interesse-rij met eigen sleutel en afmeldlink; dubbel e-mailadres wordt niet dubbel toegevoegd', () => {
+  const deps = maakR();
+  assert.equal(post(invoer({ interesse: true }), deps).ok, true);
+  const rijen = deps.opslag.interesse();
+  assert.equal(rijen.length, 1);
+  assert.equal(rijen[0].email, 'jan@example.nl'); assert.equal(rijen[0].naam, 'Jansen'); assert.equal(rijen[0].actief, true);
+  assert.equal(rijen[0].sinds, '2027-01-10T12:00:00.000Z');
+  const m = /afmelden=([A-Za-z0-9_-]+)/.exec(deps.verstuurd[0].html);
+  assert.ok(m);
+  assert.equal(rijen[0].sleutelHash, deps.hashVol(m[1]));
+  assert.notEqual(m[1], sleutelUitMail(deps.verstuurd[0]));
+  assert.equal(deps.opgeslagen[0].interesse, true);
+  // tweede bestelling, zelfde adres in andere hoofdletters
+  assert.equal(post(invoer({ interesse: true, email: 'JAN@example.nl', kwartier: '17:30' }), deps).ok, true);
+  assert.equal(deps.opslag.interesse().length, 1);
+  assert.ok(!/afmelden=/.test(deps.verstuurd[1].html));
+});
+
+test('interesse: alleen bij precies true; een eerder afgemeld adres dat opnieuw aanvinkt wordt weer actief', () => {
+  const deps = maakR({ interesse: [{ email: 'jan@example.nl', naam: 'Jan', sinds: '2026-01-01T00:00:00.000Z', sleutelHash: 'oud', actief: false }] });
+  post(invoer({ interesse: 'true' }), deps);
+  assert.equal(deps.opslag.interesse()[0].actief, false);
+  post(invoer({ interesse: true, kwartier: '17:30' }), deps);
+  const i = deps.opslag.interesse();
+  assert.equal(i.length, 1); assert.equal(i[0].actief, true);
+  assert.equal(i[0].sleutelHash, deps.hashVol(/afmelden=([A-Za-z0-9_-]+)/.exec(deps.verstuurd[1].html)[1]));
+});
+
+test('interesse zonder siteUrl wordt wel opgeslagen (geen afmeldlink mogelijk); fout bij Interesse laat de bestelling niet mislukken', () => {
+  const deps = maakR({ instellingen: {} });
+  post(invoer({ interesse: true }), deps);
+  assert.equal(deps.opslag.interesse().length, 1);
+  const stuk = maakR();
+  stuk.opslag.interesse = () => { throw new Error('Tabblad Interesse ontbreekt'); };
+  const r = post(invoer({ interesse: true }), stuk);
+  assert.equal(r.ok, true);
+  assert.equal(stuk.opgeslagen.length, 1);
+  assert.ok(stuk.logregels.some((l) => l.soort === 'fout' && !l.melding.includes('jan@example.nl')));
 });

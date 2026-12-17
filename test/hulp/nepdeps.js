@@ -4,8 +4,9 @@ const { laad } = require('./laad.js');
 
 const BESTANDEN = [
   'regels/hulp.js', 'regels/geld.js', 'regels/editie.js', 'regels/menu.js', 'regels/capaciteit.js', 'regels/bestelling.js',
+  'regels/recepten.js', 'regels/inkoop.js',
   'apps-script/setup.js', 'apps-script/opslag.js', 'apps-script/mail.js', 'apps-script/sjablonen.js', 'apps-script/publiek.js',
-  'apps-script/sessie.js', 'apps-script/keuken.js', 'apps-script/opschonen.js'
+  'apps-script/eigen.js', 'apps-script/sessie.js', 'apps-script/keuken.js', 'apps-script/opschonen.js'
 ];
 
 function laadApp() { return laad(BESTANDEN); }
@@ -14,6 +15,14 @@ function maakNepDeps(opties) {
   const o = opties || {};
   const rijen = (o.bestellingen || []).map((b) => Object.assign({}, b));
   const cacheInhoud = {};
+  let teller = 0;
+  // in-memory tabbladen voor de nieuwe tabellen; de rijen zijn objecten met de kolomnamen van het tabblad
+  const tabellen = {
+    Ingredienten: (o.ingredienten || []).map((r) => Object.assign({}, r)),
+    Recepten: (o.recepten || []).map((r) => Object.assign({}, r)),
+    Interesse: (o.interesse || []).map((r) => Object.assign({}, r))
+  };
+  const past = (rij, sleutel) => Object.keys(sleutel).every((k) => String(rij[k]) === String(sleutel[k]));
   const deps = {
     verstuurd: [],
     logregels: [],
@@ -21,6 +30,10 @@ function maakNepDeps(opties) {
     nu: () => o.nu || new Date('2027-01-10T12:00:00Z'),
     metSlot: (fn) => fn(),
     hash: (tekst) => { let h = 7; for (const c of String(tekst)) h = (h * 31 + c.charCodeAt(0)) >>> 0; return h.toString(16); },
+    // deterministisch: 'K1xxxx…', 'K2xxxx…' (de test leest de sleutel uit de mail); hashVol is echt SHA-256 (hex)
+    willekeurig: (lengte) => ('K' + (++teller) + 'x'.repeat(lengte)).slice(0, lengte),
+    hashVol: (tekst) => crypto.createHash('sha256').update(String(tekst)).digest('hex'),
+    tabellen,
     cacheTtl: {},
     cacheLeeg: () => { Object.keys(cacheInhoud).forEach((k) => delete cacheInhoud[k]); },
     cache: { lees: (k) => (k in cacheInhoud ? cacheInhoud[k] : null), zet: (k, v, sec) => { cacheInhoud[k] = v; deps.cacheTtl[k] = sec; } },
@@ -40,6 +53,32 @@ function maakNepDeps(opties) {
     },
     mailer: { stuur: (mail) => { if (o.mailFout) throw new Error('mail stuk'); deps.verstuurd.push(mail); } },
     opslag: {
+      instelling: (sleutel) => ((o.instellingen || {})[sleutel] || ''),
+      ingredienten: () => tabellen.Ingredienten.map((r) => Object.assign({}, r)),
+      recepten: () => tabellen.Recepten.map((r) => Object.assign({}, r)),
+      interesse: () => tabellen.Interesse.map((r) => Object.assign({}, r)),
+      voegInteresseToe: (rij) => { tabellen.Interesse.push(Object.assign({}, rij)); },
+      werkInteresseBij: (sleutelHash, velden) => {
+        const r = tabellen.Interesse.find((x) => x.sleutelHash === sleutelHash);
+        if (!r) return false;
+        Object.assign(r, velden);
+        return true;
+      },
+      // generiek per tabblad: rijen, toevoegen, bijwerken en verwijderen op sleutel ({ kolom: waarde })
+      rijen: (tabblad) => tabellen[tabblad].map((r) => Object.assign({}, r)),
+      voegRijToe: (tabblad, rij) => { tabellen[tabblad].push(Object.assign({}, rij)); },
+      werkRijBij: (tabblad, sleutel, velden) => {
+        const r = tabellen[tabblad].find((x) => past(x, sleutel));
+        if (!r) return false;
+        Object.assign(r, velden);
+        return true;
+      },
+      verwijderRij: (tabblad, sleutel) => {
+        const i = tabellen[tabblad].findIndex((x) => past(x, sleutel));
+        if (i === -1) return false;
+        tabellen[tabblad].splice(i, 1);
+        return true;
+      },
       edities: () => (o.edities || []).map((e) => Object.assign({}, e)),
       menuRijen: () => (o.menu || []).map((m) => Object.assign({}, m)),
       bestellingen: (editie) => rijen.filter((b) => b.editie === editie).map((b) => Object.assign({}, b)),

@@ -31,7 +31,7 @@ test('inloggen: lid met een goed bewijs krijgt een sessie en naam; de sessie wer
   const r = login(deps, 't1.t.t');
   assert.equal(r.ok, true); assert.equal(r.naam, 'Buurman'); assert.equal(typeof r.sessie, 'string');
   assert.equal(behandelKeuken({ actie: 'keukenOverzicht', sessie: r.sessie }, deps).ok, true);
-  assert.deepEqual(deps.logregels.map((l) => l.soort + ':' + l.melding), ['inloggen:ok']);
+  assert.deepEqual(deps.logregels.filter((l) => l.soort === 'inloggen').map((l) => l.soort + ':' + l.melding), ['inloggen:ok']);
 });
 
 test('inloggen: e-mail wordt hoofdletter- en spatie-ongevoelig vergeleken; de naam valt terug op die van Google', () => {

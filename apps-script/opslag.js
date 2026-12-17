@@ -43,6 +43,41 @@ function objectNaarRij_(kolommen, obj) {
   });
 }
 
+// Object -> rij voor een willekeurig tabblad: tekst tegen formules beschermd, objecten/lijsten als JSON, leeg blijft leeg.
+function sheetRij_(kolommen, obj) {
+  return kolommen.map(function (k) { return celWaarde_(obj[k]); });
+}
+
+function celWaarde_(w) {
+  if (w === undefined || w === null) return '';
+  if (typeof w === 'object' && Object.prototype.toString.call(w) !== '[object Date]') return JSON.stringify(w);
+  return veiligVoorSheet_(w);
+}
+
+// Omgekeerde van sheetRij_ voor de tekstvelden (apostrof tegen formules weg); getallen en TRUE/FALSE blijven wat ze zijn.
+function objectUitSheetRij_(kolommen, rij) {
+  var o = rijNaarObject_(kolommen, rij);
+  Object.keys(o).forEach(function (k) { o[k] = leesVanSheet_(o[k]); });
+  return o;
+}
+
+// waarden: alle rijen van het tabblad inclusief de kop; sleutel: { kolom: waarde }. -> index in waarden (>= 1), of -1.
+function vindRij_(kolommen, waarden, sleutel) {
+  var velden = Object.keys(sleutel || {});
+  if (velden.length === 0) return -1;
+  var posities = velden.map(function (v) { return kolommen.indexOf(v); });
+  if (posities.indexOf(-1) !== -1) return -1;
+  for (var i = 1; i < waarden.length; i++) {
+    var klopt = true;
+    for (var j = 0; j < velden.length; j++) {
+      var cel = waarden[i][posities[j]];
+      if (String(leesVanSheet_(cel === undefined || cel === null ? '' : cel)).trim() !== String(sleutel[velden[j]]).trim()) { klopt = false; break; }
+    }
+    if (klopt) return i;
+  }
+  return -1;
+}
+
 function rijNaarObject_(kolommen, rij) {
   var o = {};
   for (var i = 0; i < kolommen.length; i++) o[kolommen[i]] = i < rij.length ? rij[i] : '';
@@ -99,8 +134,33 @@ function rijNaarBestelling_(rij) {
     betaald: leesJaNee(o.betaald, false),
     status: String(o.status).trim(),
     bron: String(o.bron).trim(),
-    bedanktVerstuurd: leesJaNee(o.bedanktVerstuurd, false)
+    bedanktVerstuurd: leesJaNee(o.bedanktVerstuurd, false),
+    sleutelHash: String(o.sleutelHash === undefined || o.sleutelHash === null ? '' : o.sleutelHash).trim(),
+    herinnerdOp: isoCel_(o.herinnerdOp),
+    interesse: leesJaNee(o.interesse, false)
   };
+}
+
+// Moment uit de Sheet (tekst of Date) -> ISO-tekst, of ''.
+function isoCel_(waarde) {
+  if (Object.prototype.toString.call(waarde) === '[object Date]') return isNaN(waarde.getTime()) ? '' : waarde.toISOString();
+  return waarde === undefined || waarde === null ? '' : String(waarde).trim();
+}
+
+// Interesse-rij -> { email (kleine letters), naam, sinds (ISO), sleutelHash, actief }
+function rijNaarInteresse_(rij) {
+  var o = rijNaarObject_(kolommenVan_('Interesse'), rij);
+  return {
+    email: String(leesVanSheet_(o.email)).trim().toLowerCase(),
+    naam: String(leesVanSheet_(o.naam)).trim(),
+    sinds: isoCel_(o.sinds),
+    sleutelHash: String(o.sleutelHash).trim(),
+    actief: leesJaNee(o.actief, false)
+  };
+}
+
+function interesseNaarRij_(i) {
+  return sheetRij_(kolommenVan_('Interesse'), i);
 }
 
 // Rij van tabblad Keukenleden -> { email (kleine letters, getrimd), naam, actief }. De kolommen zijn tekst; een apostrof tegen formules wordt weggehaald.
@@ -147,10 +207,46 @@ function opslagBlad_(naam) {
   return blad;
 }
 
+// Voegt een rij onderaan een tabblad toe; de tekstkolommen krijgen eerst tekstopmaak zodat '17:15' en '0612…' blijven zoals ingevoerd.
+function voegRijOnderaan_(blad, naam, rij) {
+  var kolommen = kolommenVan_(naam);
+  var nieuw = blad.getLastRow() + 1;
+  if (nieuw > blad.getMaxRows()) blad.insertRowsAfter(blad.getMaxRows(), 100);
+  tekstKolommenVan_(naam).forEach(function (k) { blad.getRange(nieuw, kolommen.indexOf(k) + 1).setNumberFormat('@'); });
+  blad.getRange(nieuw, 1, 1, kolommen.length).setValues([rij]);
+}
+
+// Een tabblad uit een oudere versie mist kolommen achteraan: vul die aan voor we schrijven (zelfde regels als installeer()).
+function zorgVoorKolommen_(blad, naam) {
+  var kolommen = kolommenVan_(naam);
+  if (blad.getLastColumn() >= kolommen.length) return;
+  var def = null;
+  tabbladDefinities().forEach(function (d) { if (d.naam === naam) def = d; });
+  migreerKop_(blad, def);
+}
+
 function opslagObjecten_(naam) {
   var kolommen = kolommenVan_(naam);
   var waarden = opslagBlad_(naam).getDataRange().getValues();
   return waarden.slice(1).map(function (rij) { return rijNaarObject_(kolommen, rij); });
+}
+
+function maakRijen_(tabblad) {
+  var kolommen = kolommenVan_(tabblad);
+  return opslagBlad_(tabblad).getDataRange().getValues().slice(1).map(function (rij) { return objectUitSheetRij_(kolommen, rij); });
+}
+
+// Werkt de gegeven velden bij in de eerste rij die bij de sleutel past; andere cellen blijven staan. -> gelukt (false: geen rij gevonden)
+function werkRijBij_(tabblad, sleutel, velden) {
+  var blad = opslagBlad_(tabblad);
+  var kolommen = kolommenVan_(tabblad);
+  var i = vindRij_(kolommen, blad.getDataRange().getValues(), sleutel);
+  if (i === -1) return false;
+  Object.keys(velden).forEach(function (k) {
+    var kol = kolommen.indexOf(k);
+    if (kol !== -1) blad.getRange(i + 1, kol + 1).setValue(celWaarde_(velden[k]));
+  });
+  return true;
 }
 
 function maakSheetOpslag_() {
@@ -159,19 +255,32 @@ function maakSheetOpslag_() {
     menuRijen: function () { return opslagObjecten_('Menu'); },
     keukenleden: function () { return leesKeukenleden_(opslagBlad_('Keukenleden').getDataRange().getValues().slice(1)); },
     instelling: function (sleutel) { return leesInstelling_(opslagObjecten_('Instellingen'), sleutel); },
+    ingredienten: function () { return maakRijen_('Ingredienten'); },
+    recepten: function () { return maakRijen_('Recepten'); },
+    interesse: function () {
+      return opslagBlad_('Interesse').getDataRange().getValues().slice(1).map(rijNaarInteresse_).filter(function (i) { return i.email !== ''; });
+    },
+    voegInteresseToe: function (i) { voegRijOnderaan_(opslagBlad_('Interesse'), 'Interesse', interesseNaarRij_(i)); },
+    werkInteresseBij: function (sleutelHash, velden) { return werkRijBij_('Interesse', { sleutelHash: sleutelHash }, velden); },
+    // Generiek per tabblad voor het beheer vanuit de keuken: alles op sleutel ({ kolom: waarde }); de aanroeper houdt het slot vast.
+    rijen: function (tabblad) { return maakRijen_(tabblad); },
+    voegRijToe: function (tabblad, rij) { voegRijOnderaan_(opslagBlad_(tabblad), tabblad, sheetRij_(kolommenVan_(tabblad), rij)); },
+    werkRijBij: function (tabblad, sleutel, velden) { return werkRijBij_(tabblad, sleutel, velden); },
+    verwijderRij: function (tabblad, sleutel) {
+      var blad = opslagBlad_(tabblad);
+      var i = vindRij_(kolommenVan_(tabblad), blad.getDataRange().getValues(), sleutel);
+      if (i === -1) return false;
+      blad.deleteRow(i + 1);
+      return true;
+    },
     bestellingen: function (editie) {
       return opslagBlad_('Bestellingen').getDataRange().getValues().slice(1)
         .map(rijNaarBestelling_).filter(function (b) { return b.editie === editie; });
     },
     voegBestellingToe: function (bestelling) {
       var blad = opslagBlad_('Bestellingen');
-      var kolommen = kolommenVan_('Bestellingen');
-      var rij = bestellingNaarRij_(bestelling);
-      var nieuw = blad.getLastRow() + 1;
-      if (nieuw > blad.getMaxRows()) blad.insertRowsAfter(blad.getMaxRows(), 100);
-      // tekstopmaak vóór het schrijven: '17:15' en '0612…' blijven zoals ingevoerd
-      tekstKolommenVan_('Bestellingen').forEach(function (k) { blad.getRange(nieuw, kolommen.indexOf(k) + 1).setNumberFormat('@'); });
-      blad.getRange(nieuw, 1, 1, kolommen.length).setValues([rij]);
+      zorgVoorKolommen_(blad, 'Bestellingen');
+      voegRijOnderaan_(blad, 'Bestellingen', bestellingNaarRij_(bestelling));
     },
     werkBestellingBij: function (editie, nummer, velden) {
       var blad = opslagBlad_('Bestellingen');
@@ -182,8 +291,7 @@ function maakSheetOpslag_() {
           Object.keys(velden).forEach(function (k) {
             var kol = kolommen.indexOf(k);
             if (kol === -1) return;
-            var w = velden[k];
-            blad.getRange(i + 1, kol + 1).setValue(veiligVoorSheet_(w));
+            blad.getRange(i + 1, kol + 1).setValue(celWaarde_(velden[k]));
           });
           return true;
         }

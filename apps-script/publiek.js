@@ -1,7 +1,8 @@
 // Publieke handlers: behandelGet (config) en behandelPost (bestellen). Puur met een deps-object, getest met Node.
 // deps = { opslag: { edities, menuRijen, bestellingen(editie), voegBestellingToe(rij), werkBestellingBij, log(soort, nummer, melding) },
 //          mailer: { stuur({aan, onderwerp, html}) }, nu(), metSlot(fn), cache: { lees(k), zet(k, v, sec) } }
-// Vereist: alle bestanden in regels/, sjablonen.js. Logregels bevatten nooit naam, e-mail, telefoon of dieetwens.
+// Uitbreiding 2: deps.opslag.{instelling, ingredienten, recepten, interesse, voegInteresseToe, werkInteresseBij}, deps.willekeurig(lengte) en deps.hashVol(tekst) (volledige SHA-256, hex).
+// Vereist: alle bestanden in regels/, sjablonen.js, eigen.js (zelf wijzigen), sessie.js (sessieGelijk_). Logregels bevatten nooit naam, e-mail, telefoon of dieetwens.
 
 // Schrijft een instellingsmelding hooguit één keer per uur in het logboek (de pagina wordt vaak opgevraagd).
 function logInstelling_(deps, melding) {
@@ -13,16 +14,47 @@ function logInstelling_(deps, melding) {
   } catch (e) { /* het logboek mag de pagina nooit breken */ }
 }
 
-// -> { editie, pizzas, menuMeldingen } of null als er geen actieve editie is.
+// Leest een tabblad van het receptenboek; een ontbrekend tabblad (installeer nog niet gedraaid) breekt de pagina niet.
+function leesRijenVeilig_(deps, naam, tabblad) {
+  try {
+    return deps.opslag[naam]();
+  } catch (e) {
+    logInstelling_(deps, 'Tabblad ' + tabblad + ' kon niet gelezen worden; voer installeer uit in het script.');
+    return [];
+  }
+}
+
+// -> { editie, pizzas, recepten } of null als er geen actieve editie is. Het menu komt uit menu + receptenboek (menuUitRecepten).
 function leesActief_(deps) {
   var edities = deps.opslag.edities().map(leesEditie);
   var keuze = kiesActieveEditie(edities);
   if (keuze.waarschuwing) logInstelling_(deps, keuze.waarschuwing);
   if (!keuze.editie) return null;
   valideerEditie(keuze.editie).forEach(function (m) { logInstelling_(deps, 'Editie ' + keuze.editie.editie + ': ' + m); });
-  var menu = leesMenu(deps.opslag.menuRijen(), keuze.editie.editie);
+  var ingredienten = leesIngredienten(leesRijenVeilig_(deps, 'ingredienten', 'Ingredienten'));
+  ingredienten.meldingen.forEach(function (m) { logInstelling_(deps, m); });
+  var recepten = leesRecepten(leesRijenVeilig_(deps, 'recepten', 'Recepten'), ingredienten.lijst);
+  recepten.meldingen.forEach(function (m) { logInstelling_(deps, m); });
+  var menu = menuUitRecepten(deps.opslag.menuRijen(), recepten.recepten, keuze.editie.editie);
   menu.meldingen.forEach(function (m) { logInstelling_(deps, m); });
-  return { editie: keuze.editie, pizzas: menu.pizzas };
+  return { editie: keuze.editie, pizzas: menu.pizzas, recepten: recepten.recepten };
+}
+
+// Menu zoals de pagina het krijgt: allergenen als labels ('Gluten', 'Melk') in EU-14-volgorde.
+function menuVoorPagina_(pizzas) {
+  return pizzas.map(function (p) {
+    var kopie = {};
+    Object.keys(p).forEach(function (k) { kopie[k] = p[k]; });
+    var gevraagd = {};
+    (p.allergenen || []).forEach(function (a) { gevraagd[a] = true; });
+    kopie.allergenen = ALLERGENEN.filter(function (a) { return gevraagd[a.sleutel]; }).map(function (a) { return a.label; });
+    return kopie;
+  });
+}
+
+// siteUrl uit tabblad Instellingen; '' als die ontbreekt of niet te lezen is.
+function siteUrlVan_(deps) {
+  try { return deps.opslag.instelling('siteUrl') || ''; } catch (e) { return ''; }
 }
 
 // [{ kwartier, label, vrij }]: vrij = zachte grens min bezet, minimaal 0.
@@ -55,6 +87,7 @@ function behandelGet(params, deps) {
     var actief = leesActief_(deps);
     if (!actief) return { ok: true, editie: null };
     var e = actief.editie;
+    var bestellingen = deps.opslag.bestellingen(e.editie);
     return {
       ok: true,
       editie: {
@@ -63,8 +96,9 @@ function behandelGet(params, deps) {
         open: bestellenOpen(e, deps.nu()) && kwartieren(e).length > 0,
         maxPerBestelling: e.maxPerBestelling
       },
-      menu: actief.pizzas,
-      kwartieren: kwartierLijst_(e, deps.opslag.bestellingen(e.editie))
+      menu: menuVoorPagina_(actief.pizzas),
+      kwartieren: kwartierLijst_(e, bestellingen),
+      resterend: resterendePizzas(e, bestellingen)
     };
   } catch (fout) {
     meldFout_(deps, 'Fout bij ophalen van de pagina', fout);
@@ -81,6 +115,7 @@ function behandelPost(tekst, deps) {
     return { ok: false, code: 'FOUT', contact: contactVan_(deps) };
   }
   try {
+    if (invoer && typeof invoer === 'object' && EIGEN_ACTIES_.indexOf(invoer.actie) !== -1) return behandelEigen(invoer, deps);
     if (!invoer || typeof invoer !== 'object' || invoer.actie !== 'bestellen') {
       return { ok: false, code: 'ONGELDIG', fouten: { actie: 'Onbekende actie.' } };
     }
@@ -97,8 +132,8 @@ var BESTEL_DRUK_VENSTER_MS_ = 10 * 60 * 1000;
 var BESTEL_MAX_PER_CONTACT_ = 2;
 
 // Aantal bestellingen van de site in het lopende tijdvak van 10 minuten (vast venster; de teller staat als 'aantal|beginMs' in de cache).
-function drukTelling_(deps) {
-  var tekst = deps.cache.lees(BESTEL_DRUK_SLEUTEL_);
+function drukTelling_(deps, cacheSleutel) {
+  var tekst = deps.cache.lees(cacheSleutel || BESTEL_DRUK_SLEUTEL_);
   var m = /^(\d+)\|(\d+)$/.exec(tekst || '');
   if (!m) return { aantal: 0, begin: deps.nu().getTime() };
   var begin = Number(m[2]);
@@ -106,9 +141,9 @@ function drukTelling_(deps) {
   return { aantal: Number(m[1]), begin: begin };
 }
 
-function drukVerhoog_(deps, telling) {
+function drukVerhoog_(deps, telling, cacheSleutel) {
   var over = Math.max(1, Math.ceil((telling.begin + BESTEL_DRUK_VENSTER_MS_ - deps.nu().getTime()) / 1000));
-  deps.cache.zet(BESTEL_DRUK_SLEUTEL_, (telling.aantal + 1) + '|' + telling.begin, over);
+  deps.cache.zet(cacheSleutel || BESTEL_DRUK_SLEUTEL_, (telling.aantal + 1) + '|' + telling.begin, over);
 }
 
 // Hoeveel niet-geannuleerde bestellingen heeft dit telefoonnummer of e-mailadres al? (hoogste van de twee)
@@ -137,6 +172,11 @@ function bestel_(invoer, deps) {
     return { ok: false, code: 'DRUK' };
   }
   var bestaand = deps.opslag.bestellingen(e.editie);
+  var resterend = resterendePizzas(e, bestaand);
+  if (resterend !== null && b.aantal > resterend) {
+    veiligLog_(deps, 'uitverkocht', '', 'Bestelling van ' + b.aantal + ' pizza\'s geweigerd: nog ' + resterend + ' beschikbaar');
+    return { ok: false, code: 'UITVERKOCHT', resterend: resterend };
+  }
   if (aantalVanDezeBuur_(bestaand, b) >= BESTEL_MAX_PER_CONTACT_) {
     veiligLog_(deps, 'dubbel', '', 'Bestelling geweigerd: al twee bestellingen op dit telefoonnummer of e-mailadres');
     return { ok: false, code: 'DUBBEL', contact: e.contactEmail };
@@ -147,16 +187,24 @@ function bestel_(invoer, deps) {
     return { ok: false, code: 'VOL', kwartieren: kwartierLijst_(e, bestaand) };
   }
   var nummer = volgendBestelnummer(bestaand.map(function (x) { return x.nummer; }));
+  // persoonlijke sleutel: alleen de hash wordt bewaard; de sleutel zelf staat alleen in de bevestigingsmail
+  var sleutel = deps.willekeurig(24);
   var rij = {
     editie: e.editie, nummer: nummer, moment: deps.nu().toISOString(), naam: b.naam, email: b.email, telefoon: b.telefoon,
     kwartier: b.kwartier, pizzas: b.pizzas, aantal: b.aantal, totaalCenten: b.totaalCenten, dieetwens: b.dieetwens,
-    betaald: false, status: 'besteld', bron: 'site', bedanktVerstuurd: false
+    betaald: false, status: 'besteld', bron: 'site', bedanktVerstuurd: false,
+    sleutelHash: deps.hashVol(sleutel), herinnerdOp: '', interesse: invoer.interesse === true
   };
   deps.opslag.voegBestellingToe(rij);
   drukVerhoog_(deps, druk);
   veiligLog_(deps, 'bestelling', nummer, b.aantal + ' pizza\'s in kwartier ' + b.kwartier);
+  var siteUrl = siteUrlVan_(deps);
+  var afmeldSleutel = rij.interesse ? interesseToevoegen_(deps, b) : '';
   try {
-    var mail = sjabloonBevestiging(rij, e, actief.pizzas);
+    var mail = sjabloonBevestiging(rij, e, actief.pizzas, {
+      link: eigenLink_(siteUrl, nummer, sleutel),
+      afmeldLink: afmeldSleutel ? afmeldLink_(siteUrl, afmeldSleutel) : ''
+    });
     deps.mailer.stuur({ aan: b.email, onderwerp: mail.onderwerp, html: mail.html });
   } catch (mailFout) {
     meldFout_(deps, 'Bevestigingsmail voor ' + nummer + ' mislukt', mailFout);
@@ -165,4 +213,28 @@ function bestel_(invoer, deps) {
     ok: true, nummer: nummer, totaalCenten: b.totaalCenten, totaalTekst: centenNaarTekst(b.totaalCenten),
     kwartierLabel: kwartierLabel(b.kwartier), adres: e.adres, tikkieUrl: /^https:\/\//.test(e.tikkieUrl || '') ? e.tikkieUrl : ''
   };
+}
+
+// Zet de koper op de interesselijst (alleen na een expliciet vinkje). Een adres dat al actief op de lijst staat wordt niet dubbel toegevoegd;
+// een eerder afgemeld adres wordt weer actief. -> afmeldsleutel voor in de mail, of '' (al actief of mislukt). Een fout breekt de bestelling nooit.
+function interesseToevoegen_(deps, b) {
+  try {
+    var email = b.email.toLowerCase();
+    var bestaand = null;
+    deps.opslag.interesse().forEach(function (i) { if (bestaand === null && i.email === email) bestaand = i; });
+    if (bestaand && bestaand.actief) return '';
+    var sleutel = deps.willekeurig(24);
+    var hash = deps.hashVol(sleutel);
+    var sinds = deps.nu().toISOString();
+    if (bestaand && bestaand.sleutelHash) {
+      deps.opslag.werkInteresseBij(bestaand.sleutelHash, { actief: true, sinds: sinds, sleutelHash: hash, naam: b.naam });
+    } else {
+      deps.opslag.voegInteresseToe({ email: email, naam: b.naam, sinds: sinds, sleutelHash: hash, actief: true });
+    }
+    veiligLog_(deps, 'interesse', '', 'Aangemeld voor de volgende pizza-avond');
+    return sleutel;
+  } catch (fout) {
+    meldFout_(deps, 'Aanmelden voor de interesselijst mislukt', fout);
+    return '';
+  }
 }
