@@ -211,3 +211,18 @@ test('routeerPost_: keuken-acties naar de keuken, rest naar bestellen', () => {
   assert.equal(b.code, 'ONGELDIG');
   assert.equal(routeerPost_('kapot{', deps).code, 'FOUT');
 });
+
+test('teMaken telt alleen besteld; bezet en totalen alle niet-geannuleerde', () => {
+  const deps = maak({ bestellingen: [
+    best({ nummer: 'P-001', status: 'besteld', pizzas: { margherita: 1 }, aantal: 1 }),
+    best({ nummer: 'P-002', status: 'in de oven', pizzas: { margherita: 2 }, aantal: 2 }),
+    best({ nummer: 'P-003', status: 'opgehaald', pizzas: { margherita: 4 }, aantal: 4 }),
+    best({ nummer: 'P-004', status: 'geannuleerd', pizzas: { margherita: 8 }, aantal: 8 })
+  ] });
+  const r = doe('keukenOverzicht', {}, deps);
+  const k = r.kwartieren[1];
+  assert.deepEqual(k.teMaken, { Margherita: 1 });
+  assert.equal(k.bezet, 7);
+  assert.equal(r.totalen.bestellingen, 3); assert.equal(r.totalen.pizzas, 7);
+  assert.equal(k.bestellingen.length, 4);
+});

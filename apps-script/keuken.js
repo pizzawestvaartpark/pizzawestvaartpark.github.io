@@ -56,7 +56,8 @@ function keukenOverzicht_(editie, pizzas, bestellingen) {
     var k = perKwartier[b.kwartier] || (perKwartier[b.kwartier] = { teMaken: {}, bestellingen: [] });
     var regels = Object.keys(b.pizzas || {}).map(function (id) { return { naam: keukenPizzaNaam_(pizzas, id), aantal: b.pizzas[id] }; });
     if (actief) {
-      regels.forEach(function (r) { k.teMaken[r.naam] = (k.teMaken[r.naam] || 0) + r.aantal; });
+      // teMaken: alleen wat nog gebakken moet worden
+      if (b.status === 'besteld') regels.forEach(function (r) { k.teMaken[r.naam] = (k.teMaken[r.naam] || 0) + r.aantal; });
       totalen.bestellingen++;
       totalen.pizzas += b.aantal;
       if (b.betaald) totalen.ontvangenCenten += b.totaalCenten; else totalen.openCenten += b.totaalCenten;
