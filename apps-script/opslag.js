@@ -1,0 +1,177 @@
+// Opslag in Google Sheets. De omzettingen (veiligVoorSheet_, bestellingNaarRij_, rijNaarBestelling_) zijn puur en getest;
+// maakSheetOpslag_ is een dunne wrapper om SpreadsheetApp. Vereist: setup.js (tabbladDefinities), hulp.js, editie.js.
+
+var OPSLAG_BESTELLING_TEKSTVELDEN_ = ['naam', 'email', 'telefoon', 'dieetwens'];
+
+// Tekst die met = + - @ begint zou Sheets als formule lezen: voorkom dat met een apostrof.
+function veiligVoorSheet_(waarde) {
+  if (typeof waarde === 'string' && /^[=+\-@]/.test(waarde)) return "'" + waarde;
+  return waarde;
+}
+
+// Omgekeerde van veiligVoorSheet_ (voor het geval de apostrof als tekst is bewaard).
+function leesVanSheet_(waarde) {
+  if (typeof waarde === 'string' && /^'[=+\-@]/.test(waarde)) return waarde.slice(1);
+  return waarde;
+}
+
+function kolommenVan_(tabblad) {
+  var gevonden = null;
+  tabbladDefinities().forEach(function (d) { if (d.naam === tabblad) gevonden = d.kolommen; });
+  return gevonden;
+}
+
+function tekstKolommenVan_(tabblad) {
+  var gevonden = [];
+  tabbladDefinities().forEach(function (d) { if (d.naam === tabblad) gevonden = d.tekstKolommen; });
+  return gevonden;
+}
+
+function objectNaarRij_(kolommen, obj) {
+  return kolommen.map(function (k) {
+    var w = obj[k];
+    return w === undefined || w === null ? '' : w;
+  });
+}
+
+function rijNaarObject_(kolommen, rij) {
+  var o = {};
+  for (var i = 0; i < kolommen.length; i++) o[kolommen[i]] = i < rij.length ? rij[i] : '';
+  return o;
+}
+
+// Bestelling (object) -> rij in de volgorde van het tabblad Bestellingen. Tekstvelden van buren zijn tegen formules beschermd;
+// kwartier, nummer en telefoon blijven tekst (de kolommen hebben tekstopmaak, zie setup.js en voegBestellingToe).
+function bestellingNaarRij_(b) {
+  var kolommen = kolommenVan_('Bestellingen');
+  var kopie = {};
+  Object.keys(b).forEach(function (k) { kopie[k] = b[k]; });
+  kopie.pizzas = typeof b.pizzas === 'string' ? b.pizzas : JSON.stringify(b.pizzas || {});
+  OPSLAG_BESTELLING_TEKSTVELDEN_.forEach(function (k) { kopie[k] = veiligVoorSheet_(kopie[k]); });
+  return objectNaarRij_(kolommen, kopie);
+}
+
+// Tijd uit de Sheet: tekst '17:15', Date (Sheets maakte er een tijd van) of dagfractie -> 'HH:MM'.
+function leesKwartierCel_(waarde) {
+  if (Object.prototype.toString.call(waarde) === '[object Date]') return isNaN(waarde.getTime()) ? '' : tijdTekst(waarde);
+  if (typeof waarde === 'number' && waarde >= 0 && waarde < 1) {
+    var min = Math.round(waarde * 1440) % 1440;
+    return tweeCijfers_(Math.floor(min / 60)) + ':' + tweeCijfers_(min % 60);
+  }
+  return waarde === undefined || waarde === null ? '' : String(waarde).trim();
+}
+
+function leesJson_(waarde, standaard) {
+  if (waarde && typeof waarde === 'object') return waarde;
+  try {
+    var v = JSON.parse(String(waarde));
+    return v && typeof v === 'object' ? v : standaard;
+  } catch (e) {
+    return standaard;
+  }
+}
+
+function rijNaarBestelling_(rij) {
+  var o = rijNaarObject_(kolommenVan_('Bestellingen'), rij);
+  var moment = o.moment;
+  if (Object.prototype.toString.call(moment) === '[object Date]') moment = isNaN(moment.getTime()) ? '' : moment.toISOString();
+  return {
+    editie: String(o.editie).trim(),
+    nummer: String(o.nummer).trim(),
+    moment: String(moment),
+    naam: String(leesVanSheet_(o.naam)),
+    email: String(leesVanSheet_(o.email)),
+    telefoon: String(leesVanSheet_(o.telefoon)),
+    kwartier: leesKwartierCel_(o.kwartier),
+    pizzas: leesJson_(o.pizzas, {}),
+    aantal: leesGetal(o.aantal, 0),
+    totaalCenten: leesGetal(o.totaalCenten, 0),
+    dieetwens: String(leesVanSheet_(o.dieetwens)),
+    betaald: leesJaNee(o.betaald, false),
+    status: String(o.status).trim(),
+    bron: String(o.bron).trim(),
+    bedanktVerstuurd: leesJaNee(o.bedanktVerstuurd, false)
+  };
+}
+
+// Editie-aanwezig-check voor opschonen: namen van edities waarvan de datum meer dan 31 dagen geleden is.
+function verlopenEdities_(editieRijen, nu) {
+  var grens = 31 * 24 * 3600 * 1000;
+  var namen = [];
+  editieRijen.forEach(function (rij) {
+    var e = leesEditie(rij);
+    var dag = e.datum ? amsterdamNaarDate(e.datum, '23:59') : null;
+    if (e.editie && dag && nu.getTime() - dag.getTime() > grens) namen.push(e.editie);
+  });
+  return namen;
+}
+
+// ---- Google-wrappers (niet met Node getest) ----
+
+function opslagBlad_(naam) {
+  var blad = SpreadsheetApp.getActiveSpreadsheet().getSheetByName(naam);
+  if (!blad) throw new Error('Tabblad ' + naam + ' ontbreekt; voer installeer uit.');
+  return blad;
+}
+
+function opslagObjecten_(naam) {
+  var kolommen = kolommenVan_(naam);
+  var waarden = opslagBlad_(naam).getDataRange().getValues();
+  return waarden.slice(1).map(function (rij) { return rijNaarObject_(kolommen, rij); });
+}
+
+function maakSheetOpslag_() {
+  return {
+    edities: function () { return opslagObjecten_('Edities'); },
+    menuRijen: function () { return opslagObjecten_('Menu'); },
+    bestellingen: function (editie) {
+      return opslagBlad_('Bestellingen').getDataRange().getValues().slice(1)
+        .map(rijNaarBestelling_).filter(function (b) { return b.editie === editie; });
+    },
+    voegBestellingToe: function (bestelling) {
+      var blad = opslagBlad_('Bestellingen');
+      var kolommen = kolommenVan_('Bestellingen');
+      var rij = bestellingNaarRij_(bestelling);
+      var nieuw = blad.getLastRow() + 1;
+      if (nieuw > blad.getMaxRows()) blad.insertRowsAfter(blad.getMaxRows(), 100);
+      // tekstopmaak vóór het schrijven: '17:15' en '0612…' blijven zoals ingevoerd
+      tekstKolommenVan_('Bestellingen').forEach(function (k) { blad.getRange(nieuw, kolommen.indexOf(k) + 1).setNumberFormat('@'); });
+      blad.getRange(nieuw, 1, 1, kolommen.length).setValues([rij]);
+    },
+    werkBestellingBij: function (editie, nummer, velden) {
+      var blad = opslagBlad_('Bestellingen');
+      var kolommen = kolommenVan_('Bestellingen');
+      var waarden = blad.getDataRange().getValues();
+      for (var i = 1; i < waarden.length; i++) {
+        if (String(waarden[i][0]).trim() === editie && String(waarden[i][1]).trim() === nummer) {
+          Object.keys(velden).forEach(function (k) {
+            var kol = kolommen.indexOf(k);
+            if (kol === -1) return;
+            var w = velden[k];
+            blad.getRange(i + 1, kol + 1).setValue(veiligVoorSheet_(w));
+          });
+          return true;
+        }
+      }
+      return false;
+    },
+    log: function (soort, nummer, melding) {
+      var blad = opslagBlad_('Log');
+      blad.getRange(blad.getLastRow() + 1, 1, 1, 4).setValues([[new Date().toISOString(), soort, nummer || '', melding]]);
+    }
+  };
+}
+
+// Dagelijkse trigger: bestellingen van edities die meer dan 31 dagen geleden waren, worden verwijderd.
+function opschonen() {
+  var namen = verlopenEdities_(opslagObjecten_('Edities'), new Date());
+  if (namen.length === 0) return 0;
+  var blad = opslagBlad_('Bestellingen');
+  var waarden = blad.getDataRange().getValues();
+  var weg = 0;
+  for (var i = waarden.length - 1; i >= 1; i--) {
+    if (namen.indexOf(String(waarden[i][0]).trim()) !== -1) { blad.deleteRow(i + 1); weg++; }
+  }
+  if (weg > 0) maakSheetOpslag_().log('opschonen', '', weg + ' oude bestellingen verwijderd');
+  return weg;
+}
