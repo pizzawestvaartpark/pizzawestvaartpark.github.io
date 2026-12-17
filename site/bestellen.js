@@ -293,6 +293,14 @@
       melding.scrollIntoView({ block: 'center' });
       return;
     }
+    if (code === 'DRUK') {
+      toonFout('algemeen', 'Het is even erg druk. Probeer het over een paar minuten opnieuw.');
+      return;
+    }
+    if (code === 'DUBBEL') {
+      toonFout('algemeen', 'Je hebt al twee bestellingen geplaatst. Wil je iets wijzigen? Mail naar ' + ((a && a.contact) || 'ons') + '.');
+      return;
+    }
     toonFout('algemeen', 'Er ging iets mis, je bestelling is niet verstuurd.' + (a && a.contact ? ' Mail naar ' + a.contact + '.' : ''));
   }
 
@@ -310,7 +318,7 @@
         }
       }
     }, function () {
-      toonFout('algemeen', 'De verbinding is weggevallen. Je bestelling is niet verstuurd; probeer het opnieuw.');
+      toonFout('algemeen', 'We weten niet zeker of je bestelling is aangekomen. Kijk in je mail of je een bevestiging hebt gekregen voordat je opnieuw bestelt.');
     }).then(function () { zetVerstuurt(false); });
   }
 

@@ -91,6 +91,37 @@ function behandelPost(tekst, deps) {
   }
 }
 
+var BESTEL_DRUK_SLEUTEL_ = 'bestel:druk';
+var BESTEL_DRUK_MAX_ = 15;
+var BESTEL_DRUK_VENSTER_MS_ = 10 * 60 * 1000;
+var BESTEL_MAX_PER_CONTACT_ = 2;
+
+// Aantal bestellingen van de site in het lopende tijdvak van 10 minuten (vast venster; de teller staat als 'aantal|beginMs' in de cache).
+function drukTelling_(deps) {
+  var tekst = deps.cache.lees(BESTEL_DRUK_SLEUTEL_);
+  var m = /^(\d+)\|(\d+)$/.exec(tekst || '');
+  if (!m) return { aantal: 0, begin: deps.nu().getTime() };
+  var begin = Number(m[2]);
+  if (deps.nu().getTime() - begin >= BESTEL_DRUK_VENSTER_MS_) return { aantal: 0, begin: deps.nu().getTime() };
+  return { aantal: Number(m[1]), begin: begin };
+}
+
+function drukVerhoog_(deps, telling) {
+  var over = Math.max(1, Math.ceil((telling.begin + BESTEL_DRUK_VENSTER_MS_ - deps.nu().getTime()) / 1000));
+  deps.cache.zet(BESTEL_DRUK_SLEUTEL_, (telling.aantal + 1) + '|' + telling.begin, over);
+}
+
+// Hoeveel niet-geannuleerde bestellingen heeft dit telefoonnummer of e-mailadres al? (hoogste van de twee)
+function aantalVanDezeBuur_(bestaand, b) {
+  var tel = 0; var mail = 0;
+  bestaand.forEach(function (x) {
+    if (x.status === 'geannuleerd') return;
+    if (b.telefoon && x.telefoon === b.telefoon) tel++;
+    if (b.email && String(x.email).toLowerCase() === b.email.toLowerCase()) mail++;
+  });
+  return Math.max(tel, mail);
+}
+
 // Draait binnen het slot: controle van de capaciteit en opslaan zijn één stap.
 function bestel_(invoer, deps) {
   var actief = leesActief_(deps);
@@ -100,7 +131,16 @@ function bestel_(invoer, deps) {
   var gecontroleerd = valideerBestelling(invoer, e, actief.pizzas);
   if (!gecontroleerd.ok) return { ok: false, code: 'ONGELDIG', fouten: gecontroleerd.fouten };
   var b = gecontroleerd.bestelling;
+  var druk = drukTelling_(deps);
+  if (druk.aantal >= BESTEL_DRUK_MAX_) {
+    veiligLog_(deps, 'druk', '', 'Te veel bestellingen in korte tijd; bestelling geweigerd');
+    return { ok: false, code: 'DRUK' };
+  }
   var bestaand = deps.opslag.bestellingen(e.editie);
+  if (aantalVanDezeBuur_(bestaand, b) >= BESTEL_MAX_PER_CONTACT_) {
+    veiligLog_(deps, 'dubbel', '', 'Bestelling geweigerd: al twee bestellingen op dit telefoonnummer of e-mailadres');
+    return { ok: false, code: 'DUBBEL', contact: e.contactEmail };
+  }
   var bezet = bezetting(bestaand);
   if (!pastInKwartier(e, bezet, b.kwartier, b.aantal, 'zacht')) {
     veiligLog_(deps, 'vol', '', 'Kwartier ' + b.kwartier + ' is vol voor ' + b.aantal + ' pizza\'s');
@@ -113,6 +153,7 @@ function bestel_(invoer, deps) {
     betaald: false, status: 'besteld', bron: 'site', bedanktVerstuurd: false
   };
   deps.opslag.voegBestellingToe(rij);
+  drukVerhoog_(deps, druk);
   veiligLog_(deps, 'bestelling', nummer, b.aantal + ' pizza\'s in kwartier ' + b.kwartier);
   try {
     var mail = sjabloonBevestiging(rij, e, actief.pizzas);

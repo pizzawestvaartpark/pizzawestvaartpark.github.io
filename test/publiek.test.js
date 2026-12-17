@@ -119,7 +119,7 @@ test('twee keer 10 in een leeg kwartier mag, de derde is VOL', () => {
   const tien = { margherita: 5, bambini: 5 };
   assert.equal(post(invoer({ pizzas: tien }), deps).ok, true);
   assert.equal(post(invoer({ pizzas: tien }), deps).ok, true);
-  const derde = post(invoer({ pizzas: { margherita: 1 } }), deps);
+  const derde = post(invoer({ pizzas: { margherita: 1 }, email: 'derde@example.nl', telefoon: '0644444444' }), deps);
   assert.equal(derde.code, 'VOL');
   assert.equal(derde.kwartieren.find((k) => k.kwartier === '17:15').vrij, 0);
 });
@@ -180,4 +180,55 @@ test('bestelantwoord geeft alleen een https-Tikkie-link terug', () => {
   const r = post(invoer(), deps);
   assert.equal(r.ok, true);
   assert.equal(r.tikkieUrl, '');
+});
+
+const bestAl = (nummer, extra) => Object.assign({
+  editie: '2027-01', nummer, moment: '2027-01-10T12:00:00.000Z', naam: 'Oud', email: 'oud@example.nl', telefoon: '0699999999',
+  kwartier: '17:00', pizzas: { margherita: 1 }, aantal: 1, totaalCenten: 900, dieetwens: '', betaald: false, status: 'besteld', bron: 'site', bedanktVerstuurd: false
+}, extra);
+
+test('DRUK: na 15 bestellingen in 10 minuten wordt de volgende geweigerd, nergens opgeslagen', () => {
+  const deps = maak();
+  for (let i = 0; i < 15; i++) {
+    const r = post(invoer({ naam: 'Buur ' + i, email: 'b' + i + '@example.nl', telefoon: '06' + String(10000000 + i), pizzas: { margherita: 1 }, kwartier: ['17:00', '17:15', '17:30', '17:45'][i % 4] }), deps);
+    assert.equal(r.ok, true, 'bestelling ' + i);
+  }
+  const r = post(invoer({ naam: 'Nr 16', email: 'zestien@example.nl', telefoon: '0655555555' }), deps);
+  assert.deepEqual(r, { ok: false, code: 'DRUK' });
+  assert.equal(deps.opgeslagen.length, 15);
+  // na 10 minuten mag het weer
+  deps.nu = () => new Date('2027-01-10T12:10:01Z');
+  assert.equal(post(invoer({ naam: 'Nr 16', email: 'zestien@example.nl', telefoon: '0655555555' }), deps).ok, true);
+});
+
+test('DRUK: geweigerde bestellingen tellen niet mee', () => {
+  const deps = maak();
+  for (let i = 0; i < 20; i++) post(invoer({ naam: '' }), deps);
+  assert.equal(post(invoer(), deps).ok, true);
+});
+
+test('DUBBEL: maximaal twee bestellingen per telefoon en per e-mail, geannuleerde tellen niet', () => {
+  const deps = maak({ bestellingen: [bestAl('P-001', { telefoon: '0612345678', email: 'a@example.nl' }), bestAl('P-002', { telefoon: '0611111111', email: 'JAN@example.nl' }), bestAl('P-003', { telefoon: '0611111111', email: 'x@example.nl', status: 'geannuleerd' })] });
+  // telefoon 0612345678 komt één keer voor: mag
+  assert.equal(post(invoer({ email: 'nieuw@example.nl' }), deps).ok, true);
+  // nu twee keer: derde geweigerd
+  const r = post(invoer({ email: 'weer@example.nl' }), deps);
+  assert.equal(r.code, 'DUBBEL'); assert.equal(r.ok, false); assert.equal(r.contact, 'pizza@example.nl');
+  assert.equal(deps.opgeslagen.length, 4);
+  // e-mail (hoofdletterongevoelig): één bestaand + één nieuw mag, daarna niet meer
+  assert.equal(post(invoer({ email: 'jan@example.nl', telefoon: '0622222222' }), deps).ok, true);
+  assert.equal(post(invoer({ email: 'Jan@Example.nl', telefoon: '0633333333' }), deps).code, 'DUBBEL');
+  // geannuleerde bestellingen tellen niet mee: twee annuleren maakt ruimte
+  deps.opgeslagen.forEach((b) => { if (b.telefoon === '0612345678') b.status = 'geannuleerd'; });
+  assert.equal(post(invoer({ email: 'weer@example.nl' }), deps).ok, true);
+});
+
+test('DRUK en DUBBEL worden binnen het slot gecontroleerd, vóór het opslaan', () => {
+  const deps = maak({ bestellingen: [bestAl('P-001', { telefoon: '0612345678' }), bestAl('P-002', { telefoon: '0612345678' })] });
+  let binnen = false; const fout = [];
+  deps.metSlot = (fn) => { binnen = true; try { return fn(); } finally { binnen = false; } };
+  const lees = deps.cache.lees;
+  deps.cache.lees = (k) => { if (!binnen) fout.push(k); return lees(k); };
+  assert.equal(post(invoer(), deps).code, 'DUBBEL');
+  assert.deepEqual(fout.filter((k) => k.indexOf('log:') !== 0), []);
 });

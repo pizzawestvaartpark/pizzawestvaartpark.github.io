@@ -44,6 +44,14 @@ Open daarna de bestelpagina en kijk of alles klopt.
 
 Bovenaan staan de totalen: aantal bestellingen, pizza's, ontvangen en nog open bedrag.
 
+## Veel bestellingen tegelijk annuleren
+Is er een stapel nepbestellingen binnengekomen? Dat kan sneller in de Sheet dan op de iPad.
+1. Open het tabblad **Bestellingen**.
+2. Zet in de kolom `status` van elke nepbestelling **geannuleerd** (kopieer de cel naar beneden).
+3. Geannuleerde bestellingen tellen niet meer mee voor de plekken per kwartier, voor de totalen en voor de limiet van twee bestellingen per telefoonnummer of e-mailadres.
+
+De site laat per telefoonnummer en per e-mailadres maximaal twee bestellingen toe en maximaal 15 bestellingen per 10 minuten. Wil iemand echt meer bestellen, voeg dat dan toe met **Bestelling toevoegen** op het keukenscherm; die limiet geldt daar niet.
+
 ## De bedankmail
 De dag erna: druk op **Bedankmail naar iedereen** en bevestig met **Ja, versturen**. Iedereen die zijn pizza's heeft opgehaald en een e-mailadres heeft opgegeven, krijgt een bedankmail. Niemand krijgt hem twee keer.
 
