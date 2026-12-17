@@ -165,3 +165,15 @@ Besluiten van Rienk: 1 max pizza's per avond, 2 receptenboek met ingrediënten e
 
 ### 9 WhatsApp vanaf de iPad
 - "Gaat de oven in" zet de status, stuurt de mail én opent WhatsApp (`https://wa.me/316…?text=…`) met: "Hoi {naam}! Je pizza's ({nummer}) gaan nu de oven in 🍕 Over een paar minuten liggen ze klaar bij {adres}." Jij tikt op verzenden. Zonder 06-nummer alleen de mail.
+
+### Alles beheren vanuit de Keuken (besluit Rienk 17-12, 20:09)
+De Sheet is alleen nog opslag; Rienk hoeft er niets in te doen. De keukenpagina (zelfde Google-login) krijgt een hamburgermenu met schermen:
+- **Avond** — het bestaande keukenscherm (kwartieren, knoppen, WhatsApp, herinnering).
+- **Dashboard** — live cijfers en inkooplijst (geen aparte pagina).
+- **Menu van de avond** — recepten aan/uit zetten voor de gekozen avond, prijs, volgorde, uitgelicht.
+- **Receptenboek** — recepten toevoegen, wijzigen, (de)activeren: naam, categorie, dieet, omschrijving, ingrediënten met hoeveelheid.
+- **Ingrediënten** — naam, eenheid, allergenen (aanvinken uit de EU-14), opmerking.
+- **Avonden** — edities aanmaken/wijzigen: datum, eerste/laatste kwartier, bestellen tot, zachte/harde grens, max per bestelling, max pizza's per avond, Tikkie-link, adres, contact; één avond op "actief" (bestellen open).
+- **Keukenleden** — wie mag inloggen (e-mail, naam, actief). Je kunt jezelf niet verwijderen.
+- **Interesse** — lijst van buren die een volgende avond willen horen; kopiëren van de e-mailadressen.
+Alle wijzigingen lopen via de keuken-API (sessie verplicht, in het lock, gevalideerd, logregel zonder persoonsgegevens). De Sheet-tabbladen blijven leesbaar als reservekopie.
