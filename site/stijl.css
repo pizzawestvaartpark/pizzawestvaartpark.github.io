@@ -28,7 +28,7 @@ h1 { margin: 0 0 14px; font-family: var(--kop); font-weight: 400; color: var(--g
 .feiten > div { margin-bottom: 12px; }
 .feiten dt { color: var(--label); font-size: 14px; font-weight: 500; }
 .feiten dd { margin: 0; font-size: 22px; font-weight: 700; }
-.kop-pizza { width: min(86vw, 360px); margin: -4px auto 0; transform: rotate(-6deg); }
+.kop-pizza { width: min(86vw, 360px); height: auto; margin: -4px auto 0; transform: rotate(-6deg); }
 
 main { max-width: none; }
 main > *:not(.band):not(form):not(.bedankt), #formulier, .bedankt-inhoud { max-width: 640px; margin-left: auto; margin-right: auto; }
