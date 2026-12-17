@@ -41,7 +41,7 @@ function voorbeeldRijen() {
 // Maakt ontbrekende tabbladen met de juiste koppen, vult voorbeeldgegevens bij lege Edities/Menu en zet de triggers.
 // Veilig om nog eens te draaien: bestaande tabbladen en gegevens blijven staan.
 function installeer() {
-  var ss = SpreadsheetApp.getActiveSpreadsheet();
+  var ss = pizzaSpreadsheet_();
   ss.setSpreadsheetTimeZone(TIJDZONE);
   var voorbeeld = voorbeeldRijen();
   tabbladDefinities().forEach(function (def) {

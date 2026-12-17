@@ -63,6 +63,8 @@ Doe stap 2 t/m 4 opnieuw, maar dan met een tweede Sheet en een tweede script, en
 
 Het OAuth-client-ID uit stap 3b mag voor test en prod hetzelfde zijn. Het sessiegeheim (`SESSIE_GEHEIM`) maakt elk script zelf aan bij de eerste keer inloggen, en is dus per omgeving anders.
 
+Is het script niet aan de Sheet gekoppeld (los script), zet dan in Projectinstellingen een scripteigenschap `SHEET_ID` met het ID van de Sheet (het stuk tussen `/d/` en `/edit` in de link).
+
 ## 7. De QR-code voor de flyer
 1. Maak een QR-code voor precies `https://pizzawestvaartpark.github.io` met een gratis QR-generator (kies een *statische* code, geen abonnement, geen doorverwijsdienst).
 2. Download hem als SVG of als PNG van minstens 1000 pixels breed.

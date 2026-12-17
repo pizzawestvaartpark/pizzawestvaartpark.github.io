@@ -15,6 +15,15 @@ function leesVanSheet_(waarde) {
   return waarde;
 }
 
+// De Sheet van dit script: de gekoppelde Sheet, of anders die uit scripteigenschap SHEET_ID (een los script heeft geen actieve Sheet).
+function pizzaSpreadsheet_() {
+  var ss = SpreadsheetApp.getActiveSpreadsheet();
+  if (ss) return ss;
+  var id = PropertiesService.getScriptProperties().getProperty('SHEET_ID');
+  if (!id) throw new Error('Geen Sheet: zet scripteigenschap SHEET_ID');
+  return SpreadsheetApp.openById(id);
+}
+
 function kolommenVan_(tabblad) {
   var gevonden = null;
   tabbladDefinities().forEach(function (d) { if (d.naam === tabblad) gevonden = d.kolommen; });
@@ -133,7 +142,7 @@ function verlopenEdities_(editieRijen, nu) {
 // ---- Google-wrappers (niet met Node getest) ----
 
 function opslagBlad_(naam) {
-  var blad = SpreadsheetApp.getActiveSpreadsheet().getSheetByName(naam);
+  var blad = pizzaSpreadsheet_().getSheetByName(naam);
   if (!blad) throw new Error('Tabblad ' + naam + ' ontbreekt; voer installeer uit.');
   return blad;
 }
