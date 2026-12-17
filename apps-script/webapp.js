@@ -27,10 +27,10 @@ function doGet(e) {
   }
 }
 
-// De site stuurt de POST als text/plain (geen preflight); de inhoud is JSON.
+// De site stuurt de POST als text/plain (geen preflight); de inhoud is JSON. Acties die met "keuken" beginnen gaan naar behandelKeuken.
 function doPost(e) {
   try {
-    return jsonUit_(behandelPost(e && e.postData ? e.postData.contents : '', maakDeps_()));
+    return jsonUit_(routeerPost_(e && e.postData ? e.postData.contents : '', maakDeps_()));
   } catch (fout) {
     return jsonUit_({ ok: false, code: 'FOUT', contact: '' });
   }

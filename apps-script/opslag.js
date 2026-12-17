@@ -155,23 +155,29 @@ function maakSheetOpslag_() {
       }
       return false;
     },
+    // Verwijdert alle bestellingen van een editie (opschonen); -> aantal rijen.
+    verwijderBestellingen: function (editie) {
+      var blad = opslagBlad_('Bestellingen');
+      var waarden = blad.getDataRange().getValues();
+      var weg = 0;
+      for (var i = waarden.length - 1; i >= 1; i--) {
+        if (String(waarden[i][0]).trim() === editie) { blad.deleteRow(i + 1); weg++; }
+      }
+      return weg;
+    },
+    // Verwijdert Mailwachtrij-rijen met een moment vóór de grens (opschonen); -> aantal rijen.
+    verwijderMailwachtrijOuderDan: function (grens) {
+      var blad = opslagBlad_('Mailwachtrij');
+      var waarden = blad.getDataRange().getValues();
+      var weg = 0;
+      for (var i = waarden.length - 1; i >= 1; i--) {
+        if (mailOuderDan_(waarden[i][0], grens)) { blad.deleteRow(i + 1); weg++; }
+      }
+      return weg;
+    },
     log: function (soort, nummer, melding) {
       var blad = opslagBlad_('Log');
       blad.appendRow([new Date().toISOString(), soort, nummer || '', melding]);
     }
   };
-}
-
-// Dagelijkse trigger: bestellingen van edities die meer dan 31 dagen geleden waren, worden verwijderd.
-function opschonen() {
-  var namen = verlopenEdities_(opslagObjecten_('Edities'), new Date());
-  if (namen.length === 0) return 0;
-  var blad = opslagBlad_('Bestellingen');
-  var waarden = blad.getDataRange().getValues();
-  var weg = 0;
-  for (var i = waarden.length - 1; i >= 1; i--) {
-    if (namen.indexOf(String(waarden[i][0]).trim()) !== -1) { blad.deleteRow(i + 1); weg++; }
-  }
-  if (weg > 0) maakSheetOpslag_().log('opschonen', '', weg + ' oude bestellingen verwijderd');
-  return weg;
 }
