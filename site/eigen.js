@@ -190,21 +190,28 @@
 
   function afmelden() {
     var s = el('afgemeld');
-    function toonTekst(t) {
+    var knop = el('afgemeld-knop');
+    function toonTekst(t, metKnop) {
       B.toonStatus('');
       B.zetTekst('afgemeld-tekst', t);
+      knop.hidden = !metKnop;
       B.toon('bestel', false);
       B.toon('afgemeld', true);
       s.focus({ preventScroll: true });
     }
     if (!API_URL) { B.toonStatus('Binnenkort kun je hier pizza\'s bestellen.'); return; }
-    B.toonStatus('Even laden…');
-    Api.stuur({ actie: 'afmelden', sleutel: afmeldSleutel }).then(function (a) {
-      if (a && a.ok) toonTekst('Je bent afgemeld. We mailen je niet meer over een volgende pizza-avond.');
-      else if (a && a.code === 'DRUK') toonTekst('Het is even erg druk. Probeer het over een paar minuten opnieuw.');
-      else toonTekst('Deze afmeldlink klopt niet (meer). Mail ons als je geen berichten meer wilt.');
-    }, function () {
-      toonTekst('Afmelden is niet gelukt. Controleer je verbinding en probeer het opnieuw via de link in je mail.');
+    // niets versturen bij het laden (mailscanners): pas de klik meldt af
+    toonTekst('Wil je geen bericht meer over volgende pizza-avonden?', true);
+    knop.addEventListener('click', function () {
+      if (bezig) return;
+      bezig = true; knop.disabled = true;
+      Api.stuur({ actie: 'afmelden', sleutel: afmeldSleutel }).then(function (a) {
+        if (a && a.ok) toonTekst('Je bent afgemeld. We mailen je niet meer over een volgende pizza-avond.', false);
+        else if (a && a.code === 'DRUK') toonTekst('Het is even erg druk. Probeer het over een paar minuten opnieuw.', true);
+        else toonTekst('Deze afmeldlink klopt niet (meer). Mail ons als je geen berichten meer wilt.', false);
+      }, function () {
+        toonTekst('Afmelden is niet gelukt. Controleer je verbinding en probeer het opnieuw.', true);
+      }).then(function () { bezig = false; knop.disabled = false; });
     });
   }
 
