@@ -37,7 +37,7 @@ function leesActief_(deps) {
   recepten.meldingen.forEach(function (m) { logInstelling_(deps, m); });
   var menu = menuUitRecepten(deps.opslag.menuRijen(), recepten.recepten, keuze.editie.editie);
   menu.meldingen.forEach(function (m) { logInstelling_(deps, m); });
-  return { editie: keuze.editie, pizzas: menu.pizzas, recepten: recepten.recepten };
+  return { editie: keuze.editie, pizzas: menu.pizzas, recepten: recepten.recepten, ingredienten: ingredienten.lijst };
 }
 
 // Menu zoals de pagina het krijgt: allergenen als labels ('Gluten', 'Melk') in EU-14-volgorde.

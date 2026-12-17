@@ -8,10 +8,15 @@ var KEUKEN_ACTIES_ = ['keukenOverzicht', 'keukenBetaald', 'keukenOven', 'keukenO
 var KEUKEN_MELDING_GEEN_LID_ = 'Dit Google-account heeft geen toegang tot de keuken.';
 var KEUKEN_MELDING_ONGELDIG_ = 'Het inlogbewijs is niet geldig. Log opnieuw in.';
 
-// -> null als de sessie klopt, anders { ok:false, code:'SESSIE' }. Alleen lezen; geen slot nodig.
-function keukenControleerSessie_(verzoek, deps) {
+// -> het ingelogde lid ({ email, naam, actief }) als de sessie klopt, anders null. Alleen lezen; geen slot nodig.
+function keukenSessieLid_(verzoek, deps) {
   var s = controleerSessie(verzoek.sessie, deps.nu().getTime(), deps.geheim, deps.hmac, deps.leesKeukenleden());
-  return s.ok ? null : { ok: false, code: 'SESSIE', melding: 'Je bent niet ingelogd. Log in met Google.' };
+  return s.ok ? s.lid : null;
+}
+
+// -> null als de sessie klopt, anders { ok:false, code:'SESSIE' }.
+function keukenControleerSessie_(verzoek, deps) {
+  return keukenSessieLid_(verzoek, deps) ? null : { ok: false, code: 'SESSIE', melding: 'Je bent niet ingelogd. Log in met Google.' };
 }
 
 // verzoek: { idToken } -> { ok:true, sessie, naam } of { ok:false, code:'SESSIE', melding }. Logt nooit het e-mailadres.
@@ -44,6 +49,11 @@ function keukenPizzaNaam_(pizzas, id) {
   return naam;
 }
 
+// WhatsApp-link met het bericht "je pizza gaat de oven in"; null zonder geldig 06-nummer.
+function keukenWhatsapp_(b, editie) {
+  return whatsappLink(b.telefoon, 'Hoi ' + b.naam + '! Je pizza\'s (' + b.nummer + ') gaan nu de oven in 🍕 Over een paar minuten liggen ze klaar bij ' + editie.adres + '.');
+}
+
 // -> overzicht voor het keukenscherm; zie het ontwerp. Geannuleerde bestellingen tellen niet mee, maar blijven zichtbaar.
 function keukenOverzicht_(editie, pizzas, bestellingen) {
   var bezet = bezetting(bestellingen);
@@ -67,7 +77,8 @@ function keukenOverzicht_(editie, pizzas, bestellingen) {
     }
     k.bestellingen.push({
       nummer: b.nummer, naam: b.naam, telefoon: b.telefoon, aantal: b.aantal, pizzas: regels,
-      totaalTekst: centenNaarTekst(b.totaalCenten), dieetwens: b.dieetwens, betaald: b.betaald, status: b.status, bron: b.bron
+      totaalTekst: centenNaarTekst(b.totaalCenten), dieetwens: b.dieetwens, betaald: b.betaald, status: b.status, bron: b.bron,
+      whatsapp: actief ? keukenWhatsapp_(b, editie) : null, herinnerdOp: b.herinnerdOp || ''
     });
   });
   return {
@@ -239,10 +250,11 @@ function behandelKeuken(verzoek, deps) {
   }
 }
 
-// Eén ingang voor POST: acties die met "keuken" beginnen gaan naar de keuken, de rest naar de bestelpagina.
+// Eén ingang voor POST: beheeracties (beheer*, keukenDashboard, keukenHerinner) gaan naar beheer.js, acties die met "keuken" beginnen naar de keuken, de rest naar de bestelpagina.
 function routeerPost_(tekst, deps) {
   var invoer = null;
   try { invoer = JSON.parse(tekst); } catch (e) { invoer = null; }
+  if (invoer && typeof invoer === 'object' && BEHEER_ACTIES_.indexOf(invoer.actie) !== -1) return behandelBeheer(invoer, deps);
   if (invoer && typeof invoer === 'object' && typeof invoer.actie === 'string' && invoer.actie.indexOf('keuken') === 0) {
     return behandelKeuken(invoer, deps);
   }

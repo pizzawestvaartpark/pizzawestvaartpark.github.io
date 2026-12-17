@@ -6,7 +6,7 @@ const BESTANDEN = [
   'regels/hulp.js', 'regels/geld.js', 'regels/editie.js', 'regels/menu.js', 'regels/capaciteit.js', 'regels/bestelling.js',
   'regels/recepten.js', 'regels/inkoop.js',
   'apps-script/setup.js', 'apps-script/opslag.js', 'apps-script/mail.js', 'apps-script/sjablonen.js', 'apps-script/publiek.js',
-  'apps-script/eigen.js', 'apps-script/sessie.js', 'apps-script/keuken.js', 'apps-script/opschonen.js'
+  'apps-script/eigen.js', 'apps-script/sessie.js', 'apps-script/keuken.js', 'apps-script/beheer.js', 'apps-script/opschonen.js'
 ];
 
 function laadApp() { return laad(BESTANDEN); }
@@ -20,7 +20,10 @@ function maakNepDeps(opties) {
   const tabellen = {
     Ingredienten: (o.ingredienten || []).map((r) => Object.assign({}, r)),
     Recepten: (o.recepten || []).map((r) => Object.assign({}, r)),
-    Interesse: (o.interesse || []).map((r) => Object.assign({}, r))
+    Interesse: (o.interesse || []).map((r) => Object.assign({}, r)),
+    Edities: (o.edities || []).map((r) => Object.assign({}, r)),
+    Menu: (o.menu || []).map((r) => Object.assign({}, r)),
+    Keukenleden: (o.keukenleden || [{ email: 'pizzawestvaartpark@gmail.com', naam: 'Beheer', actief: true }]).map((r) => Object.assign({}, r))
   };
   const past = (rij, sleutel) => Object.keys(sleutel).every((k) => String(rij[k]) === String(sleutel[k]));
   const deps = {
@@ -43,7 +46,7 @@ function maakNepDeps(opties) {
     clientId: o.clientId === undefined ? 'client-nep' : o.clientId,
     geheim: o.geheim || 'geheim-nep',
     hmac: (tekst, geheim) => crypto.createHmac('sha256', geheim).update(tekst).digest('base64url'),
-    leesKeukenleden: () => (o.keukenleden || [{ email: 'pizzawestvaartpark@gmail.com', naam: 'Beheer', actief: true }]).map((l) => Object.assign({}, l)),
+    leesKeukenleden: () => tabellen.Keukenleden.map((l) => Object.assign({}, l)),
     haalInlogbewijs: (idToken) => {
       if (o.bewijzen && Object.prototype.hasOwnProperty.call(o.bewijzen, idToken)) return o.bewijzen[idToken];
       if (idToken === 'lokaal.lokaal.lokaal') {
@@ -79,8 +82,8 @@ function maakNepDeps(opties) {
         tabellen[tabblad].splice(i, 1);
         return true;
       },
-      edities: () => (o.edities || []).map((e) => Object.assign({}, e)),
-      menuRijen: () => (o.menu || []).map((m) => Object.assign({}, m)),
+      edities: () => tabellen.Edities.map((e) => Object.assign({}, e)),
+      menuRijen: () => tabellen.Menu.map((m) => Object.assign({}, m)),
       bestellingen: (editie) => rijen.filter((b) => b.editie === editie).map((b) => Object.assign({}, b)),
       voegBestellingToe: (rij) => { rijen.push(Object.assign({}, rij)); },
       werkBestellingBij: (editie, nummer, velden) => {

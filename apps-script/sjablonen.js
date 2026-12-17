@@ -101,3 +101,15 @@ function sjabloonBedankt(bestelling, editie) {
     (editie && editie.contactEmail ? ': ' + esc_(editie.contactEmail) : '') + '.</p>';
   return { onderwerp: 'We hopen dat je het lekker vond', html: mailKader_('Smakelijk!', inhoud) };
 }
+
+// Herinnering aan een buur die nog niet betaald heeft: bedrag, nummer en (alleen bij een https-link) de Tikkie-link.
+function sjabloonHerinnering(bestelling, editie) {
+  var totaal = centenNaarTekst(bestelling.totaalCenten);
+  var betaal = /^https:\/\//.test(editie.tikkieUrl || '')
+    ? '<p><a href="' + esc_(editie.tikkieUrl) + '" style="color:#B5271A;font-weight:bold">Betaal ' + esc_(totaal) + ' en zet je naam of ' + esc_(bestelling.nummer) + ' erbij</a></p>'
+    : '<p>Betaal ' + esc_(totaal) + ' en zet je naam of ' + esc_(bestelling.nummer) + ' erbij.</p>';
+  var inhoud = '<p>Hoi ' + esc_(bestelling.naam) + ', we hebben nog geen betaling ontvangen voor je pizza\'s (<strong>' + esc_(bestelling.nummer) + '</strong>).</p>' +
+    '<p>Bedrag: <strong>' + esc_(totaal) + '</strong></p>' + betaal +
+    '<p>Al betaald? Dan kun je deze mail negeren.</p>';
+  return { onderwerp: 'Herinnering: betaal je pizza\'s ' + bestelling.nummer, html: mailKader_('Herinnering: betaal je pizza\'s', inhoud) };
+}
