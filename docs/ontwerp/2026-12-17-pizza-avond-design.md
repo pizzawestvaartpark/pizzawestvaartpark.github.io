@@ -131,3 +131,37 @@ Ze worden getest met Node, net als de `kern` van Samen Doen. In versie 2.0 kunne
 1. Een nieuw Google-account aanmaken (bijvoorbeeld pizzawestvaartpark@gmail.com).
 2. Een open Tikkie maken en de link doorgeven.
 3. De menunamen en prijzen doorgeven. Dat mag later, ze staan in de Sheet.
+
+## Uitbreiding 2 (17 december, avond)
+
+Besluiten van Rienk: 1 max pizza's per avond, 2 receptenboek met ingrediënten en allergenen, 3 betaalherinnering, 4 inkooplijst, 5 zelf wijzigen/annuleren, 6 opt-in volgende avond, 7 real-time dashboard, 9 WhatsApp-bericht vanaf de iPad bij "Gaat de oven in". Geen testomgeving (8).
+
+### Receptenboek (Sheet)
+- **Ingredienten**: `ingredient`, `eenheid` (g/ml/stuk), `allergenen` (EU-14, kommagescheiden), `opmerking`. Eén regel per ingrediënt; allergenen staan dus één keer.
+- **Recepten**: `id`, `naam`, `categorie` (Klassiek / Deluxe special / Kinderen), `dieet` (vegan / vega / leeg), `omschrijving` (tekst op de site), `ingredienten` (bv. `San Marzano tomatensaus 80; fior di latte mozzarella 100; basilicum 2`), `actief`.
+- Deeg: elke pizza = 1 deegbal (vast ingrediënt "pizzadeeg", allergeen gluten), behalve als het recept zelf iets anders zegt.
+- Allergenen van een pizza = vereniging van die van de ingrediënten. Op de site per pizza getoond ("Bevat: gluten, melk"); de lijst is een eerste opzet van Claude en moet op de etiketten gecontroleerd worden (tekst in de handleiding).
+- **Menu** (per editie): `editie`, `recept`, `prijs`, `uitgelicht`, `actief`, `volgorde`, optioneel `naam`/`omschrijving` om het recept te overschrijven. Naam, omschrijving, dieet en allergenen komen uit het recept.
+- Startvulling: alle 15 recepten van Rienk + Pizza bambini, hoeveelheden als schatting (te corrigeren).
+
+### 1 Maximum per avond
+- Edities krijgt `maxPizzas` (leeg = geen maximum). Telt alle niet-geannuleerde pizza's, ook keukenbestellingen. Bestelpagina toont bij ≤ 20 over "Nog N pizza's beschikbaar", bij 0 "Uitverkocht". Controle in het lock; nieuw antwoord `UITVERKOCHT`. De keuken mag erboven (melding, geen blokkade).
+
+### 3 Betaalherinnering
+- Knop in de keuken bij "Nog niet betaald": mailt iedereen die nog open staat (met e-mail) de Tikkie-link en het bedrag. Kolom `herinnerdOp`; niemand krijgt binnen 12 uur een tweede herinnering.
+
+### 4 Inkooplijst
+- Per ingrediënt: Σ (aantal pizza's van recept × hoeveelheid), plus aantal deegballen. Op het dashboard; telt niet-geannuleerde bestellingen.
+
+### 5 Zelf wijzigen of annuleren
+- Elke bestelling krijgt een geheime sleutel (willekeurig, 24 tekens; in de Sheet alleen de hash). De bevestigingsmail bevat een link `…/?bestelling=P-012&sleutel=…`.
+- Daar ziet de buur zijn bestelling en kan hij tot `bestellenTot` pizza's/kwartier/dieetwens aanpassen of annuleren (capaciteit en maximum in het lock). Na `bestellenTot` alleen nog bekijken. Wijziging of annulering → bevestigingsmail. Betaalde bestellingen annuleren: melding "neem contact op voor terugbetaling".
+
+### 6 Volgende pizza-avond
+- Vinkje bij bestellen (standaard uit): "Mail me als er weer een pizza-avond is". Tabblad **Interesse** (`email`, `naam`, `sinds`, `sleutel-hash`). Blijft staan na de 31-dagen-opschoning; elke mail heeft een afmeldlink. Privacyregel op de site aangepast.
+
+### 7 Dashboard
+- `dashboard.html`, zelfde Google-login als de keuken, ververst elke 30 s: pizza's verkocht / maximum, omzet, ontvangen en open, per pizza aantallen, bezetting per kwartier (balkjes), inkooplijst, en na afloop drukste kwartier.
+
+### 9 WhatsApp vanaf de iPad
+- "Gaat de oven in" zet de status, stuurt de mail én opent WhatsApp (`https://wa.me/316…?text=…`) met: "Hoi {naam}! Je pizza's ({nummer}) gaan nu de oven in 🍕 Over een paar minuten liggen ze klaar bij {adres}." Jij tikt op verzenden. Zonder 06-nummer alleen de mail.
