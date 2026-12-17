@@ -79,4 +79,4 @@ const server = http.createServer((req, res) => {
 });
 
 const poort = Number(process.env.PORT) || 8080;
-server.listen(poort, () => console.log(`Pizza-avond lokaal op http://localhost:${poort}  (keukenpin 1234)`));
+server.listen(poort, '127.0.0.1', () => console.log(`Pizza-avond lokaal op http://localhost:${poort}  (keukenpin 1234)`));

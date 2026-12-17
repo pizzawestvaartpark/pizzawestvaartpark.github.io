@@ -122,6 +122,6 @@ function bestel_(invoer, deps) {
   }
   return {
     ok: true, nummer: nummer, totaalCenten: b.totaalCenten, totaalTekst: centenNaarTekst(b.totaalCenten),
-    kwartierLabel: kwartierLabel(b.kwartier), adres: e.adres, tikkieUrl: e.tikkieUrl
+    kwartierLabel: kwartierLabel(b.kwartier), adres: e.adres, tikkieUrl: /^https:\/\//.test(e.tikkieUrl || '') ? e.tikkieUrl : ''
   };
 }

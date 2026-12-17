@@ -189,7 +189,7 @@
     if (contact) {
       p.appendChild(document.createTextNode(' Mail naar '));
       var a = document.createElement('a');
-      a.href = 'mailto:' + contact; a.textContent = contact; a.style.color = 'inherit';
+      a.href = 'mailto:' + encodeURIComponent(contact); a.textContent = contact; a.style.color = 'inherit';
       p.appendChild(a);
       p.appendChild(document.createTextNode('.'));
     }
@@ -260,8 +260,8 @@
     zetTekst('bedankt-totaal', a.totaalTekst);
     var link = el('tikkie');
     link.textContent = 'Betaal ' + a.totaalTekst + ' met Tikkie';
-    if (a.tikkieUrl) { link.href = a.tikkieUrl; link.hidden = false; } else { link.hidden = true; }
-    zetTekst('tikkie-uitleg', 'Zet je naam of ' + a.nummer + ' erbij.');
+    if (typeof a.tikkieUrl === 'string' && /^https:\/\//.test(a.tikkieUrl)) { link.href = a.tikkieUrl; link.hidden = false; } else { link.hidden = true; }
+    zetTekst('tikkie-uitleg', link.hidden ? 'Betaallink volgt per e-mail.' : 'Zet je naam of ' + a.nummer + ' erbij.');
     toon('bestel', false);
     toon('bedankt', true);
     var b = el('bedankt');
@@ -297,7 +297,15 @@
     if (verstuurt) return;
     wisAlleFouten();
     zetVerstuurt(true);
-    Api.stuur(verzoek()).then(verwerk).catch(function () {
+    Api.stuur(verzoek()).then(function (a) {
+      try { verwerk(a); } catch (e) {
+        if (a && a.ok && a.nummer) {
+          toonFout('algemeen', 'Je bestelling is ontvangen als ' + a.nummer + ', maar het scherm kon niet getoond worden. Je krijgt een bevestiging per e-mail.');
+        } else {
+          toonFout('algemeen', 'Er ging iets mis bij het tonen van het antwoord. Probeer het opnieuw.');
+        }
+      }
+    }, function () {
       toonFout('algemeen', 'De verbinding is weggevallen. Je bestelling is niet verstuurd; probeer het opnieuw.');
     }).then(function () { zetVerstuurt(false); });
   }

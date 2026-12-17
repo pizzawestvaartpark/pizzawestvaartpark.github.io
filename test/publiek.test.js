@@ -174,3 +174,10 @@ test('een kapotte log() maakt VOL geen FOUT', () => {
   deps.opslag.log = () => { throw new Error('Log vol'); };
   assert.equal(post(invoer(), deps).code, 'VOL');
 });
+
+test('bestelantwoord geeft alleen een https-Tikkie-link terug', () => {
+  const deps = maak({ edities: [editieRij({ tikkieUrl: 'javascript:alert(1)' })] });
+  const r = post(invoer(), deps);
+  assert.equal(r.ok, true);
+  assert.equal(r.tikkieUrl, '');
+});
