@@ -1,0 +1,111 @@
+<!DOCTYPE html>
+<html lang="nl">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="robots" content="noindex">
+  <title>Keuken – Pizza Westvaartpark</title>
+  <meta name="theme-color" content="#163D2F">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@400;500;600;700&family=Shrikhand&display=swap" rel="stylesheet">
+  <link rel="icon" type="image/svg+xml" href="afbeeldingen/pizza.svg">
+  <link rel="stylesheet" href="stijl.css">
+</head>
+<body class="keuken-pagina">
+  <section id="pin-scherm" class="kk-pin" hidden>
+    <h1 class="kk-pin-kop">Keuken</h1>
+    <form id="pin-formulier" novalidate>
+      <label for="pin">Pincode</label>
+      <input id="pin" name="pin" type="password" inputmode="numeric" autocomplete="off" maxlength="12" autocapitalize="off" autocorrect="off" spellcheck="false">
+      <p id="pin-fout" class="veldfout" role="alert" hidden></p>
+      <button id="pin-knop" class="knop knop-geel" type="submit">Openen</button>
+    </form>
+  </section>
+
+  <div id="app" hidden>
+    <header class="kk-balk">
+      <h1 class="kk-titel">Keuken</h1>
+      <dl class="kk-totalen" aria-label="Totalen">
+        <div><dt>Bestellingen</dt><dd id="tot-bestellingen">0</dd></div>
+        <div><dt>Pizza's</dt><dd id="tot-pizzas">0</dd></div>
+        <div><dt>Ontvangen</dt><dd id="tot-ontvangen">€ 0,00</dd></div>
+        <div><dt>Open</dt><dd id="tot-open">€ 0,00</dd></div>
+      </dl>
+      <div class="kk-acties">
+        <button type="button" class="kk-knop" id="knop-onbetaald" aria-expanded="false">Nog niet betaald</button>
+        <button type="button" class="kk-knop" id="knop-toevoegen" aria-expanded="false">Bestelling toevoegen</button>
+        <button type="button" class="kk-knop" id="knop-bedankt">Bedankmail naar iedereen</button>
+      </div>
+    </header>
+
+    <div class="kk-panelen">
+      <p id="kk-melding" class="melding melding-info" role="status" hidden></p>
+      <section id="paneel-onbetaald" class="kk-paneel" hidden aria-labelledby="onbetaald-kop">
+        <h2 id="onbetaald-kop" class="kk-paneel-kop">Nog niet betaald</h2>
+        <ul id="onbetaald-lijst" class="kk-onbetaald"></ul>
+      </section>
+      <section id="paneel-bedankt" class="kk-paneel kk-bevestig" hidden role="alertdialog" aria-labelledby="bedankt-vraag">
+        <p id="bedankt-vraag">Bedankmail sturen naar iedereen die z’n pizza’s heeft opgehaald en nog geen bedankmail kreeg?</p>
+        <div class="kk-rij-knoppen">
+          <button type="button" class="kk-knop kk-geel" id="bedankt-ja">Ja, versturen</button>
+          <button type="button" class="kk-knop" id="bedankt-nee">Nee</button>
+        </div>
+      </section>
+      <section id="paneel-toevoegen" class="kk-paneel" hidden aria-labelledby="toevoegen-kop">
+        <h2 id="toevoegen-kop" class="kk-paneel-kop">Bestelling toevoegen</h2>
+        <form id="toevoegen-formulier" novalidate class="kk-toevoegen">
+          <div class="kk-toevoegen-links">
+            <ul id="t-menu" class="menu-lijst"></ul>
+            <p id="fout-t-pizzas" class="veldfout" role="alert" hidden></p>
+          </div>
+          <div class="kk-toevoegen-rechts">
+            <div class="veld">
+              <label for="t-naam">Naam</label>
+              <input id="t-naam" type="text" autocomplete="off" maxlength="80">
+              <p id="fout-t-naam" class="veldfout" role="alert" hidden></p>
+            </div>
+            <div class="kk-twee">
+              <div class="veld">
+                <label for="t-telefoon">Mobiel <span class="optioneel">(optioneel)</span></label>
+                <input id="t-telefoon" type="tel" inputmode="tel" autocomplete="off">
+                <p id="fout-t-telefoon" class="veldfout" role="alert" hidden></p>
+              </div>
+              <div class="veld">
+                <label for="t-email">E-mail <span class="optioneel">(optioneel)</span></label>
+                <input id="t-email" type="email" inputmode="email" autocomplete="off">
+                <p id="fout-t-email" class="veldfout" role="alert" hidden></p>
+              </div>
+            </div>
+            <div class="veld">
+              <label for="t-dieetwens">Dieetwens of allergie <span class="optioneel">(optioneel)</span></label>
+              <textarea id="t-dieetwens" rows="2" maxlength="200"></textarea>
+              <p id="fout-t-dieetwens" class="veldfout" role="alert" hidden></p>
+            </div>
+            <fieldset class="veld kwartieren">
+              <legend>Ophaalkwartier</legend>
+              <div id="t-kwartieren" class="kwartier-rij"></div>
+              <p id="fout-t-kwartier" class="veldfout" role="alert" hidden></p>
+            </fieldset>
+            <p id="fout-t-algemeen" class="veldfout" role="alert" hidden></p>
+            <div class="totaal" aria-live="polite"><span>Totaal</span><strong id="t-totaal">€ 0,00</strong></div>
+            <div class="kk-rij-knoppen">
+              <button id="t-knop" class="kk-knop kk-geel" type="submit">Toevoegen</button>
+              <button id="t-annuleer" class="kk-knop" type="button">Sluiten</button>
+            </div>
+          </div>
+        </form>
+      </section>
+    </div>
+
+    <div id="kwartieren" class="kk-kwartieren"></div>
+    <p class="kk-voet" id="kk-voet"></p>
+  </div>
+
+  <script src="config.js"></script>
+  <script src="regels/hulp.js"></script>
+  <script src="regels/geld.js"></script>
+  <script src="api.js"></script>
+  <script src="keuken.js"></script>
+</body>
+</html>

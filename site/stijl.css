@@ -122,3 +122,89 @@ input[aria-invalid=true], textarea[aria-invalid=true] { border-color: var(--rood
 @media (prefers-reduced-motion: no-preference) {
   .teller-knop, .knop { transition: background .15s, filter .15s; }
 }
+
+/* ---------- Keukenscherm (keuken.html) ---------- */
+.keuken-pagina { font-size: 18px; }
+.kk-pin { max-width: 420px; margin: 0 auto; padding: 14vh 22px 40px; }
+.kk-pin-kop { font-size: 64px; margin-bottom: 22px; }
+.kk-pin input { font-size: 32px; letter-spacing: .3em; text-align: center; padding: 14px; margin-bottom: 14px; }
+.kk-pin .knop { min-height: 56px; }
+
+.kk-balk { position: sticky; top: 0; z-index: 5; display: flex; flex-wrap: wrap; align-items: center; gap: 10px 22px; padding: 10px 18px; background: var(--rood); box-shadow: 0 3px 10px rgba(0,0,0,.35); }
+.kk-titel { margin: 0; font-size: 34px; }
+.kk-totalen { display: flex; gap: 20px; margin: 0; }
+.kk-totalen dt { color: var(--geel); font-size: 13px; font-weight: 500; }
+.kk-totalen dd { margin: 0; font-size: 24px; font-weight: 700; line-height: 1.1; }
+.kk-acties { display: flex; flex-wrap: wrap; gap: 8px; margin-left: auto; }
+
+.kk-knop { min-height: 48px; min-width: 48px; padding: 8px 16px; border: 2px solid var(--geel); border-radius: 12px; background: transparent; color: var(--geel); font: inherit; font-size: 17px; font-weight: 700; cursor: pointer; }
+.kk-knop:hover:not(:disabled) { background: rgba(249,201,53,.15); }
+.kk-knop.kk-geel { background: var(--geel); color: var(--groen); }
+.kk-knop.kk-geel:hover:not(:disabled) { filter: brightness(1.06); }
+.kk-knop.kk-rood { border-color: #fff; color: #fff; }
+.kk-knop.kk-stil { border-color: rgba(255,255,255,.4); color: var(--wit); font-weight: 500; }
+.kk-knop[aria-expanded=true] { background: var(--geel); color: var(--groen); }
+.kk-knop:disabled { opacity: .5; cursor: progress; }
+
+.kk-panelen { padding: 0 18px; }
+.kk-panelen .melding { margin: 12px 0 0; }
+.kk-paneel { margin: 14px 0 0; padding: 16px 18px; background: var(--groen-vlak); border-radius: 14px; border: 2px solid var(--label); }
+.kk-paneel-kop { margin: 0 0 12px; font-family: var(--kop); font-weight: 400; color: var(--geel); font-size: 26px; }
+.kk-bevestig { border-color: var(--geel); }
+.kk-bevestig p { margin: 0 0 12px; font-weight: 600; font-size: 19px; }
+.kk-rij-knoppen { display: flex; flex-wrap: wrap; gap: 10px; }
+.kk-onbetaald { list-style: none; margin: 0; padding: 0; display: flex; flex-wrap: wrap; gap: 8px 22px; }
+.kk-onbetaald li { white-space: nowrap; }
+.kk-onbetaald b { color: var(--geel); }
+
+.kk-toevoegen { display: grid; grid-template-columns: 1fr 1fr; gap: 6px 28px; align-items: start; }
+.kk-toevoegen .menu-lijst .rij { padding: 8px 0; }
+.kk-toevoegen .rij-naam { font-size: 18px; }
+.kk-twee { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+.kk-toevoegen .kwartier-rij { grid-template-columns: repeat(auto-fill, minmax(110px, 1fr)); }
+.kk-toevoegen .totaal { margin-top: 10px; }
+
+.kk-kwartieren { display: grid; grid-template-columns: repeat(auto-fill, minmax(600px, 1fr)); gap: 16px; padding: 16px 18px 10px; align-items: start; }
+.kk-kaart { background: var(--groen-licht); border: 2px solid rgba(255,255,255,.18); border-radius: 16px; overflow: hidden; scroll-margin-top: 96px; }
+.kk-kaart.kk-nu { border-color: var(--geel); box-shadow: 0 0 0 4px var(--geel); }
+.kk-kaart-kop { display: flex; align-items: center; justify-content: space-between; gap: 10px; padding: 10px 14px; background: var(--groen-vlak); }
+.kk-nu .kk-kaart-kop { background: var(--geel); color: var(--groen); }
+.kk-kaart-kop h2 { margin: 0; font-family: var(--kop); font-weight: 400; font-size: 28px; color: var(--geel); }
+.kk-nu .kk-kaart-kop h2 { color: var(--groen); }
+.kk-nu-label { margin-left: 10px; font-family: var(--tekst); font-size: 14px; font-weight: 700; background: var(--groen); color: var(--geel); padding: 3px 10px; border-radius: 99px; vertical-align: middle; }
+.kk-bezet { padding: 4px 12px; border-radius: 99px; font-weight: 700; font-size: 18px; background: var(--groen); color: var(--wit); white-space: nowrap; }
+.kk-bezet.kk-oranje { background: #F28C28; color: #1a1a1a; }
+.kk-bezet.kk-vol { background: var(--rood); color: #fff; }
+.kk-temaken { margin: 0; padding: 10px 14px; font-weight: 600; font-size: 19px; border-bottom: 1px solid rgba(255,255,255,.15); }
+.kk-temaken .kk-label { color: var(--label); font-weight: 500; margin-right: 6px; }
+.kk-leeg { margin: 0; padding: 14px; color: var(--label); }
+.kk-bestellingen { list-style: none; margin: 0; padding: 0; }
+.kk-bestelling { padding: 12px 14px; border-bottom: 1px solid rgba(255,255,255,.12); }
+.kk-bestelling:last-child { border-bottom: 0; }
+.kk-bestelling.kk-grijs .kk-info { opacity: .5; }
+.kk-bestelling.kk-geannuleerd .kk-info { opacity: .45; text-decoration: line-through; }
+.kk-info { display: grid; grid-template-columns: auto 1fr auto auto; gap: 4px 12px; align-items: baseline; }
+.kk-nummer { font-weight: 700; color: var(--geel); font-size: 19px; }
+.kk-naam { font-weight: 700; font-size: 19px; min-width: 0; overflow-wrap: anywhere; }
+.kk-tel { font-weight: 400; font-size: 15px; color: var(--label); margin-left: 8px; }
+.kk-totaal { font-weight: 700; white-space: nowrap; }
+.kk-betaald { font-weight: 700; white-space: nowrap; }
+.kk-betaald.ja { color: var(--label); }
+.kk-betaald.nee { color: #ffb4a8; }
+.kk-pizzas { grid-column: 1 / -1; font-size: 18px; }
+.kk-status { font-size: 14px; font-weight: 700; color: var(--label); text-transform: uppercase; letter-spacing: .04em; }
+.kk-dieet { display: flex; gap: 10px; align-items: flex-start; margin-top: 8px; padding: 10px 12px; background: var(--rood); color: #fff; border: 3px solid #fff; border-radius: 10px; font-weight: 700; font-size: 20px; line-height: 1.25; }
+.kk-dieet .kk-waarschuwing { font-size: 24px; line-height: 1; }
+.kk-dieet span:last-child { overflow-wrap: anywhere; }
+.kk-bestelling.kk-grijs .kk-dieet { opacity: .6; }
+.kk-bestelling-acties { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 10px; align-items: center; }
+.kk-bestelling-acties .kk-sluit { margin-left: auto; }
+.kk-bevestig-rij { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; margin-top: 10px; padding: 10px 12px; border: 2px solid var(--geel); border-radius: 12px; background: rgba(249,201,53,.1); }
+.kk-bevestig-rij p { margin: 0 6px 0 0; font-weight: 600; }
+.kk-voet { text-align: center; color: var(--label); font-size: 14px; padding: 6px 18px 30px; margin: 0; }
+
+@media (max-width: 1100px) {
+  .kk-kwartieren { grid-template-columns: 1fr; }
+  .kk-toevoegen { grid-template-columns: 1fr; }
+}
+.kk-toevoegen .rij.uitgelicht { margin: 8px 0; }
