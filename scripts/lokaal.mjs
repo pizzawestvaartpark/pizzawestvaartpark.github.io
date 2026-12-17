@@ -3,6 +3,7 @@
 import http from 'node:http';
 import fs from 'node:fs';
 import path from 'node:path';
+import crypto from 'node:crypto';
 import { createRequire } from 'node:module';
 import { fileURLToPath } from 'node:url';
 
@@ -12,26 +13,33 @@ const siteMap = path.join(wortel, 'site');
 const { laadApp, maakNepDeps } = require(path.join(wortel, 'test', 'hulp', 'nepdeps.js'));
 const app = laadApp();
 
+const sha = (t) => crypto.createHash('sha256').update(t).digest('hex');
+// Bekende sleutels voor de persoonlijke pagina's (alleen lokaal): ?bestelling=P-006&sleutel=SLEUTEL_P006
+const SLEUTEL_P006 = 'AbCdEfGhIjKlMnOpQrStUvWx'; // onbetaald, te wijzigen/annuleren
+const SLEUTEL_P002 = 'BetaaldBestelling0002xyz'; // betaald
+const SLEUTEL_AFMELDEN = 'AfmeldenInteresse0001abc';
+for (const k of [SLEUTEL_P006, SLEUTEL_P002, SLEUTEL_AFMELDEN]) if (k.length !== 24) throw new Error('sleutel moet 24 tekens zijn: ' + k);
+
+// maxPizzas: leeg = geen maximum. Zet MAXPIZZAS=32 om de uitverkocht-melding te zien (er staan 32 pizza's in de voorbeeldbestellingen).
+const maxPizzas = process.env.MAXPIZZAS === undefined ? '' : Number(process.env.MAXPIZZAS);
 const editieRij = {
   editie: '2027-01', actief: true, titel: 'Pizza-avond', datum: '2027-01-23', eersteKwartier: '17:00', laatsteKwartier: '19:15',
-  bestellenTot: '2099-01-01 12:00', zachteGrens: 20, hardeGrens: 30, maxPerBestelling: 8,
+  bestellenTot: '2099-01-01 12:00', zachteGrens: 20, hardeGrens: 30, maxPerBestelling: 8, maxPizzas,
   tikkieUrl: 'https://tikkie.me/pay/voorbeeld', adres: 'Palmkool 31', contactEmail: 'pizzawestvaartpark@gmail.com'
 };
-const menuRijen = [
-  ['margherita', 'Margherita', 'Tomaat, mozzarella, basilicum', '9', false],
-  ['marinara', 'Marinara', 'Tomaat, knoflook, oregano (vegan)', '8', false],
-  ['diavola', 'Diavola', 'Tomaat, mozzarella, pittige salami', '11', false],
-  ['prosciutto-funghi', 'Prosciutto e funghi', 'Tomaat, mozzarella, ham, champignons', '12', false],
-  ['quattro-formaggi', 'Quattro formaggi', 'Mozzarella, gorgonzola, provolone, Parmezaan', '12', false],
-  ['bambini', 'Pizza bambini', 'Kleine pizza met tomaat en mozzarella', '6', true]
-].map(([id, naam, omschrijving, prijs, uitgelicht], i) => ({
-  editie: '2027-01', id, naam, omschrijving, prijs, uitgelicht, actief: true, volgorde: i + 1
+// receptenboek en ingrediënten: de startvulling uit setup.js
+const start = app.voorbeeldRijen();
+// menu: alle recepten (naam/omschrijving komen uit het receptenboek) + één regel zonder recept (valt terug op eigen tekst)
+const prijzen = { 'Klassiek': '9', 'Deluxe special': '12', 'Kinderen': '6' };
+const menuRijen = start.Recepten.map((r, i) => ({
+  editie: '2027-01', id: r.id, naam: '', omschrijving: '', prijs: prijzen[r.categorie], uitgelicht: r.categorie === 'Kinderen', actief: true, volgorde: i + 1
 }));
+menuRijen.push({ editie: '2027-01', id: 'quattro-formaggi', naam: 'Quattro formaggi', omschrijving: 'Mozzarella, gorgonzola, provolone, Parmezaan', prijs: '12', uitgelicht: false, actief: true, volgorde: 99 });
 const bestelling = (nummer, naam, kwartier, pizzas, extra) => {
   const aantal = Object.values(pizzas).reduce((a, b) => a + b, 0);
   return Object.assign({
     editie: '2027-01', nummer, moment: '2027-01-05T10:00:00.000Z', naam, email: 'buur@example.nl', telefoon: '0612345678',
-    kwartier, pizzas, aantal, totaalCenten: aantal * 900, dieetwens: '', betaald: false, status: 'besteld', bron: 'site', bedanktVerstuurd: false
+    kwartier, pizzas, aantal, totaalCenten: aantal * 900, dieetwens: '', betaald: false, status: 'besteld', bron: 'site', bedanktVerstuurd: false, sleutelHash: '', herinnerdOp: '', interesse: false
   }, extra || {});
 };
 const voorbeeldBestellingen = [
@@ -39,10 +47,16 @@ const voorbeeldBestellingen = [
   bestelling('P-002', 'Sanne Bakker', '17:15', { diavola: 3 }, { betaald: true }),
   bestelling('P-003', 'Jan Smit', '17:30', { margherita: 8, marinara: 4 }),
   bestelling('P-004', 'Buren nr 12', '17:30', { 'prosciutto-funghi': 6 }),
-  bestelling('P-005', 'Els Willems', '17:30', { diavola: 1 }, { dieetwens: 'Glutenvrij graag' })
+  bestelling('P-005', 'Els Willems', '17:30', { diavola: 1 }, { dieetwens: 'Glutenvrij graag' }),
+  bestelling('P-006', 'Mieke Jansen', '18:00', { margherita: 2, funghi: 1, bambini: 1 }, { totaalCenten: 3300, dieetwens: 'Geen noten', sleutelHash: sha(SLEUTEL_P006), email: 'mieke@example.nl' })
 ];
+voorbeeldBestellingen[1].sleutelHash = sha(SLEUTEL_P002);
+const voorbeeldInteresse = [{ email: 'buur@example.nl', naam: 'Buur', sinds: '2027-01-05T10:00:00.000Z', sleutelHash: sha(SLEUTEL_AFMELDEN), actief: true }];
 
-const deps = maakNepDeps({ edities: [editieRij], menu: menuRijen, bestellingen: voorbeeldBestellingen, nu: undefined });
+const deps = maakNepDeps({
+  edities: [editieRij], menu: menuRijen, bestellingen: voorbeeldBestellingen, nu: undefined,
+  ingredienten: start.Ingredienten, recepten: start.Recepten, interesse: voorbeeldInteresse, instellingen: { siteUrl: 'http://127.0.0.1:8080/' }
+});
 deps.nu = () => new Date();
 // inloggen: de nep-haalInlogbewijs uit nepdeps.js accepteert het token 'lokaal' als pizzawestvaartpark@gmail.com (alleen in deze lokale server)
 deps.clientId = 'lokaal';
@@ -81,4 +95,4 @@ const server = http.createServer((req, res) => {
 });
 
 const poort = Number(process.env.PORT) || 8080;
-server.listen(poort, '127.0.0.1', () => console.log(`Pizza-avond lokaal op http://localhost:${poort}  (keuken: knop "Lokaal inloggen")`));
+server.listen(poort, '127.0.0.1', () => console.log(`Pizza-avond lokaal op http://localhost:${poort}  (keuken: knop "Lokaal inloggen")\nPersoonlijke pagina: /?bestelling=P-006&sleutel=${SLEUTEL_P006}  (betaald: P-002 / ${SLEUTEL_P002}); afmelden: /?afmelden=${SLEUTEL_AFMELDEN}`));

@@ -64,6 +64,11 @@ main > *:not(.band):not(form):not(.bedankt), #formulier, .bedankt-inhoud { max-w
 .rij.onbestelbaar { opacity: .55; }
 .allergie { color: var(--label); font-weight: 500; margin: 16px 0 6px; }
 
+.dieet-label { display: inline-block; margin-left: 8px; padding: 1px 9px; border-radius: 99px; background: var(--label); color: var(--groen); font-size: 12px; font-weight: 700; letter-spacing: .04em; text-transform: uppercase; vertical-align: .2em; }
+.rij-allergenen { margin-top: 2px; font-size: 13px; font-weight: 500; color: var(--label); }
+.rij.uitgelicht .rij-allergenen { color: var(--groen); opacity: .85; }
+.rij.uitgelicht .dieet-label { background: var(--groen); color: var(--geel); }
+
 /* Formulier */
 .velden { padding: 14px 22px 30px; }
 .veld { margin: 0 0 18px; padding: 0; border: 0; min-width: 0; }
@@ -96,6 +101,22 @@ input[aria-invalid=true], textarea[aria-invalid=true] { border-color: var(--rood
 .knop-geel:hover:not(:disabled) { filter: brightness(1.06); }
 .knop:disabled { opacity: .6; cursor: progress; }
 .knop-groot { font-size: 22px; padding: 18px 20px; }
+
+.vink { margin: 4px 0 14px; }
+.vink-label { display: flex; align-items: center; gap: 12px; min-height: 44px; font-weight: 500; cursor: pointer; }
+.vink-label input { width: 26px; height: 26px; flex: none; margin: 0; accent-color: var(--geel); cursor: pointer; }
+.knop-licht { margin-top: 10px; background: transparent; color: var(--wit); border: 2px solid rgba(255,255,255,.55); }
+.knop-licht:hover:not(:disabled) { background: rgba(255,255,255,.1); }
+.knop-rood { background: var(--rood); color: var(--wit); border: 2px solid var(--wit); }
+.melding-succes { margin-left: 0; margin-right: 0; background: var(--label); color: var(--groen); font-weight: 600; }
+.bedankt-inhoud .melding { margin-left: 0; margin-right: 0; }
+.eigen-lijst { list-style: none; margin: 0; padding: 0; font-size: 20px; }
+.eigen-acties { margin-top: 18px; }
+.bevestig { margin-top: 18px; padding: 16px; border: 3px solid var(--geel); border-radius: 14px; background: rgba(249,201,53,.1); }
+.bevestig:focus { outline: none; }
+.bevestig p { margin: 0 0 12px; font-weight: 600; font-size: 19px; }
+.bevestig .knop-licht { margin-top: 10px; }
+.afgemeld-tekst { margin: 0; font-size: 20px; font-weight: 600; }
 
 /* Bedankt */
 .bedankt { margin-top: 0; }

@@ -1,9 +1,12 @@
 // Bestelpagina: haalt de config op, toont menu en formulier, verstuurt de bestelling. Geen localStorage.
+// Het formulier wordt ook gebruikt door eigen.js (bestelling wijzigen via de persoonlijke link) via window.Bestel.
 (function () {
   var config = null;
   var aantallen = {}; // { pizzaId: aantal }
   var gekozenKwartier = '';
   var verstuurt = false;
+  var modus = 'nieuw'; // 'nieuw' of 'wijzig' (persoonlijke link)
+  var wijzigOpties = null; // { origineel:{aantal,kwartier}, verstuur(data)->Promise, klaar(antwoord), terug() }
 
   function el(id) { return document.getElementById(id); }
   function toon(id, waar) { el(id).hidden = !waar; }
@@ -50,6 +53,33 @@
 
   function bestelbaar(p) { return typeof p.prijsCenten === 'number' && isFinite(p.prijsCenten); }
 
+  // Het maximum is een stopknop van de organisator; de bezoeker ziet nooit hoeveel er nog is, alleen 'op' (resterend 0).
+  function resterend() { return typeof config.resterend === 'number' ? config.resterend : null; }
+
+  // Hoeveel pizza's mag deze bestelling hoogstens bevatten. Bij wijzigen telt de eigen oude bestelling niet mee in 'resterend',
+  // maar de bestelling zelf mag altijd blijven zoals ze is.
+  function limiet() {
+    var l = config.editie.maxPerBestelling;
+    var r = resterend();
+    if (r !== null) {
+      if (modus === 'wijzig' && wijzigOpties && wijzigOpties.origineel) r = Math.max(r, wijzigOpties.origineel.aantal);
+      l = Math.min(l, r);
+    }
+    return l;
+  }
+
+  function kwartierPast(k, nodig) {
+    if (k.vrij >= nodig) return true;
+    return modus === 'wijzig' && !!wijzigOpties && !!wijzigOpties.origineel && k.kwartier === wijzigOpties.origineel.kwartier && nodig <= wijzigOpties.origineel.aantal;
+  }
+
+  function toonUitverkocht() {
+    var u = el('uitverkocht');
+    u.textContent = 'Helaas, de pizza\'s zijn op.';
+    u.hidden = false;
+    toon('bestel', false);
+  }
+
   /* ---------- weergave ---------- */
 
   function tekenMenu() {
@@ -58,8 +88,11 @@
     config.menu.forEach(function (p) {
       var li = maakEl('li', 'rij' + (p.uitgelicht ? ' uitgelicht' : '') + (bestelbaar(p) ? '' : ' onbestelbaar'));
       var tekst = maakEl('div', 'rij-tekst');
-      tekst.appendChild(maakEl('div', 'rij-naam', p.naam));
+      var naamRegel = maakEl('div', 'rij-naam', p.naam);
+      if (p.dieet === 'vegan' || p.dieet === 'vega') naamRegel.appendChild(maakEl('span', 'dieet-label dieet-' + p.dieet, p.dieet));
+      tekst.appendChild(naamRegel);
       if (p.omschrijving) tekst.appendChild(maakEl('div', 'rij-omschrijving', p.omschrijving));
+      if (p.allergenen && p.allergenen.length) tekst.appendChild(maakEl('div', 'rij-allergenen', 'Bevat: ' + p.allergenen.join(', ')));
       li.appendChild(tekst);
       li.appendChild(maakEl('div', 'rij-prijs', bestelbaar(p) ? centenNaarTekst(p.prijsCenten) : '–'));
 
@@ -90,8 +123,12 @@
     var nu = aantallen[id] || 0;
     var nieuw = nu + delta;
     if (nieuw < 0) return;
-    if (delta > 0 && totaalAantal() >= config.editie.maxPerBestelling) {
-      toonFout('pizzas', 'Je kunt maximaal ' + config.editie.maxPerBestelling + ' pizza\'s per bestelling bestellen.');
+    if (delta > 0 && totaalAantal() >= limiet()) {
+      if (limiet() < config.editie.maxPerBestelling) {
+        toonFout('pizzas', 'Meer pizza\'s kunnen we helaas niet meer bakken.');
+      } else {
+        toonFout('pizzas', 'Je kunt maximaal ' + config.editie.maxPerBestelling + ' pizza\'s per bestelling bestellen.');
+      }
       return;
     }
     wisFout('pizzas');
@@ -101,7 +138,7 @@
 
   function ververs() {
     var totaal = totaalAantal();
-    var max = config.editie.maxPerBestelling;
+    var max = limiet();
     config.menu.forEach(function (p) {
       zetTekst('aantal-' + p.id, String(aantallen[p.id] || 0));
       el('min-' + p.id).disabled = !bestelbaar(p) || !(aantallen[p.id] > 0);
@@ -117,7 +154,7 @@
     var kiesbaar = false;
     rij.textContent = '';
     config.kwartieren.forEach(function (k) {
-      var past = k.vrij >= nodig;
+      var past = kwartierPast(k, nodig);
       if (past) kiesbaar = true;
       if (gekozenKwartier === k.kwartier && !past) gekozenKwartier = '';
       var label = maakEl('label', 'kwartier-keuze');
@@ -134,7 +171,7 @@
     if (!kiesbaar) {
       hint.textContent = totaalAantal() > 1 ? 'Er is geen kwartier meer met plek voor zoveel pizza\'s. Probeer minder pizza\'s te bestellen.' : 'Helaas, alle kwartieren zijn vol.';
       hint.hidden = false;
-    } else if (config.kwartieren.some(function (k) { return k.vrij < nodig; })) {
+    } else if (config.kwartieren.some(function (k) { return !kwartierPast(k, nodig); })) {
       hint.textContent = 'Doorgestreepte kwartieren hebben geen plek meer voor jouw bestelling.';
       hint.hidden = false;
     } else {
@@ -198,27 +235,33 @@
 
   /* ---------- opstarten ---------- */
 
+  function vulFeiten(c) {
+    var e = c.editie;
+    zetTekst('feit-wanneer', datumVoluit(e.datum));
+    zetTekst('feit-afhalen', afhaalVenster(c.kwartieren || []));
+    zetTekst('feit-waar', e.adres || '');
+    toon('feiten', true);
+    if (e.titel) document.title = e.titel + ' – Pizza Westvaartpark';
+  }
+
   function toonConfig(c) {
     config = c;
     config.menu = c.menu || [];
     config.kwartieren = c.kwartieren || [];
-    var e = c.editie;
-    zetTekst('feit-wanneer', datumVoluit(e.datum));
-    zetTekst('feit-afhalen', afhaalVenster(config.kwartieren));
-    zetTekst('feit-waar', e.adres || '');
-    toon('feiten', true);
-    if (e.titel) document.title = e.titel + ' – Pizza Westvaartpark';
+    vulFeiten(config);
     toonStatus('');
-    if (!e.open) {
+    if (!c.editie.open) {
       toonStatus('Bestellen is gesloten.');
       toon('bestel', false);
       return;
     }
+    if (resterend() === 0) { toonUitverkocht(); return; }
     toon('bestel', true);
     tekenMenu();
   }
 
   function laad() {
+    if (/(^|[?&])(bestelling|afmelden)=/.test(window.location.search)) return; // eigen.js neemt het over
     if (!API_URL) {
       toonStatus('Binnenkort kun je hier pizza\'s bestellen.');
       return;
@@ -243,18 +286,22 @@
   /* ---------- bestellen ---------- */
 
   function verzoek() {
-    return {
+    var v = {
       actie: 'bestellen',
       naam: el('naam').value, email: el('email').value, telefoon: el('telefoon').value,
       kwartier: gekozenKwartier, pizzas: JSON.parse(JSON.stringify(aantallen)), dieetwens: el('dieetwens').value
     };
+    if (el('interesse').checked) v.interesse = true;
+    return v;
   }
+
+  function knopTekst() { return modus === 'wijzig' ? 'Wijziging opslaan' : 'Bestellen'; }
 
   function zetVerstuurt(waar) {
     verstuurt = waar;
     var knop = el('bestelknop');
     knop.disabled = waar;
-    knop.textContent = waar ? 'Even geduld…' : 'Bestellen';
+    knop.textContent = waar ? 'Even geduld…' : knopTekst();
   }
 
   function toonBedankt(a) {
@@ -274,13 +321,32 @@
   }
 
   function verwerk(a) {
-    if (a && a.ok) { toonBedankt(a); return; }
+    if (a && a.ok) { if (modus === 'wijzig') wijzigOpties.klaar(a); else toonBedankt(a); return; }
     var code = a && a.code;
     if (code === 'ONGELDIG') { toonFouten(a.fouten || {}); return; }
     if (code === 'GESLOTEN') {
+      if (modus === 'wijzig') { toonFout('algemeen', 'Bestellen is gesloten; wijzigen kan niet meer. Mail ons als er iets is.'); return; }
       toon('bestel', false);
       toonStatus('Bestellen is gesloten.');
       window.scrollTo(0, 0);
+      return;
+    }
+    if (code === 'UITVERKOCHT') {
+      config.resterend = typeof a.resterend === 'number' ? a.resterend : 0;
+      if (config.resterend === 0 && modus === 'nieuw') { toonUitverkocht(); window.scrollTo(0, 0); return; }
+      var m = el('melding-vol');
+      m.textContent = config.resterend === 0 ? 'Helaas, de pizza\'s zijn op.' : 'Helaas, er zijn niet genoeg pizza\'s meer voor deze bestelling. Kies er minder.';
+      m.hidden = false;
+      tekenMenu(); // houdt de gekozen aantallen; 'plus' wordt begrensd door de nieuwe grens
+      m.scrollIntoView({ block: 'center' });
+      return;
+    }
+    if (code === 'BETAALD') {
+      toonFout('algemeen', 'Je hebt al betaald. Mail ons als je iets wilt veranderen, dan regelen we het terugbetalen.');
+      return;
+    }
+    if (code === 'ONBEKEND') {
+      toonFout('algemeen', 'Deze link klopt niet (meer). Kijk in je bevestigingsmail of mail ons.');
       return;
     }
     if (code === 'VOL') {
@@ -309,7 +375,8 @@
     if (verstuurt) return;
     wisAlleFouten();
     zetVerstuurt(true);
-    Api.stuur(verzoek()).then(function (a) {
+    var belofte = modus === 'wijzig' ? wijzigOpties.verstuur({ pizzas: JSON.parse(JSON.stringify(aantallen)), kwartier: gekozenKwartier, dieetwens: el('dieetwens').value }) : Api.stuur(verzoek());
+    belofte.then(function (a) {
       try { verwerk(a); } catch (e) {
         if (a && a.ok && a.nummer) {
           toonFout('algemeen', 'Je bestelling is ontvangen als ' + a.nummer + ', maar het scherm kon niet getoond worden. Je krijgt een bevestiging per e-mail.');
@@ -318,9 +385,46 @@
         }
       }
     }, function () {
-      toonFout('algemeen', 'We weten niet zeker of je bestelling is aangekomen. Kijk in je mail of je een bevestiging hebt gekregen voordat je opnieuw bestelt.');
+      toonFout('algemeen', modus === 'wijzig' ? 'We weten niet zeker of je wijziging is aangekomen. Open je persoonlijke link opnieuw om te zien hoe je bestelling er nu uitziet.' : 'We weten niet zeker of je bestelling is aangekomen. Kijk in je mail of je een bevestiging hebt gekregen voordat je opnieuw bestelt.');
     }).then(function () { zetVerstuurt(false); });
   }
+
+  // Voor eigen.js: het formulier voorinvullen en gebruiken om een bestaande bestelling te wijzigen.
+  function startWijzigen(c, begin, opties) {
+    modus = 'wijzig';
+    wijzigOpties = opties;
+    config = c;
+    config.menu = c.menu || [];
+    config.kwartieren = c.kwartieren || [];
+    aantallen = {};
+    var ids = {};
+    config.menu.forEach(function (p) { ids[p.id] = true; });
+    var kwijt = false;
+    Object.keys(begin.pizzas).forEach(function (id) { if (ids[id]) aantallen[id] = begin.pizzas[id]; else kwijt = true; });
+    gekozenKwartier = begin.kwartier;
+    el('dieetwens').value = begin.dieetwens || '';
+    wisAlleFouten();
+    Array.prototype.forEach.call(document.querySelectorAll('.alleen-nieuw'), function (n) { n.hidden = true; });
+    zetTekst('gegevens-kop', 'Wijzig je bestelling');
+    toon('wijzig-terug', true);
+    zetVerstuurt(false);
+    var m = el('melding-vol');
+    if (kwijt) { m.textContent = 'Niet alle pizza\'s uit je bestelling staan nog op het menu. Kies opnieuw.'; m.hidden = false; }
+    toon('bestel', true);
+    tekenMenu();
+    el('bestel').scrollIntoView({ block: 'start' });
+  }
+  function stopWijzigen() {
+    modus = 'nieuw'; wijzigOpties = null;
+    toon('bestel', false);
+    Array.prototype.forEach.call(document.querySelectorAll('.alleen-nieuw'), function (n) { n.hidden = false; });
+    toon('wijzig-terug', false);
+  }
+  el('wijzig-terug').addEventListener('click', function () { if (wijzigOpties) wijzigOpties.terug(); });
+  window.Bestel = {
+    el: el, toon: toon, zetTekst: zetTekst, maakEl: maakEl, toonStatus: toonStatus, toonContactFout: toonContactFout,
+    vulFeiten: vulFeiten, startWijzigen: startWijzigen, stopWijzigen: stopWijzigen
+  };
 
   el('formulier').addEventListener('submit', verstuur);
   ['naam', 'email', 'telefoon', 'dieetwens'].forEach(function (v) { el(v).addEventListener('input', function () { wisFout(v); }); });
