@@ -164,7 +164,7 @@ input[aria-invalid=true], textarea[aria-invalid=true] { border-color: var(--rood
 .kk-knop { min-height: 48px; min-width: 48px; padding: 8px 16px; border: 2px solid var(--geel); border-radius: 12px; background: transparent; color: var(--geel); font: inherit; font-size: 17px; font-weight: 700; cursor: pointer; }
 .kk-knop:hover:not(:disabled) { background: rgba(249,201,53,.15); }
 .kk-knop.kk-geel { background: var(--geel); color: var(--groen); }
-.kk-knop.kk-geel:hover:not(:disabled) { filter: brightness(1.06); }
+.kk-knop.kk-geel:hover:not(:disabled) { background: var(--geel); filter: brightness(1.06); }
 .kk-knop.kk-rood { border-color: #fff; color: #fff; }
 .kk-knop.kk-stil { border-color: rgba(255,255,255,.4); color: var(--wit); font-weight: 500; }
 .kk-knop[aria-expanded=true] { background: var(--geel); color: var(--groen); }
@@ -234,3 +234,119 @@ input[aria-invalid=true], textarea[aria-invalid=true] { border-color: var(--rood
 .kk-toevoegen .rij.uitgelicht { margin: 8px 0; }
 
 .kk-inlog .inlog-neutraal { color: var(--wit); font-weight: 600; }
+
+/* ---------- Keuken: hamburgermenu, Menu- en Instellingenscherm, cijfers ---------- */
+.kk-menuknop { width: 52px; height: 52px; flex: none; display: inline-flex; align-items: center; justify-content: center; border: 2px solid var(--geel); border-radius: 12px; background: transparent; cursor: pointer; padding: 0; }
+.kk-menuknop[aria-expanded=true] { background: var(--geel); }
+.kk-hamburger { display: grid; gap: 5px; width: 26px; }
+.kk-hamburger span { display: block; height: 3px; border-radius: 2px; background: var(--geel); }
+.kk-menuknop[aria-expanded=true] .kk-hamburger span { background: var(--groen); }
+.kk-schermnaam { font-family: var(--kop); color: var(--geel); font-size: 26px; margin-left: -10px; }
+.kk-balk-avond { display: flex; flex-wrap: wrap; align-items: center; gap: 10px 22px; flex: 1 1 auto; justify-content: space-between; }
+.kk-balk-avond[hidden] { display: none !important; }
+.kk-menu-doek { position: fixed; inset: 72px 0 0 0; z-index: 6; background: rgba(0,0,0,.45); }
+.kk-menu { position: fixed; z-index: 7; top: 72px; left: 0; bottom: 0; width: min(320px, 86vw); padding: 16px 14px 20px; background: var(--groen); border-right: 3px solid var(--geel); box-shadow: 6px 0 24px rgba(0,0,0,.5); }
+.kk-menu-lijst-nav { list-style: none; margin: 0; padding: 0; display: grid; gap: 8px; }
+.kk-menu-item { display: flex; align-items: center; width: 100%; min-height: 56px; padding: 10px 16px; border: 2px solid transparent; border-radius: 12px; background: transparent; color: var(--wit); font: inherit; font-size: 22px; font-weight: 600; text-decoration: none; cursor: pointer; text-align: left; }
+.kk-menu-item:hover { background: rgba(255,255,255,.08); }
+.kk-menu-item.kk-huidig { background: var(--geel); color: var(--groen); font-weight: 700; }
+.kk-menu-uit { margin-top: 22px; border-color: rgba(255,255,255,.4); font-weight: 500; }
+
+.kk-geen-avond { margin: 40px 18px; padding: 30px 24px; text-align: center; background: var(--groen-vlak); border: 2px solid var(--label); border-radius: 16px; }
+.kk-geen-tekst { margin: 0 0 18px; font-family: var(--kop); color: var(--geel); font-size: 30px; }
+
+.kk-herinner { margin-top: 14px; padding-top: 12px; border-top: 1px solid rgba(255,255,255,.15); }
+.kk-herinner p { margin: 0 0 10px; font-weight: 600; }
+
+.kk-cijfers { margin: 14px 18px 0; }
+#cijfers-inhoud { margin-top: 10px; padding: 16px 18px; background: var(--groen-vlak); border: 2px solid var(--label); border-radius: 14px; }
+.kk-cijferkaarten { display: grid; grid-template-columns: repeat(4, 1fr); gap: 12px; margin-bottom: 16px; }
+.kk-cijferkaart { padding: 12px 14px; background: var(--groen); border-radius: 12px; }
+.kk-cijfer-label { color: var(--label); font-size: 14px; font-weight: 500; }
+.kk-cijfer-waarde { font-size: 28px; font-weight: 700; line-height: 1.15; color: var(--geel); }
+.kk-cijfer-extra { font-size: 14px; color: var(--label); }
+.kk-cijferkolommen { display: grid; grid-template-columns: 1.3fr 1fr 1fr; gap: 24px; align-items: start; }
+.kk-kleinkop { margin: 0 0 8px; font-family: var(--kop); font-weight: 400; font-size: 20px; color: var(--geel); }
+.kk-balken, .kk-cijferlijst { list-style: none; margin: 0; padding: 0; }
+.kk-balkrij { display: grid; grid-template-columns: 52px 1fr 34px; gap: 8px; align-items: center; margin-bottom: 6px; }
+.kk-balk-label { font-weight: 600; font-size: 15px; }
+.kk-balk-spoor { position: relative; display: block; height: 18px; border-radius: 9px; background: rgba(0,0,0,.28); overflow: hidden; }
+.kk-balk-vulling { display: block; height: 100%; background: var(--label); border-radius: 9px; }
+.kk-balk-vulling.kk-oranje { background: #F28C28; }
+.kk-balk-vulling.kk-vol { background: var(--rood); }
+.kk-balk-zacht { position: absolute; top: 0; bottom: 0; width: 3px; margin-left: -1px; background: var(--geel); }
+.kk-balk-aantal { font-weight: 700; text-align: right; }
+.kk-balk-uitleg { margin: 8px 0 0; font-size: 13px; color: var(--label); }
+.kk-cijferlijst li { display: flex; justify-content: space-between; gap: 10px; padding: 5px 0; border-bottom: 1px solid rgba(255,255,255,.1); }
+.kk-tabel { width: 100%; border-collapse: collapse; }
+.kk-tabel th { text-align: left; color: var(--label); font-size: 14px; font-weight: 500; padding: 4px 0; }
+.kk-tabel td { padding: 5px 0; border-bottom: 1px solid rgba(255,255,255,.1); }
+.kk-tabel .kk-getal { text-align: right; font-weight: 700; white-space: nowrap; }
+
+/* beheerschermen */
+.kk-beheer { max-width: 1100px; margin: 0 auto; padding: 8px 18px 90px; }
+.kk-beheer-kop { margin: 16px 0 6px; font-family: var(--kop); font-weight: 400; color: var(--geel); font-size: 36px; }
+.kk-bericht { margin: 12px 0 0; }
+.kk-beheer select, .kk-beheer input[type=number], .kk-beheer input[type=date], .kk-beheer input[type=time], .kk-beheer input[type=datetime-local], .kk-beheer input[type=url] {
+  width: 100%; min-height: 48px; padding: 10px 12px; font: inherit; font-size: 17px; color: var(--groen); background: var(--wit); border: 2px solid transparent; border-radius: 12px;
+}
+.kk-beheer input[type=text], .kk-beheer input[type=email] { min-height: 48px; }
+.kk-beheer input[readonly] { background: #e6efe9; }
+.kk-beheer .kk-knop[disabled] { opacity: .4; }
+.kk-twee { display: grid; grid-template-columns: 1fr 1fr; gap: 0 14px; }
+.kk-vink { min-height: 48px; margin: 0; }
+.kk-menu-balk { display: flex; flex-wrap: wrap; align-items: flex-end; gap: 12px 18px; margin-top: 10px; }
+.kk-menu-avondkeuze { flex: 1 1 320px; max-width: 520px; margin: 0; }
+.kk-menu-uitleg { margin: 14px 0 6px; font-size: 19px; font-weight: 600; color: var(--label); }
+.kk-menu-lijst { list-style: none; margin: 8px 0 0; padding: 0; display: grid; gap: 8px; }
+.kk-menu-rij { display: grid; grid-template-columns: minmax(180px, 1fr) auto 128px auto auto; gap: 8px 16px; align-items: center; padding: 10px 14px; background: var(--groen-licht); border: 2px solid rgba(255,255,255,.14); border-radius: 14px; }
+.kk-menu-rij.kk-aan { border-color: var(--label); background: var(--groen-vlak); }
+.kk-menu-rij.kk-inactief, .kk-instel-rij.kk-inactief { opacity: .6; }
+.kk-menu-naam { font-size: 20px; font-weight: 700; }
+.kk-menu-allergenen { font-size: 14px; color: var(--label); font-weight: 500; }
+.kk-menu-prijs { display: flex; align-items: center; gap: 6px; }
+.kk-menu-prijs input { text-align: right; }
+.kk-menu-prijs input:disabled { opacity: .35; }
+.kk-euro { font-weight: 700; font-size: 18px; }
+.kk-menu-acties { display: flex; gap: 8px; align-items: center; justify-content: flex-end; flex-wrap: wrap; }
+.kk-pijl { min-width: 48px; padding: 8px 10px; font-size: 22px; line-height: 1; }
+.kk-link { font-size: 14px; min-width: 0; padding: 4px 10px; }
+.kk-menu-fout { grid-column: 1 / -1; margin: 0; }
+.kk-badge { display: inline-block; margin-left: 8px; padding: 1px 9px; border-radius: 99px; background: rgba(255,255,255,.2); font-size: 12px; font-weight: 700; letter-spacing: .04em; text-transform: uppercase; vertical-align: .2em; }
+.kk-badge-actief { background: var(--geel); color: var(--groen); }
+.kk-badge-uit { background: rgba(255,255,255,.12); color: var(--label); }
+.kk-opslaanbalk { position: sticky; bottom: 0; z-index: 4; display: flex; align-items: center; gap: 16px; margin: 14px -18px 0; padding: 12px 18px; background: var(--groen); border-top: 3px solid var(--geel); }
+.kk-opslaan-tekst { color: var(--label); font-size: 14px; }
+
+.kk-recept-form { margin-top: 14px; }
+.kk-ingredienten { margin-bottom: 8px; }
+.kk-ing-rij { display: grid; grid-template-columns: minmax(200px, 1fr) 110px 44px auto 48px; gap: 8px; align-items: center; margin-bottom: 8px; }
+.kk-ing-eenheid { font-weight: 600; color: var(--label); }
+.kk-inline-form { margin: 0 0 12px; padding: 12px 14px; background: var(--groen-licht); border: 2px solid var(--geel); border-radius: 12px; }
+.kk-allergenen { margin: 8px 0 12px; }
+.kk-allergenen-raster { display: grid; grid-template-columns: repeat(auto-fill, minmax(170px, 1fr)); gap: 0 12px; }
+.kk-recept-allergenen { margin: 8px 0 12px; font-size: 16px; }
+.kk-vorm-knoppen { margin-top: 12px; }
+
+.kk-beheer-paneel { margin-top: 18px; }
+.kk-instel-lijst { list-style: none; margin: 0 0 12px; padding: 0; display: grid; gap: 8px; }
+.kk-instel-rij { display: flex; flex-wrap: wrap; gap: 8px 16px; align-items: center; justify-content: space-between; padding: 10px 14px; background: var(--groen-licht); border: 2px solid rgba(255,255,255,.14); border-radius: 14px; }
+.kk-instel-rij.kk-aan { border-color: var(--geel); }
+.kk-instel-tekst { flex: 1 1 320px; min-width: 0; }
+.kk-instel-melding { font-size: 14px; color: var(--geel); font-weight: 600; }
+.kk-editie-raster { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 0 14px; }
+.kk-editie-raster .kk-breed { grid-column: 1 / -1; }
+.kk-lid-form { margin-top: 12px; }
+.kk-interesse-aantal { margin: 0 0 12px; font-size: 20px; font-weight: 600; }
+.kk-interesse-vak { margin-top: 12px; }
+.kk-interesse-tekst { width: 100%; padding: 10px 12px; font: inherit; font-size: 16px; color: var(--groen); background: var(--wit); border: 2px solid var(--geel); border-radius: 12px; }
+
+@media (max-width: 1100px) {
+  .kk-cijferkaarten { grid-template-columns: 1fr 1fr; }
+  .kk-cijferkolommen { grid-template-columns: 1fr 1fr; }
+  .kk-menu-rij { grid-template-columns: minmax(0, 1fr) auto 120px; }
+  .kk-menu-rij .kk-menu-uitgelicht { grid-column: 1; }
+  .kk-menu-rij .kk-menu-acties { grid-column: 2 / -1; justify-content: flex-end; flex-wrap: nowrap; }
+  .kk-editie-raster { grid-template-columns: 1fr 1fr; }
+  .kk-ing-rij { grid-template-columns: minmax(0, 1fr) 100px 40px auto 48px; }
+}

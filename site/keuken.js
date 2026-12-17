@@ -16,6 +16,12 @@
   var timer = null;
   var seq = 0;                  // volgnummer van verzoeken: alleen het nieuwste antwoord wordt getoond
   var verversBezig = false;
+  var scherm = 'avond';         // 'avond' | 'menu' | 'instellingen' (staat in location.hash)
+  var SCHERMEN = [['avond', 'Avond'], ['menu', 'Menu'], ['instellingen', 'Instellingen']];
+  var menuOpen = false;
+  var dash = null;              // laatste keukenDashboard-antwoord
+  var cijfersOpen = false;
+  var herinnerVraag = false;
 
   function el(id) { return document.getElementById(id); }
   function maakEl(naam, klasse, tekst) {
@@ -46,7 +52,8 @@
 
   function naarInlogScherm(melding, neutraal) {
     sessieSleutel = ''; sessie('wis');
-    overzicht = null;
+    overzicht = null; dash = null;
+    Beheer.wis(el('scherm-beheer')); menuOpen = false;
     if (timer) { clearInterval(timer); timer = null; }
     toon('app', false); toon('laad-scherm', false); toon('inlog-scherm', true);
     inloggenTeken(el('inlog-vak'), melding || '', function (a) {
@@ -70,7 +77,7 @@
   }
 
   function foutTekst(a) {
-    if (a && a.code === 'GEEN_EDITIE') return 'Er is geen actieve pizza-avond in de Sheet.';
+    if (a && a.code === 'GEEN_EDITIE') return 'Er staat nu geen pizza-avond op actief.';
     if (a && a.code === 'ONBEKEND') return 'Die bestelling bestaat niet meer. Het overzicht is ververst.';
     return 'Er ging iets mis.' + (a && a.contact ? ' Mail naar ' + a.contact + '.' : '');
   }
@@ -112,6 +119,7 @@
     stuur({ actie: 'keukenOverzicht' }).then(function (a) {
       verversBezig = false;
       if (bezig || nr !== seq) return;
+      haalDash();
       if (neemOver(a)) { toon('kk-voet', true); return; }
       if (a && a.code === 'SESSIE') return;
       melding(foutTekst(a), 'fout');
@@ -120,6 +128,34 @@
       if (nr !== seq) return;
       melding('Geen verbinding; dit is het laatste overzicht. Ik blijf het proberen.', 'waarschuwing');
     });
+  }
+
+  function haalDash() {
+    if (!sessieSleutel) return;
+    stuur({ actie: 'keukenDashboard' }).then(function (a) {
+      if (sessieFout(a)) return;
+      if (a && a.ok) { dash = a; tekenStrip(); tekenCijfers(); }
+    }, function () { /* het volgende verversmoment probeert het opnieuw */ });
+  }
+
+  function tekenCijfers() {
+    var heeft = !!(overzicht && overzicht.editie !== null && overzicht.editie !== undefined);
+    toon('cijfers', heeft && scherm === 'avond');
+    el('knop-cijfers').setAttribute('aria-expanded', String(cijfersOpen));
+    toon('cijfers-inhoud', cijfersOpen);
+    if (cijfersOpen && dash) Beheer.tekenCijfers(el('cijfers-inhoud'), dash);
+  }
+
+  // Compacte strook bovenaan: pizza's (verkocht / maximum), omzet, ontvangen, open.
+  function tekenStrip() {
+    if (!overzicht) return;
+    var t = overzicht.totalen;
+    var verkocht = dash && dash.ok && dash.editie !== null ? dash.verkocht : t.pizzas;
+    var max = dash && dash.ok && dash.maximum ? dash.maximum : null;
+    el('tot-pizzas').textContent = max ? verkocht + ' / ' + max : String(verkocht);
+    el('tot-omzet').textContent = centenNaarTekst(t.ontvangenCenten + t.openCenten);
+    el('tot-ontvangen').textContent = centenNaarTekst(t.ontvangenCenten);
+    el('tot-open').textContent = centenNaarTekst(t.openCenten);
   }
 
   /* ---------- tijd ---------- */
@@ -209,7 +245,11 @@
       acties.appendChild(knop('Toch niet betaald', 'kk-stil', function () { actie({ actie: 'keukenBetaald', nummer: b.nummer, betaald: false }); }));
     }
     if (b.status === 'besteld') {
-      acties.appendChild(knop('Gaat de oven in', '', function () { actie({ actie: 'keukenOven', nummer: b.nummer }); }));
+      acties.appendChild(knop('Gaat de oven in', '', function () {
+        // WhatsApp openen vóór de API-aanroep, binnen de klik (anders blokkeert Safari op de iPad het nieuwe tabblad)
+        if (b.whatsapp && /^https:\/\/wa\.me\//.test(b.whatsapp)) window.open(b.whatsapp, '_blank');
+        actie({ actie: 'keukenOven', nummer: b.nummer });
+      }));
     }
     if (b.status === 'besteld' || b.status === 'in de oven') {
       acties.appendChild(knop('Opgehaald', '', function () { actie({ actie: 'keukenOpgehaald', nummer: b.nummer }); }));
@@ -257,10 +297,13 @@
     if (!overzicht) return;
     var y = window.pageYOffset;
     var t = overzicht.totalen;
-    el('tot-bestellingen').textContent = String(t.bestellingen);
-    el('tot-pizzas').textContent = String(t.pizzas);
-    el('tot-ontvangen').textContent = centenNaarTekst(t.ontvangenCenten);
-    el('tot-open').textContent = centenNaarTekst(t.openCenten);
+    var geenAvond = overzicht.editie === null || overzicht.editie === undefined;
+    tekenStrip();
+    toon('geen-avond', geenAvond);
+    toon('kwartieren', !geenAvond);
+    toon('balk-avond', !geenAvond && scherm === 'avond');
+    tekenCijfers();
+    if (geenAvond) { onbetaaldOpen = false; toevoegenOpen = false; bedanktVraag = false; document.title = 'Keuken – Pizza Westvaartpark'; }
     if (overzicht.titel) document.title = 'Keuken – ' + overzicht.titel;
 
     el('knop-onbetaald').setAttribute('aria-expanded', String(onbetaaldOpen));
@@ -269,6 +312,10 @@
     toon('paneel-onbetaald', onbetaaldOpen);
     toon('paneel-bedankt', bedanktVraag);
     toon('paneel-toevoegen', toevoegenOpen);
+    toon('herinner-vak', overzicht.nietBetaald.length > 0);
+    toon('herinner-vraag', herinnerVraag && overzicht.nietBetaald.length > 0);
+    el('knop-herinner').hidden = herinnerVraag;
+    el('knop-herinner').disabled = bezig;
 
     var ul = el('onbetaald-lijst');
     leeg(ul);
@@ -287,6 +334,7 @@
     if (toevoegenOpen) tekenToevoegenKwartieren();
 
     var opnieuw = new Date();
+    toon('kk-voet', !geenAvond);
     el('kk-voet').textContent = 'Ververst om ' + ('0' + opnieuw.getHours()).slice(-2) + ':' + ('0' + opnieuw.getMinutes()).slice(-2) + ' · wordt elke 30 seconden bijgewerkt';
 
     if (eersteKeer) {
@@ -472,6 +520,8 @@
         toon('inlog-scherm', false); toon('app', true);
         eersteKeer = true;
         neemOver(a);
+        haalDash();
+        toonScherm();
         if (timer) clearInterval(timer);
         timer = setInterval(ververs, VERVERS_MS);
         return;
@@ -485,9 +535,105 @@
     });
   }
 
-  el('knop-uitloggen').addEventListener('click', function () {
+  /* ---------- hamburgermenu en schermen ---------- */
+
+  function uitloggen() {
     inloggenUitgelogd();
     naarInlogScherm('Je bent uitgelogd.', true);
+  }
+
+  function schermUitHash() {
+    var h = String(location.hash || '').replace(/^#/, '');
+    for (var i = 0; i < SCHERMEN.length; i++) if (SCHERMEN[i][0] === h) return h;
+    return 'avond';
+  }
+
+  function sluitMenu() {
+    menuOpen = false;
+    toon('kk-menu', false); toon('kk-menu-doek', false);
+    el('knop-menu').setAttribute('aria-expanded', 'false');
+  }
+  function tekenMenuPaneel() {
+    var nav = el('kk-menu');
+    leeg(nav);
+    var ul = maakEl('ul', 'kk-menu-lijst-nav');
+    SCHERMEN.forEach(function (x) {
+      var li = maakEl('li');
+      var a = maakEl('a', 'kk-menu-item' + (x[0] === scherm ? ' kk-huidig' : ''), x[1]);
+      a.href = '#' + x[0];
+      if (x[0] === scherm) a.setAttribute('aria-current', 'page');
+      a.addEventListener('click', function () { sluitMenu(); });
+      li.appendChild(a);
+      ul.appendChild(li);
+    });
+    var lu = maakEl('li');
+    var uit = maakEl('button', 'kk-menu-item kk-menu-uit', 'Uitloggen');
+    uit.type = 'button';
+    uit.addEventListener('click', function () { sluitMenu(); uitloggen(); });
+    lu.appendChild(uit); ul.appendChild(lu);
+    nav.appendChild(ul);
+  }
+  function zetMenu(open) {
+    menuOpen = open;
+    if (open) tekenMenuPaneel();
+    toon('kk-menu', open); toon('kk-menu-doek', open);
+    el('knop-menu').setAttribute('aria-expanded', String(open));
+    if (open) { var eerste = el('kk-menu').querySelector('a'); if (eerste) eerste.focus(); }
+  }
+
+  var vorigScherm = '';
+  function toonScherm() {
+    if (!sessieSleutel || el('app').hidden) return;
+    scherm = schermUitHash();
+    var naam = '';
+    SCHERMEN.forEach(function (x) { if (x[0] === scherm) naam = x[1]; });
+    el('kk-schermnaam').textContent = scherm === 'avond' ? '' : '· ' + naam;
+    toon('scherm-avond', scherm === 'avond');
+    toon('scherm-beheer', scherm !== 'avond');
+    sluitMenu();
+    if (scherm !== vorigScherm) {
+      if (scherm === 'menu') Beheer.tekenMenu(el('scherm-beheer'));
+      else if (scherm === 'instellingen') Beheer.tekenInstellingen(el('scherm-beheer'));
+      else Beheer.wis(el('scherm-beheer'));
+      window.scrollTo(0, 0);
+    }
+    vorigScherm = scherm;
+    if (overzicht) teken();
+  }
+
+  Beheer.init({ stuur: stuur, sessieFout: sessieFout });
+  window.addEventListener('hashchange', function () { vorigScherm = ''; toonScherm(); });
+  el('knop-menu').addEventListener('click', function () { zetMenu(!menuOpen); });
+  el('kk-menu-doek').addEventListener('click', function () { zetMenu(false); el('knop-menu').focus(); });
+  document.addEventListener('keydown', function (ev) { if (ev.key === 'Escape' && menuOpen) { zetMenu(false); el('knop-menu').focus(); } });
+  el('knop-naar-instellingen').addEventListener('click', function () { location.hash = '#instellingen'; });
+  el('knop-cijfers').addEventListener('click', function () { cijfersOpen = !cijfersOpen; tekenCijfers(); });
+
+  // betaalherinnering
+  el('knop-herinner').addEventListener('click', function () { herinnerVraag = true; teken(); });
+  el('herinner-nee').addEventListener('click', function () { herinnerVraag = false; teken(); });
+  el('herinner-ja').addEventListener('click', function () {
+    herinnerVraag = false;
+    if (bezig) return;
+    bezig = true; teken();
+    stuur({ actie: 'keukenHerinner' }).then(function (a) {
+      bezig = false;
+      if (sessieFout(a)) return;
+      if (a && a.ok) {
+        var n = a.verstuurd || 0, mis = a.mislukt || 0;
+        var tekst = n === 0
+          ? 'Geen herinneringen verstuurd: wie nog moet betalen kreeg de afgelopen 12 uur al een herinnering of heeft geen e-mailadres.'
+          : 'Betaalherinnering verstuurd naar ' + n + (n === 1 ? ' bestelling.' : ' bestellingen.');
+        if (mis) tekst += ' Bij ' + mis + ' lukte het versturen niet.';
+        melding(tekst, mis ? 'waarschuwing' : 'info');
+
+      } else melding(foutTekst(a), 'fout');
+      teken();
+    }, function () {
+      bezig = false;
+      melding('Geen verbinding. Er is niets verstuurd; probeer het opnieuw.', 'fout');
+      teken();
+    });
   });
 
   el('knop-onbetaald').addEventListener('click', function () { onbetaaldOpen = !onbetaaldOpen; teken(); });

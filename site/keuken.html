@@ -26,26 +26,45 @@
 
   <div id="app" hidden>
     <header class="kk-balk">
+      <button type="button" class="kk-menuknop" id="knop-menu" aria-expanded="false" aria-controls="kk-menu" aria-label="Menu">
+        <span class="kk-hamburger" aria-hidden="true"><span></span><span></span><span></span></span>
+      </button>
       <h1 class="kk-titel">Keuken</h1>
-      <dl class="kk-totalen" aria-label="Totalen">
-        <div><dt>Bestellingen</dt><dd id="tot-bestellingen">0</dd></div>
-        <div><dt>Pizza's</dt><dd id="tot-pizzas">0</dd></div>
-        <div><dt>Ontvangen</dt><dd id="tot-ontvangen">€ 0,00</dd></div>
-        <div><dt>Open</dt><dd id="tot-open">€ 0,00</dd></div>
-      </dl>
-      <div class="kk-acties">
-        <button type="button" class="kk-knop" id="knop-onbetaald" aria-expanded="false">Nog niet betaald</button>
-        <button type="button" class="kk-knop" id="knop-toevoegen" aria-expanded="false">Bestelling toevoegen</button>
-        <button type="button" class="kk-knop" id="knop-bedankt">Bedankmail naar iedereen</button>
-        <button type="button" class="kk-knop" id="knop-uitloggen">Uitloggen</button>
+      <span class="kk-schermnaam" id="kk-schermnaam"></span>
+      <div class="kk-balk-avond" id="balk-avond">
+        <dl class="kk-totalen" aria-label="Totalen">
+          <div><dt>Pizza's</dt><dd id="tot-pizzas">0</dd></div>
+          <div><dt>Omzet</dt><dd id="tot-omzet">€ 0,00</dd></div>
+          <div><dt>Ontvangen</dt><dd id="tot-ontvangen">€ 0,00</dd></div>
+          <div><dt>Open</dt><dd id="tot-open">€ 0,00</dd></div>
+        </dl>
+        <div class="kk-acties">
+          <button type="button" class="kk-knop" id="knop-onbetaald" aria-expanded="false">Nog niet betaald</button>
+          <button type="button" class="kk-knop" id="knop-toevoegen" aria-expanded="false">Bestelling toevoegen</button>
+          <button type="button" class="kk-knop" id="knop-bedankt">Bedankmail naar iedereen</button>
+        </div>
       </div>
     </header>
+    <nav id="kk-menu" class="kk-menu" aria-label="Schermen" hidden></nav>
+    <div id="kk-menu-doek" class="kk-menu-doek" hidden></div>
 
+    <div id="scherm-beheer" class="kk-beheer" hidden></div>
+    <div id="scherm-avond">
     <div class="kk-panelen">
       <p id="kk-melding" class="melding melding-info" role="status" hidden></p>
       <section id="paneel-onbetaald" class="kk-paneel" hidden aria-labelledby="onbetaald-kop">
         <h2 id="onbetaald-kop" class="kk-paneel-kop">Nog niet betaald</h2>
         <ul id="onbetaald-lijst" class="kk-onbetaald"></ul>
+        <div id="herinner-vak" class="kk-herinner">
+          <button type="button" class="kk-knop" id="knop-herinner">Stuur betaalherinnering</button>
+          <div id="herinner-vraag" hidden>
+            <p>Betaalherinnering mailen naar iedereen die nog niet betaald heeft (en een e-mailadres heeft)? Wie in de afgelopen 12 uur al een herinnering kreeg, slaan we over.</p>
+            <div class="kk-rij-knoppen">
+              <button type="button" class="kk-knop kk-geel" id="herinner-ja">Ja, versturen</button>
+              <button type="button" class="kk-knop" id="herinner-nee">Nee</button>
+            </div>
+          </div>
+        </div>
       </section>
       <section id="paneel-bedankt" class="kk-paneel kk-bevestig" hidden role="alertdialog" aria-labelledby="bedankt-vraag">
         <p id="bedankt-vraag">Bedankmail sturen naar iedereen die z’n pizza’s heeft opgehaald en nog geen bedankmail kreeg?</p>
@@ -100,8 +119,17 @@
       </section>
     </div>
 
+    <section id="geen-avond" class="kk-geen-avond" hidden>
+      <p class="kk-geen-tekst">Er staat nu geen pizza-avond op actief.</p>
+      <button type="button" class="kk-knop kk-geel" id="knop-naar-instellingen">Naar Instellingen</button>
+    </section>
+    <section id="cijfers" class="kk-cijfers" hidden>
+      <button type="button" class="kk-knop" id="knop-cijfers" aria-expanded="false" aria-controls="cijfers-inhoud">Cijfers en inkooplijst</button>
+      <div id="cijfers-inhoud" hidden></div>
+    </section>
     <div id="kwartieren" class="kk-kwartieren"></div>
     <p class="kk-voet" id="kk-voet"></p>
+    </div>
   </div>
 
   <script src="config.js"></script>
@@ -109,6 +137,7 @@
   <script src="regels/geld.js"></script>
   <script src="api.js"></script>
   <script src="inloggen.js"></script>
+  <script src="beheer.js"></script>
   <script src="keuken.js"></script>
   <script src="https://accounts.google.com/gsi/client" async defer onload="if(window.inloggenGisKlaar)inloggenGisKlaar()" onerror="if(window.inloggenGisFout)inloggenGisFout()"></script>
 </body>

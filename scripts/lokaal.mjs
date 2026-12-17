@@ -23,18 +23,19 @@ for (const k of [SLEUTEL_P006, SLEUTEL_P002, SLEUTEL_AFMELDEN]) if (k.length !==
 // maxPizzas: leeg = geen maximum. Zet MAXPIZZAS=32 om de uitverkocht-melding te zien (er staan 32 pizza's in de voorbeeldbestellingen).
 const maxPizzas = process.env.MAXPIZZAS === undefined ? '' : Number(process.env.MAXPIZZAS);
 const editieRij = {
-  editie: '2027-01', actief: true, titel: 'Pizza-avond', datum: '2027-01-23', eersteKwartier: '17:00', laatsteKwartier: '19:15',
+  editie: '2027-01', actief: !process.env.NOACTIEF, titel: 'Pizza-avond', datum: '2027-01-23', eersteKwartier: '17:00', laatsteKwartier: '19:15',
   bestellenTot: '2099-01-01 12:00', zachteGrens: 20, hardeGrens: 30, maxPerBestelling: 8, maxPizzas,
   tikkieUrl: 'https://tikkie.me/pay/voorbeeld', adres: 'Palmkool 31', contactEmail: 'pizzawestvaartpark@gmail.com'
 };
 // receptenboek en ingrediënten: de startvulling uit setup.js
 const start = app.voorbeeldRijen();
-// menu: alle recepten (naam/omschrijving komen uit het receptenboek) + één regel zonder recept (valt terug op eigen tekst)
+// menu van de avond: een selectie uit het receptenboek (de rest van het receptenboek is alleen voor de keuken)
 const prijzen = { 'Klassiek': '9', 'Deluxe special': '12', 'Kinderen': '6' };
-const menuRijen = start.Recepten.map((r, i) => ({
-  editie: '2027-01', id: r.id, naam: '', omschrijving: '', prijs: prijzen[r.categorie], uitgelicht: r.categorie === 'Kinderen', actief: true, volgorde: i + 1
-}));
-menuRijen.push({ editie: '2027-01', id: 'quattro-formaggi', naam: 'Quattro formaggi', omschrijving: 'Mozzarella, gorgonzola, provolone, Parmezaan', prijs: '12', uitgelicht: false, actief: true, volgorde: 99 });
+const opHetMenu = ['margherita', 'marinara', 'diavola', 'funghi', 'prosciutto-funghi', 'bambini'];
+const menuRijen = opHetMenu.map((id, i) => {
+  const r = start.Recepten.find((x) => x.id === id);
+  return { editie: '2027-01', id, naam: '', omschrijving: '', prijs: prijzen[r.categorie], uitgelicht: id === 'bambini', actief: true, volgorde: i + 1 };
+});
 const bestelling = (nummer, naam, kwartier, pizzas, extra) => {
   const aantal = Object.values(pizzas).reduce((a, b) => a + b, 0);
   return Object.assign({
