@@ -14,6 +14,8 @@
   var gekozenKwartier = '';
   var eersteKeer = true;
   var timer = null;
+  var seq = 0;                  // volgnummer van verzoeken: alleen het nieuwste antwoord wordt getoond
+  var verversBezig = false;
 
   function el(id) { return document.getElementById(id); }
   function maakEl(naam, klasse, tekst) {
@@ -46,7 +48,7 @@
     pin = ''; sessie('wis');
     overzicht = null;
     if (timer) { clearInterval(timer); timer = null; }
-    toon('app', false); toon('pin-scherm', true);
+    toon('app', false); toon('laad-scherm', false); toon('pin-scherm', true);
     var f = el('pin-fout');
     f.textContent = melding || ''; f.hidden = !melding;
     el('pin').value = '';
@@ -87,8 +89,10 @@
   function actie(object, naGelukt) {
     if (bezig) return;
     bezig = true; teken();
+    var nr = ++seq;
     stuur(object).then(function (a) {
       bezig = false;
+      if (nr !== seq) return;
       if (neemOver(a)) { if (naGelukt) naGelukt(a); return; }
       if (a && (a.code === 'PIN' || a.code === 'GEBLOKKEERD')) return;
       melding(foutTekst(a), 'fout');
@@ -101,13 +105,18 @@
   }
 
   function ververs() {
-    if (bezig || !pin) return;
+    if (bezig || verversBezig || !pin) return;
+    verversBezig = true;
+    var nr = ++seq;
     stuur({ actie: 'keukenOverzicht' }).then(function (a) {
-      if (bezig) return;
+      verversBezig = false;
+      if (bezig || nr !== seq) return;
       if (neemOver(a)) { toon('kk-voet', true); return; }
       if (a && (a.code === 'PIN' || a.code === 'GEBLOKKEERD')) return;
       melding(foutTekst(a), 'fout');
     }, function () {
+      verversBezig = false;
+      if (nr !== seq) return;
       melding('Geen verbinding; dit is het laatste overzicht. Ik blijf het proberen.', 'waarschuwing');
     });
   }
@@ -404,13 +413,18 @@
     ev.preventDefault();
     if (bezig) return;
     wisAlleFouten();
+    var aantalGekozen = totaalAantal();
+    if (aantalGekozen < 1) { toonFout('pizzas', 'Kies minstens 1 pizza.'); return; }
+    if (aantalGekozen > maxPerBestelling()) { toonFout('pizzas', 'Maximaal ' + maxPerBestelling() + ' pizza’s per bestelling.'); return; }
     var verzoek = {
       actie: 'keukenToevoegen', naam: el('t-naam').value, email: el('t-email').value, telefoon: el('t-telefoon').value,
       kwartier: gekozenKwartier, pizzas: JSON.parse(JSON.stringify(aantallen)), dieetwens: el('t-dieetwens').value
     };
     bezig = true; el('t-knop').disabled = true;
+    var nr = ++seq;
     stuur(verzoek).then(function (a) {
       bezig = false; el('t-knop').disabled = false;
+      if (nr !== seq && a && a.ok) { ververs(); }
       if (neemOver(a)) {
         toevoegenOpen = false; leegToevoegen(); teken();
         melding('Bestelling toegevoegd.', 'info');
@@ -440,6 +454,14 @@
 
   /* ---------- opstarten ---------- */
 
+  // Opgeslagen pin, maar laden mislukt om een andere reden dan de pin: pin houden en opnieuw laten proberen.
+  function laadFout(tekst, kandidaat) {
+    toon('pin-scherm', false); toon('app', false); toon('laad-scherm', true);
+    el('laad-tekst').textContent = tekst;
+    el('laad-knop').hidden = false;
+    el('laad-knop').onclick = function () { el('laad-knop').hidden = true; el('laad-tekst').textContent = 'Laden…'; probeerPin(kandidaat, false); };
+  }
+
   function probeerPin(kandidaat, uitPinScherm) {
     pin = kandidaat;
     var knopPin = el('pin-knop');
@@ -448,6 +470,7 @@
       knopPin.disabled = false;
       if (a && a.ok && a.kwartieren) {
         sessie('zet', pin);
+        toon('laad-scherm', false);
         toon('pin-scherm', false); toon('app', true);
         eersteKeer = true;
         neemOver(a);
@@ -459,14 +482,16 @@
       if (uitPinScherm) {
         pin = '';
         var f = el('pin-fout');
-        f.textContent = a && a.code === 'GEEN_EDITIE' ? 'Er is geen actieve pizza-avond in de Sheet.' : 'Er ging iets mis. Probeer het opnieuw.';
+        f.textContent = foutTekst(a);
         f.hidden = false;
-      } else naarPinScherm('');
+      } else laadFout(foutTekst(a), kandidaat);
     }, function () {
       knopPin.disabled = false;
-      var f = el('pin-fout');
-      f.textContent = 'Geen verbinding. Probeer het opnieuw.'; f.hidden = false;
-      toon('pin-scherm', true);
+      if (uitPinScherm) {
+        pin = '';
+        var f = el('pin-fout');
+        f.textContent = 'Geen verbinding. Probeer het opnieuw.'; f.hidden = false;
+      } else laadFout('Geen verbinding.', kandidaat);
     });
   }
 
@@ -498,6 +523,6 @@
   });
 
   var opgeslagen = sessie('lees');
-  if (opgeslagen) probeerPin(opgeslagen, false);
+  if (opgeslagen) { toon('laad-scherm', true); probeerPin(opgeslagen, false); }
   else naarPinScherm('');
 })();
