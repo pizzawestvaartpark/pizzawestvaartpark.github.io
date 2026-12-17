@@ -6,8 +6,8 @@ function tabbladDefinities() {
   return [
     { naam: 'Edities', kolommen: ['editie', 'actief', 'titel', 'datum', 'eersteKwartier', 'laatsteKwartier', 'bestellenTot', 'zachteGrens', 'hardeGrens', 'maxPerBestelling', 'tikkieUrl', 'adres', 'contactEmail', 'keukenPin'], tekstKolommen: ['editie', 'eersteKwartier', 'laatsteKwartier', 'keukenPin'] },
     { naam: 'Menu', kolommen: ['editie', 'id', 'naam', 'omschrijving', 'prijs', 'uitgelicht', 'actief', 'volgorde'], tekstKolommen: ['editie', 'id'] },
-    { naam: 'Bestellingen', kolommen: ['editie', 'nummer', 'moment', 'naam', 'email', 'telefoon', 'kwartier', 'pizzas', 'aantal', 'totaalCenten', 'dieetwens', 'betaald', 'status', 'bron', 'bedanktVerstuurd'], tekstKolommen: ['editie', 'nummer', 'moment', 'telefoon', 'kwartier', 'pizzas'] },
-    { naam: 'Mailwachtrij', kolommen: ['moment', 'aan', 'onderwerp', 'tekst', 'status', 'fout'], tekstKolommen: [] },
+    { naam: 'Bestellingen', kolommen: ['editie', 'nummer', 'moment', 'naam', 'email', 'telefoon', 'kwartier', 'pizzas', 'aantal', 'totaalCenten', 'dieetwens', 'betaald', 'status', 'bron', 'bedanktVerstuurd'], tekstKolommen: ['editie', 'nummer', 'moment', 'naam', 'email', 'telefoon', 'kwartier', 'pizzas', 'dieetwens'] },
+    { naam: 'Mailwachtrij', kolommen: ['moment', 'aan', 'onderwerp', 'tekst', 'status', 'fout', 'pogingen'], tekstKolommen: [] },
     { naam: 'Log', kolommen: ['moment', 'soort', 'nummer', 'melding'], tekstKolommen: [] }
   ];
 }

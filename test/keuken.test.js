@@ -252,3 +252,35 @@ test('teMaken telt alleen besteld; bezet en totalen alle niet-geannuleerde', () 
   assert.equal(r.totalen.bestellingen, 3); assert.equal(r.totalen.pizzas, 7);
   assert.equal(k.bestellingen.length, 4);
 });
+
+test('oven-mail: wordt niet in de wachtrij gezet; een fout bij versturen laat de actie slagen', () => {
+  const deps = maak();
+  doe('keukenOven', { nummer: 'P-001' }, deps);
+  assert.equal(deps.verstuurd[0].wachtrij, false);
+  assert.equal(deps.verstuurd[0].nummer, 'P-001');
+  const stuk = maak({ mailFout: true });
+  const r = doe('keukenOven', { nummer: 'P-001' }, stuk);
+  assert.equal(r.ok, true);
+  assert.equal(rijVan(stuk, 'P-001').status, 'in de oven');
+  assert.ok(stuk.logregels.some((l) => l.soort === 'fout' && /P-001/.test(l.melding)));
+  assert.ok(!JSON.stringify(stuk.logregels).includes('jan@example.nl'));
+});
+
+test('bedankt: mails worden buiten het slot verstuurd, markeren en terugzetten binnen het slot', () => {
+  const deps = maak({ bestellingen: [best({ nummer: 'P-001', status: 'opgehaald' }), best({ nummer: 'P-002', status: 'opgehaald', email: 'twee@example.nl' })] });
+  let binnen = false; const fout = [];
+  deps.metSlot = (fn) => { binnen = true; try { return fn(); } finally { binnen = false; } };
+  const zet = deps.opslag.werkBestellingBij;
+  deps.opslag.werkBestellingBij = (e, n, v) => { if (!binnen) fout.push('bij ' + n); return zet(e, n, v); };
+  const stuur = deps.mailer.stuur;
+  deps.mailer.stuur = (m) => { if (binnen) fout.push('stuur'); if (m.aan === 'twee@example.nl') throw new Error('stuk'); return stuur(m); };
+  const r = doe('keukenBedankt', {}, deps);
+  assert.deepEqual(fout, []);
+  assert.equal(r.verstuurd, 1);
+  assert.equal(rijVan(deps, 'P-001').bedanktVerstuurd, true);
+  // mislukt: vlag weer terug, dus een volgende keer wordt hij opnieuw geprobeerd
+  assert.equal(rijVan(deps, 'P-002').bedanktVerstuurd, false);
+  deps.mailer.stuur = stuur;
+  assert.equal(doe('keukenBedankt', {}, deps).verstuurd, 1);
+  assert.equal(rijVan(deps, 'P-002').bedanktVerstuurd, true);
+});

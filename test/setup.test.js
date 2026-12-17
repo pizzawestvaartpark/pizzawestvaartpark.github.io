@@ -8,8 +8,13 @@ test('tabbladkoppen komen exact overeen met het datamodel', () => {
   assert.deepEqual(d.Edities, ['editie', 'actief', 'titel', 'datum', 'eersteKwartier', 'laatsteKwartier', 'bestellenTot', 'zachteGrens', 'hardeGrens', 'maxPerBestelling', 'tikkieUrl', 'adres', 'contactEmail', 'keukenPin']);
   assert.deepEqual(d.Menu, ['editie', 'id', 'naam', 'omschrijving', 'prijs', 'uitgelicht', 'actief', 'volgorde']);
   assert.deepEqual(d.Bestellingen, ['editie', 'nummer', 'moment', 'naam', 'email', 'telefoon', 'kwartier', 'pizzas', 'aantal', 'totaalCenten', 'dieetwens', 'betaald', 'status', 'bron', 'bedanktVerstuurd']);
-  assert.deepEqual(d.Mailwachtrij, ['moment', 'aan', 'onderwerp', 'tekst', 'status', 'fout']);
+  assert.deepEqual(d.Mailwachtrij, ['moment', 'aan', 'onderwerp', 'tekst', 'status', 'fout', 'pogingen']);
   assert.deepEqual(d.Log, ['moment', 'soort', 'nummer', 'melding']);
+});
+
+test('tekstkolommen: tekstvelden van buren blijven tekst in de Sheet', () => {
+  const b = tabbladDefinities().filter((t) => t.naam === 'Bestellingen')[0];
+  ['naam', 'email', 'telefoon', 'dieetwens', 'kwartier', 'nummer'].forEach((k) => assert.ok(b.tekstKolommen.includes(k), k));
 });
 
 test('voorbeeldrijen: editie 2027-01 inactief en zes pizza\'s zonder prijs', () => {

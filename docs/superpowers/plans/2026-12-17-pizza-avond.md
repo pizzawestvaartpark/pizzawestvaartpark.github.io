@@ -35,7 +35,7 @@
 | `Edities` | `editie` (bv. `2027-01`), `actief` (TRUE/FALSE), `titel`, `datum` (datumcel), `eersteKwartier` (`17:00`), `laatsteKwartier` (`19:15`, begin van het laatste kwartier), `bestellenTot` (datum+tijdcel), `zachteGrens`, `hardeGrens`, `maxPerBestelling`, `tikkieUrl`, `adres`, `contactEmail`, `keukenPin` |
 | `Menu` | `editie`, `id` (bv. `margherita`), `naam`, `omschrijving`, `prijs` (euro, bv. `9` of `9,50`), `uitgelicht` (TRUE/FALSE), `actief` (TRUE/FALSE), `volgorde` |
 | `Bestellingen` | `editie`, `nummer`, `moment` (ISO), `naam`, `email`, `telefoon`, `kwartier` (`17:15`), `pizzas` (JSON `{"margherita":2}`), `aantal`, `totaalCenten`, `dieetwens`, `betaald` (TRUE/FALSE), `status` (`besteld`/`in de oven`/`opgehaald`/`geannuleerd`), `bron` (`site`/`keuken`), `bedanktVerstuurd` (TRUE/FALSE) |
-| `Mailwachtrij` | zoals Burendag |
+| `Mailwachtrij` | `moment`, `aan`, `onderwerp`, `tekst`, `status` (`wachtend`/`bezig`/`mislukt`), `fout`, `pogingen` (aantal mislukte pogingen; na 3 wordt de status `mislukt` en wordt de mail niet meer geprobeerd) |
 | `Log` | `moment`, `soort`, `nummer`, `melding` (nooit dieetwens of e-mailadres) |
 
 ## Review Focus

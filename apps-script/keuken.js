@@ -109,7 +109,7 @@ function keukenZoek_(bestellingen, nummer) {
 function keukenMail_(deps, mail, aan, nummer) {
   if (!aan) return false;
   try {
-    var uitkomst = deps.mailer.stuur({ aan: aan, onderwerp: mail.onderwerp, html: mail.html });
+    var uitkomst = deps.mailer.stuur({ aan: aan, onderwerp: mail.onderwerp, html: mail.html, wachtrij: mail.wachtrij, nummer: mail.nummer });
     return uitkomst !== 'mislukt';
   } catch (e) {
     meldFout_(deps, 'Mail voor ' + nummer + ' mislukt', e);
@@ -128,7 +128,9 @@ function keukenStatus_(invoer, deps, nieuweStatus) {
     if (b.status === 'besteld') {
       deps.opslag.werkBestellingBij(e.editie, b.nummer, { status: 'in de oven' });
       veiligLog_(deps, 'keuken', b.nummer, 'Gaat de oven in');
-      keukenMail_(deps, sjabloonOven(b, e), b.email, b.nummer);
+      // een oven-mail is alleen nu nuttig: bij een fout niet in de wachtrij, alleen een logregel
+      var oven = sjabloonOven(b, e);
+      keukenMail_(deps, { onderwerp: oven.onderwerp, html: oven.html, wachtrij: false, nummer: b.nummer }, b.email, b.nummer);
     }
   } else if (nieuweStatus === 'opgehaald') {
     if (b.status !== 'geannuleerd' && b.status !== 'opgehaald') {
@@ -190,18 +192,28 @@ function keukenToevoegen_(invoer, deps) {
   return keukenVers_(deps);
 }
 
+// Bedankmails: onder het slot worden de bestellingen verzameld en gemarkeerd; de mails zelf gaan buiten het slot de deur uit
+// (versturen duurt ~1 s per mail). Mislukt een mail, dan gaat de vlag achteraf (weer onder het slot) terug.
 function keukenBedankt_(deps) {
   var actief = leesActief_(deps);
   if (!actief) return { ok: false, code: 'GEEN_EDITIE' };
   var e = actief.editie;
-  var verstuurd = 0;
-  deps.opslag.bestellingen(e.editie).forEach(function (b) {
-    if (b.status !== 'opgehaald' || !b.email || b.bedanktVerstuurd) return;
-    // de vlag gaat pas aan nadat de mail is overgedragen aan de mailer (verstuurd of in de wachtrij)
-    if (!keukenMail_(deps, sjabloonBedankt(b, e), b.email, b.nummer)) return;
-    deps.opslag.werkBestellingBij(e.editie, b.nummer, { bedanktVerstuurd: true });
-    verstuurd++;
+  var teVersturen = deps.metSlot(function () {
+    var lijst = deps.opslag.bestellingen(e.editie).filter(function (b) { return b.status === 'opgehaald' && b.email && !b.bedanktVerstuurd; });
+    lijst.forEach(function (b) { deps.opslag.werkBestellingBij(e.editie, b.nummer, { bedanktVerstuurd: true }); });
+    return lijst;
   });
+  var mislukt = [];
+  teVersturen.forEach(function (b) {
+    // gelukt = overgedragen aan de mailer (verstuurd of in de wachtrij)
+    if (!keukenMail_(deps, sjabloonBedankt(b, e), b.email, b.nummer)) mislukt.push(b.nummer);
+  });
+  if (mislukt.length) {
+    deps.metSlot(function () {
+      mislukt.forEach(function (nummer) { deps.opslag.werkBestellingBij(e.editie, nummer, { bedanktVerstuurd: false }); });
+    });
+  }
+  var verstuurd = teVersturen.length - mislukt.length;
   veiligLog_(deps, 'keuken', '', 'Bedankmails: ' + verstuurd);
   var antwoord = keukenVers_(deps);
   if (antwoord.ok) antwoord.verstuurd = verstuurd;
@@ -220,13 +232,13 @@ function behandelKeuken(verzoek, deps) {
     if (pinFout) return pinFout;
     var actie = verzoek.actie;
     if (actie === 'keukenOverzicht') return keukenVers_(deps);
+    if (actie === 'keukenBedankt') return keukenBedankt_(deps); // neemt zelf het slot, alleen waar nodig
     return deps.metSlot(function () {
       if (actie === 'keukenBetaald') return keukenBetaald_(verzoek, deps);
       if (actie === 'keukenOven') return keukenStatus_(verzoek, deps, 'in de oven');
       if (actie === 'keukenOpgehaald') return keukenStatus_(verzoek, deps, 'opgehaald');
       if (actie === 'keukenAnnuleer') return keukenStatus_(verzoek, deps, 'geannuleerd');
-      if (actie === 'keukenToevoegen') return keukenToevoegen_(verzoek, deps);
-      return keukenBedankt_(deps);
+      return keukenToevoegen_(verzoek, deps);
     });
   } catch (fout) {
     meldFout_(deps, 'Fout in de keuken-API', fout);
