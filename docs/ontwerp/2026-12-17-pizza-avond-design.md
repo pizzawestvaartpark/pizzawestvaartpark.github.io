@@ -111,7 +111,7 @@ Ze worden getest met Node, net als de `kern` van Samen Doen. In versie 2.0 kunne
 - **Meerdere avonden.** Dit is een pilot; er kunnen meer avonden komen. Elke avond is een *editie* met eigen datum, tijden, sluitmoment, menu, prijzen en Tikkie-link (tabblad Edities in de Sheet). Bestellingen horen bij een editie. De bestelpagina toont de editie die "actief" staat; staat er geen actief, dan toont ze "Er is nu geen pizza-avond gepland".
 - **Huisstijl van de flyer.** Donkergroen (#163D2F), rood (#B5271A), geel (#F9C935), lichtgroen voor labels (#9FCF86), wit. Koppen in een dik schuin display-lettertype (Shrikhand), tekst in een rond schreefloos lettertype (Outfit), beide van Google Fonts. Pizza Bambini gemarkeerd in een geel vlak, net als op de flyer. Zin onder het menu: "Allergie? Geef het door bij je bestelling."
 - **Menu zoals op de flyer:** Margherita, Marinara (vegan), Diavola, Prosciutto e funghi, Quattro formaggi, Pizza bambini, elk met omschrijving.
-- **Adres pas na bestellen.** De pagina noemt alleen "Palmkool"; het huisnummer staat op de bedankpagina en in de bevestigingsmail.
+- **Adres openbaar.** Het afhaaladres (Palmkool 31) staat gewoon op de bestelpagina, de bedankpagina en in de mails; de flyer wordt daarop aangepast.
 - **Webadres.** De bestelpagina komt op GitHub Pages: pizzawestvaartpark.github.io, via een gratis GitHub-organisatie "pizzawestvaartpark". GitHub Pages is gratis alleen voor openbare repo's, dus de repo is **openbaar**. Er staan geen geheimen in de code; pincode en Tikkie-link staan in de Sheet.
 - **Google-account:** pizzawestvaartpark@gmail.com.
 
