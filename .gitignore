@@ -1,0 +1,7 @@
+node_modules/
+.clasp.json
+apps-script/regels_*.js
+site/regels/
+site/config.js
+.superpowers/
+_site/
