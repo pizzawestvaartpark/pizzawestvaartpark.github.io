@@ -13,7 +13,7 @@ function maakDeps_() {
     metSlot: function (fn) {
       var lock = LockService.getScriptLock();
       lock.waitLock(10000);
-      try { return fn(); } finally { lock.releaseLock(); }
+      try { return fn(); } finally { SpreadsheetApp.flush(); lock.releaseLock(); }
     },
     cache: { lees: function (k) { return cache.get(k.slice(0, 200)); }, zet: function (k, v, sec) { cache.put(k.slice(0, 200), v, sec); } }
   };

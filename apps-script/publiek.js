@@ -40,6 +40,11 @@ function contactVan_(deps) {
   } catch (e) { return ''; }
 }
 
+// Een logfout mag nooit een bestelling laten mislukken.
+function veiligLog_(deps, soort, nummer, melding) {
+  try { deps.opslag.log(soort, nummer, melding); } catch (e) { /* negeren */ }
+}
+
 function meldFout_(deps, wat, e) {
   try { deps.opslag.log('fout', '', wat + ' (' + String(e && e.name || 'Error') + ')'); } catch (e2) { /* negeren */ }
 }
@@ -98,7 +103,7 @@ function bestel_(invoer, deps) {
   var bestaand = deps.opslag.bestellingen(e.editie);
   var bezet = bezetting(bestaand);
   if (!pastInKwartier(e, bezet, b.kwartier, b.aantal, 'zacht')) {
-    deps.opslag.log('vol', '', 'Kwartier ' + b.kwartier + ' is vol voor ' + b.aantal + ' pizza\'s');
+    veiligLog_(deps, 'vol', '', 'Kwartier ' + b.kwartier + ' is vol voor ' + b.aantal + ' pizza\'s');
     return { ok: false, code: 'VOL', kwartieren: kwartierLijst_(e, bestaand) };
   }
   var nummer = volgendBestelnummer(bestaand.map(function (x) { return x.nummer; }));
@@ -108,7 +113,7 @@ function bestel_(invoer, deps) {
     betaald: false, status: 'besteld', bron: 'site', bedanktVerstuurd: false
   };
   deps.opslag.voegBestellingToe(rij);
-  deps.opslag.log('bestelling', nummer, b.aantal + ' pizza\'s in kwartier ' + b.kwartier);
+  veiligLog_(deps, 'bestelling', nummer, b.aantal + ' pizza\'s in kwartier ' + b.kwartier);
   try {
     var mail = sjabloonBevestiging(rij, e, actief.pizzas);
     deps.mailer.stuur({ aan: b.email, onderwerp: mail.onderwerp, html: mail.html });

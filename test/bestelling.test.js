@@ -89,3 +89,8 @@ test('meerdere fouten tegelijk', () => {
   const f = fouten({ naam: '', email: 'x', telefoon: '1' });
   assert.deepEqual(Object.keys(f).sort(), ['email', 'naam', 'telefoon']);
 });
+test('foutmeldingen echoën een ongeldig e-mailadres of een te lange dieetwens niet (alle velden tegelijk fout)', () => {
+  const r = valideerBestelling(invoer({ email: 'pietje@@geheim.nl', dieetwens: 'pindageheim'.repeat(30), telefoon: 'geheim-tel', naam: '' }), editie, pizzas);
+  const tekst = JSON.stringify(r.fouten);
+  for (const s of ['pietje', 'geheim.nl', 'pindageheim', 'geheim-tel']) assert.ok(!tekst.includes(s), s);
+});

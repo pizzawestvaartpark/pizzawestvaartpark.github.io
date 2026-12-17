@@ -157,7 +157,7 @@ function maakSheetOpslag_() {
     },
     log: function (soort, nummer, melding) {
       var blad = opslagBlad_('Log');
-      blad.getRange(blad.getLastRow() + 1, 1, 1, 4).setValues([[new Date().toISOString(), soort, nummer || '', melding]]);
+      blad.appendRow([new Date().toISOString(), soort, nummer || '', melding]);
     }
   };
 }

@@ -160,3 +160,17 @@ test('logregels bevatten nooit e-mail, telefoon, naam of dieetwens', () => {
   for (const s of ['Geheimnaam', 'geheim@example.nl', '0687654321', 'pindageheim']) assert.ok(!log.includes(s), s);
   assert.ok(deps.logregels.length >= 2);
 });
+
+test('een kapotte log() laat een geslaagde bestelling niet mislukken; mail gaat uit', () => {
+  const deps = maak();
+  deps.opslag.log = () => { throw new Error('Log vol'); };
+  const r = post(invoer(), deps);
+  assert.equal(r.ok, true); assert.equal(r.nummer, 'P-001');
+  assert.equal(deps.verstuurd.length, 1);
+});
+
+test('een kapotte log() maakt VOL geen FOUT', () => {
+  const deps = maak({ bestellingen: [{ editie: '2027-01', nummer: 'P-001', kwartier: '17:15', aantal: 20, status: 'besteld' }] });
+  deps.opslag.log = () => { throw new Error('Log vol'); };
+  assert.equal(post(invoer(), deps).code, 'VOL');
+});

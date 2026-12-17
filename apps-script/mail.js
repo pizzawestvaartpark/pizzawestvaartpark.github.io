@@ -35,7 +35,7 @@ function verstuurMail_(mail) {
     stuur: function (x) { MailApp.sendEmail({ to: x.aan, subject: x.onderwerp, htmlBody: x.html, body: mailTekstVan_(x.html) }); },
     wachtrij: function (x, fout) {
       var blad = opslagBlad_('Mailwachtrij');
-      blad.getRange(blad.getLastRow() + 1, 1, 1, 6).setValues([[new Date().toISOString(), veiligVoorSheet_(x.aan), x.onderwerp, x.html, 'wachtend', fout]]);
+      blad.appendRow([new Date().toISOString(), veiligVoorSheet_(x.aan), x.onderwerp, x.html, 'wachtend', fout]);
     },
     log: function (soort, nummer, melding) { maakSheetOpslag_().log(soort, nummer, melding); }
   });
@@ -68,6 +68,7 @@ function verwerkMailwachtrij() {
     }
     return verstuurd.length;
   } finally {
+    SpreadsheetApp.flush();
     lock.releaseLock();
   }
 }
