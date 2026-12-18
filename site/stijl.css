@@ -292,6 +292,16 @@ input[aria-invalid=true], textarea[aria-invalid=true] { border-color: var(--rood
   width: 100%; min-height: 48px; padding: 10px 12px; font: inherit; font-size: 17px; color: var(--groen); background: var(--wit); border: 2px solid transparent; border-radius: 12px;
 }
 .kk-beheer input[type=text], .kk-beheer input[type=email] { min-height: 48px; }
+/* iPad/iPhone: datum- en tijdvelden hebben een eigen minimumbreedte, gecentreerde tekst en een andere hoogte.
+   Zet ze gelijk aan de andere velden zodat ze in hun kolom blijven. */
+.kk-beheer input, .kk-beheer select, .kk-beheer textarea { max-width: 100%; min-width: 0; }
+.kk-beheer input:not([type=checkbox]):not([type=radio]), .kk-beheer select { height: 48px; }
+.kk-beheer input[type=date], .kk-beheer input[type=time], .kk-beheer input[type=datetime-local] {
+  -webkit-appearance: none; appearance: none; display: block; height: 48px; line-height: 24px; text-align: left;
+}
+.kk-beheer input::-webkit-date-and-time-value { text-align: left; margin: 0; }
+.kk-beheer input::-webkit-datetime-edit { padding: 0; }
+.kk-editie-raster > *, .kk-twee > * { min-width: 0; }
 .kk-beheer input[readonly] { background: #e6efe9; }
 .kk-beheer .kk-knop[disabled] { opacity: .4; }
 .kk-twee { display: grid; grid-template-columns: 1fr 1fr; gap: 0 14px; }
