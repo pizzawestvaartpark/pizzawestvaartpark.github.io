@@ -134,7 +134,7 @@ function eigenWijzigen_(invoer, deps) {
   var nieuw = {};
   Object.keys(b).forEach(function (k) { nieuw[k] = b[k]; });
   Object.keys(velden).forEach(function (k) { nieuw[k] = velden[k]; });
-  var mail = sjabloonWijziging(nieuw, e, t.actief.pizzas, { link: eigenLink_(siteUrlVan_(deps), b.nummer, invoer.sleutel) });
+  var mail = sjabloonWijziging(nieuw, e, t.actief.pizzas, { link: eigenLink_(siteUrlVan_(deps), b.nummer, invoer.sleutel), teksten: mailTekstenLaden_(deps) });
   if (b.email) eigenMail_(deps, mail, b.email, b.nummer);
   return {
     ok: true, nummer: b.nummer, totaalCenten: n.totaalCenten, totaalTekst: centenNaarTekst(n.totaalCenten), kwartierLabel: kwartierLabel(n.kwartier),
@@ -155,7 +155,7 @@ function eigenAnnuleren_(invoer, deps) {
   }
   deps.opslag.werkBestellingBij(e.editie, b.nummer, { status: 'geannuleerd' });
   veiligLog_(deps, 'eigen', b.nummer, 'Bestelling geannuleerd door de koper');
-  if (b.email) eigenMail_(deps, sjabloonAnnulering(b, e), b.email, b.nummer);
+  if (b.email) eigenMail_(deps, sjabloonAnnulering(b, e, { teksten: mailTekstenLaden_(deps) }), b.email, b.nummer);
   return { ok: true, nummer: b.nummer };
 }
 

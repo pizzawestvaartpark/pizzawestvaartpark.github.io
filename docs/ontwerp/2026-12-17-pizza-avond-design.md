@@ -182,3 +182,15 @@ Alle wijzigingen lopen via de keuken-API (sessie verplicht, in het lock, gevalid
 - De keuken (inloggen, beheerschermen, dashboard) werkt ook als er geen avond op actief staat; het Avond-scherm toont dan "Er staat nu geen pizza-avond op actief" met een knop naar Avonden.
 - Categorieën worden nergens getoond (geen groepering op de bestelpagina, geen veld in het receptformulier); de kolom blijft ongebruikt.
 - Het maximum per avond is alleen een optionele rem (Rienk draait de deegballen op basis van de bestellingen). De bestelpagina toont geen "nog N beschikbaar", alleen "Helaas, de pizza's zijn op." als de rem bereikt is.
+
+## Mailteksten aanpassen
+
+De keuken kan onder Instellingen → Mails van elk van de zes mails (bevestiging, wijziging, annulering, oven, bedankt, herinnering) het onderwerp en de vrije tekst aanpassen.
+
+- **Opslag.** In het bestaande tabblad `Instellingen` (sleutel/waarde), met de sleutels `mail.<soort>.onderwerp` en `mail.<soort>.tekst`. Leeg of ontbrekend = de standaardtekst in `MAIL_SOORTEN_` (`apps-script/sjablonen.js`). Er is geen nieuw tabblad, dus geen `installeer` nodig. Opslaan van de standaardtekst of een lege waarde wist de aanpassing.
+- **Wat vast blijft.** Onder de tekst komen altijd automatisch de pizza's, het totaal, ophalen + adres, de betaalregel met de Tikkie-link, de persoonlijke wijzig-link, de afmeldlink en "Dieetwens doorgegeven: ja/nee". De dieetwens zelf staat nooit in een mail. De kop in de mail ligt vast.
+- **Plaatshouders.** `{naam}`, `{nummer}`, `{totaal}`, `{ophalen}`, `{adres}`, `{datum}` (bijv. "za 23 januari 2027") en `{contact}`. Een onbekende plaatshouder wordt bij opslaan geweigerd met een melding die de plaatshouder noemt. Onderwerp maximaal 150 tekens en één regel; tekst maximaal 2000 tekens.
+- **Veiligheid.** De tekst en de ingevulde waarden worden HTML-geëscaped; een lege regel is een nieuwe alinea, een enkele regelovergang is `<br>`. Het onderwerp is gewone tekst (geen HTML). Gebruikers kunnen nooit HTML in een mail zetten.
+- **Backend.** `beheerLees` geeft `mailteksten` (soort, titel, onderwerp, tekst, standaardOnderwerp, standaardTekst, aangepast). Nieuwe acties `beheerMailtekstOpslaan` en `beheerMailtekstVoorbeeld` (voorbeeld met een vaste bestelling van "Mieke", P-012; het scherm toont het in een `iframe` met `sandbox=""`). Beide vragen een keukensessie. De sjablonen krijgen de aanpassingen via `opties.teksten` (zie `mailTekstenLaden_(deps)`, eenmaal per aanroep); lukt lezen niet, dan gelden de standaardteksten en gaat de mail gewoon weg.
+- **Verschillen met de oude mails.** Met de standaardteksten is de uitvoer gelijk aan die van voor deze wijziging, behalve: het bestelnummer in de tekst staat niet meer vet, en in de betaalherinnering staat "Al betaald? Dan kun je deze mail negeren." boven het bedrag en de betaalregel.
+- **Uitrollen.** Eerst het Apps Script deployen, daarna pas Pages (het scherm gebruikt de nieuwe acties).

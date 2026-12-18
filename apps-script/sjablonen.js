@@ -1,5 +1,7 @@
 // Mailteksten. Alle invoer wordt HTML-geëscaped; de dieetwens zelf komt nooit in een mail.
-// Vereist: geld.js (centenNaarTekst), editie.js (kwartierLabel).
+// Vereist: geld.js (centenNaarTekst), editie.js (kwartierLabel), hulp.js (amsterdamNaarDate), opslag.js (leesInstelling_).
+// Aanpasbare delen: per mail het onderwerp en de vrije tekst (Instellingen: mail.<soort>.onderwerp / mail.<soort>.tekst).
+// De vaste blokken (pizza's, totaal, ophalen, betalen, persoonlijke link, afmeldlink, dieetwens-ja/nee) komen altijd automatisch onder de tekst.
 
 function esc_(t) {
   return String(t === undefined || t === null ? '' : t)
@@ -57,64 +59,208 @@ function tikkieBlok_(url, totaal, nummer) {
     '<a href="' + esc_(url) + '" style="color:#B5271A">' + esc_(url) + '</a></p>';
 }
 
-// opties (optioneel): { link, afmeldLink } uit eigenLink_ en afmeldLink_.
+// ---- aanpasbare mailteksten ----
+
+var MAIL_PLAATSHOUDERS_ = ['naam', 'nummer', 'totaal', 'ophalen', 'adres', 'datum', 'contact'];
+var MAIL_MAX_ONDERWERP_ = 150;
+var MAIL_MAX_TEKST_ = 2000;
+
+// De zes mails met hun standaardonderwerp en -tekst (de huidige tekst zonder de vaste blokken).
+var MAIL_SOORTEN_ = [
+  { soort: 'bevestiging', titel: 'Bevestiging van de bestelling', onderwerp: 'Je pizzabestelling {nummer}',
+    tekst: 'Hoi {naam}, bedankt voor je bestelling! Je bestelnummer is {nummer}.' },
+  { soort: 'wijziging', titel: 'Bestelling gewijzigd', onderwerp: 'Je pizzabestelling {nummer} is gewijzigd',
+    tekst: 'Hoi {naam}, je bestelling {nummer} is gewijzigd.' },
+  { soort: 'annulering', titel: 'Bestelling geannuleerd', onderwerp: 'Je pizzabestelling {nummer} is geannuleerd',
+    tekst: 'Hoi {naam}, je bestelling {nummer} is geannuleerd.\n\nToch weer zin in pizza? Bestel gerust opnieuw, of mail ons: {contact}.' },
+  { soort: 'oven', titel: 'Pizza\'s gaan de oven in', onderwerp: 'Je pizza\'s gaan nu de oven in',
+    tekst: 'Hoi {naam}, je pizza\'s gaan nu de oven in.' },
+  { soort: 'bedankt', titel: 'Bedankt na het ophalen', onderwerp: 'We hopen dat je het lekker vond',
+    tekst: 'Hoi {naam}, bedankt dat je kwam halen!\n\nWe hopen dat je het lekker vond. Vragen of opmerkingen? Mail ons gerust: {contact}.' },
+  { soort: 'herinnering', titel: 'Betaalherinnering', onderwerp: 'Herinnering: betaal je pizza\'s {nummer}',
+    tekst: 'Hoi {naam}, we hebben nog geen betaling ontvangen voor je pizza\'s ({nummer}).\n\nAl betaald? Dan kun je deze mail negeren.' }
+];
+
+// De kop in de mail zelf ligt vast.
+var MAIL_KOPPEN_ = {
+  bevestiging: function (b) { return 'Je pizzabestelling ' + b.nummer; },
+  wijziging: function () { return 'Je bestelling is gewijzigd'; },
+  annulering: function () { return 'Je bestelling is geannuleerd'; },
+  oven: function () { return 'Je pizza\'s gaan de oven in'; },
+  bedankt: function () { return 'Smakelijk!'; },
+  herinnering: function () { return 'Herinnering: betaal je pizza\'s'; }
+};
+
+function mailSoort_(soort) {
+  var gevonden = null;
+  MAIL_SOORTEN_.forEach(function (d) { if (d.soort === soort) gevonden = d; });
+  return gevonden;
+}
+
+function mailNormaal_(tekst) {
+  return String(tekst === undefined || tekst === null ? '' : tekst).replace(/\r\n?/g, '\n').trim();
+}
+
+function mailPlaatshoudersLijst_() {
+  return MAIL_PLAATSHOUDERS_.map(function (p) { return '{' + p + '}'; }).join(', ');
+}
+
+// Eerste onbekende plaatshouder in de tekst, of ''.
+function mailOnbekendeVan_(tekst) {
+  var re = /\{([^{}\n]*)\}/g;
+  var m;
+  while ((m = re.exec(tekst)) !== null) {
+    if (MAIL_PLAATSHOUDERS_.indexOf(m[1]) === -1) return m[0];
+  }
+  return '';
+}
+
+// Controle bij opslaan en voorbeeld -> { fouten } ({} als alles klopt). Leeg mag: dat is de standaardtekst.
+function mailControle_(onderwerp, tekst) {
+  var fouten = {};
+  if (typeof onderwerp !== 'string') fouten.onderwerp = 'Het onderwerp moet tekst zijn.';
+  else if (/[\r\n]/.test(onderwerp)) fouten.onderwerp = 'Het onderwerp mag maar één regel zijn.';
+  else if (onderwerp.trim().length > MAIL_MAX_ONDERWERP_) fouten.onderwerp = 'Het onderwerp is te lang (hoogstens ' + MAIL_MAX_ONDERWERP_ + ' tekens).';
+  else {
+    var o = mailOnbekendeVan_(onderwerp);
+    if (o) fouten.onderwerp = 'Onbekende plaatshouder ' + o + '. Gebruik alleen: ' + mailPlaatshoudersLijst_() + '.';
+  }
+  if (typeof tekst !== 'string') fouten.tekst = 'De tekst moet tekst zijn.';
+  else if (mailNormaal_(tekst).length > MAIL_MAX_TEKST_) fouten.tekst = 'De tekst is te lang (hoogstens ' + MAIL_MAX_TEKST_ + ' tekens).';
+  else {
+    var t = mailOnbekendeVan_(tekst);
+    if (t) fouten.tekst = 'Onbekende plaatshouder ' + t + '. Gebruik alleen: ' + mailPlaatshoudersLijst_() + '.';
+  }
+  return fouten;
+}
+
+var MAIL_MAANDEN_ = ['januari', 'februari', 'maart', 'april', 'mei', 'juni', 'juli', 'augustus', 'september', 'oktober', 'november', 'december'];
+var MAIL_DAGEN_ = ['zo', 'ma', 'di', 'wo', 'do', 'vr', 'za'];
+
+// 'YYYY-MM-DD' -> 'za 23 januari 2027'; leeg of ongeldig -> ''.
+function datumNl_(datum) {
+  var m = /^(\d{4})-(\d{1,2})-(\d{1,2})$/.exec(String(datum === undefined || datum === null ? '' : datum).trim());
+  if (!m || amsterdamNaarDate(m[0], '12:00') === null) return '';
+  var dag = new Date(Date.UTC(+m[1], +m[2] - 1, +m[3])).getUTCDay();
+  return MAIL_DAGEN_[dag] + ' ' + (+m[3]) + ' ' + MAIL_MAANDEN_[+m[2] - 1] + ' ' + m[1];
+}
+
+// Waarden voor de plaatshouders (ruwe tekst, nog niet geëscaped).
+function mailWaarden_(bestelling, editie) {
+  var e = editie || {};
+  return {
+    naam: String(bestelling.naam === undefined || bestelling.naam === null ? '' : bestelling.naam),
+    nummer: String(bestelling.nummer === undefined || bestelling.nummer === null ? '' : bestelling.nummer),
+    totaal: centenNaarTekst(bestelling.totaalCenten || 0),
+    ophalen: kwartierLabel(bestelling.kwartier),
+    adres: String(e.adres || ''),
+    datum: datumNl_(e.datum),
+    contact: String(e.contactEmail || '')
+  };
+}
+
+// Vult de plaatshouders in; onbekende blijven staan zoals ze zijn. Zonder escapen: gebruik voor het onderwerp (gewone tekst).
+function mailVul_(tekst, waarden) {
+  return String(tekst).replace(/\{([^{}\n]*)\}/g, function (hele, naam) {
+    return Object.prototype.hasOwnProperty.call(waarden, naam) ? waarden[naam] : hele;
+  });
+}
+
+// Vrije tekst -> HTML: alles geëscaped (ook de ingevulde waarden), lege regel = nieuwe alinea, enkele regelovergang = <br>.
+function mailTekstNaarHtml_(tekst, waarden) {
+  var normaal = mailNormaal_(tekst);
+  if (normaal === '') return '';
+  return normaal.split(/\n[ \t]*\n\s*/).map(function (alinea) {
+    var veilig = esc_(alinea).replace(/\{([^{}\n]*)\}/g, function (hele, naam) {
+      return Object.prototype.hasOwnProperty.call(waarden, naam) ? esc_(waarden[naam]) : hele;
+    });
+    return '<p>' + veilig.split('\n').join('<br>') + '</p>';
+  }).join('');
+}
+
+// Onderwerp en tekst van een soort: de aangepaste waarden uit teksten[soort] (leeg = standaard).
+function mailKies_(soort, teksten) {
+  var def = mailSoort_(soort);
+  var eigen = teksten && typeof teksten === 'object' && teksten[soort] && typeof teksten[soort] === 'object' ? teksten[soort] : {};
+  var onderwerp = typeof eigen.onderwerp === 'string' ? eigen.onderwerp.replace(/[\r\n]+/g, ' ').trim() : '';
+  var tekst = typeof eigen.tekst === 'string' ? mailNormaal_(eigen.tekst) : '';
+  return { onderwerp: onderwerp === '' ? def.onderwerp : onderwerp, tekst: tekst === '' ? def.tekst : tekst };
+}
+
+// Onderwerp en vrije tekst zijn aanpasbaar; `blokken` (HTML) komt altijd onder de tekst. Een lege eigen tekst geeft de standaardtekst.
+function mailBouw_(soort, bestelling, editie, opties, blokken) {
+  var gekozen = mailKies_(soort, opties && opties.teksten);
+  var waarden = mailWaarden_(bestelling, editie);
+  var onderwerp = mailVul_(gekozen.onderwerp, waarden).replace(/[\r\n]+/g, ' ').trim();
+  var inhoud = mailTekstNaarHtml_(gekozen.tekst, waarden) + blokken;
+  return { onderwerp: onderwerp, html: mailKader_(MAIL_KOPPEN_[soort](bestelling), inhoud) };
+}
+
+// Alle aangepaste teksten uit Instellingen: { soort: { onderwerp, tekst } } (alleen ingevulde waarden).
+// Gooit nooit: lukt lezen niet, dan {} en dus de standaardteksten; een mail mislukt hier nooit door.
+function mailTekstenLaden_(deps) {
+  var uit = {};
+  try {
+    var rijen = deps.opslag.rijen('Instellingen');
+    MAIL_SOORTEN_.forEach(function (d) {
+      var o = leesInstelling_(rijen, 'mail.' + d.soort + '.onderwerp');
+      var t = leesInstelling_(rijen, 'mail.' + d.soort + '.tekst');
+      if (o !== '' || t !== '') uit[d.soort] = { onderwerp: o, tekst: t };
+    });
+  } catch (fout) {
+    return {};
+  }
+  return uit;
+}
+
+// ---- de zes mails ----
+
+function ophalenBlok_(bestelling, editie) {
+  return '<p>Ophalen: <strong>' + esc_(kwartierLabel(bestelling.kwartier)) + '</strong> bij ' + esc_(editie.adres) + '</p>';
+}
+
+function dieetBlok_(bestelling) {
+  return '<p>Dieetwens doorgegeven: ' + (bestelling.dieetwens ? 'ja' : 'nee') + '</p>';
+}
+
+function betaalBlok_(bestelling, editie, totaal) {
+  if (/^https:\/\//.test(editie.tikkieUrl || '')) return tikkieBlok_(editie.tikkieUrl, totaal, bestelling.nummer);
+  return '<p>Betaal ' + esc_(totaal) + ' en zet je naam of ' + esc_(bestelling.nummer) + ' erbij.</p>';
+}
+
+// opties (optioneel): { link, afmeldLink, teksten } uit eigenLink_, afmeldLink_ en mailTekstenLaden_.
 function sjabloonBevestiging(bestelling, editie, pizzas, opties) {
   var totaal = centenNaarTekst(bestelling.totaalCenten);
-  var betaal = '';
-  if (/^https:\/\//.test(editie.tikkieUrl || '')) {
-    betaal = tikkieBlok_(editie.tikkieUrl, totaal, bestelling.nummer);
-  } else {
-    betaal = '<p>Betaal ' + esc_(totaal) + ' en zet je naam of ' + esc_(bestelling.nummer) + ' erbij.</p>';
-  }
-  var inhoud =
-    '<p>Hoi ' + esc_(bestelling.naam) + ', bedankt voor je bestelling! Je bestelnummer is <strong>' + esc_(bestelling.nummer) + '</strong>.</p>' +
-    pizzaRegels_(bestelling, pizzas) +
+  var blokken = pizzaRegels_(bestelling, pizzas) +
     '<p>Totaal: <strong>' + esc_(totaal) + '</strong></p>' +
-    '<p>Ophalen: <strong>' + esc_(kwartierLabel(bestelling.kwartier)) + '</strong> bij ' + esc_(editie.adres) + '</p>' +
-    '<p>Dieetwens doorgegeven: ' + (bestelling.dieetwens ? 'ja' : 'nee') + '</p>' +
-    betaal + eigenLinkBlok_(opties) + afmeldBlok_(opties);
-  return { onderwerp: 'Je pizzabestelling ' + bestelling.nummer, html: mailKader_('Je pizzabestelling ' + bestelling.nummer, inhoud) };
+    ophalenBlok_(bestelling, editie) + dieetBlok_(bestelling) +
+    betaalBlok_(bestelling, editie, totaal) + eigenLinkBlok_(opties) + afmeldBlok_(opties);
+  return mailBouw_('bevestiging', bestelling, editie, opties, blokken);
 }
 
 // Na wijzigen via de persoonlijke link: de nieuwe gegevens. De dieetwens zelf komt ook hier niet in de mail.
 function sjabloonWijziging(bestelling, editie, pizzas, opties) {
-  var inhoud =
-    '<p>Hoi ' + esc_(bestelling.naam) + ', je bestelling <strong>' + esc_(bestelling.nummer) + '</strong> is gewijzigd.</p>' +
-    pizzaRegels_(bestelling, pizzas) +
+  var blokken = pizzaRegels_(bestelling, pizzas) +
     '<p>Totaal: <strong>' + esc_(centenNaarTekst(bestelling.totaalCenten)) + '</strong></p>' +
-    '<p>Ophalen: <strong>' + esc_(kwartierLabel(bestelling.kwartier)) + '</strong> bij ' + esc_(editie.adres) + '</p>' +
-    '<p>Dieetwens doorgegeven: ' + (bestelling.dieetwens ? 'ja' : 'nee') + '</p>' +
-    eigenLinkBlok_(opties);
-  return { onderwerp: 'Je pizzabestelling ' + bestelling.nummer + ' is gewijzigd', html: mailKader_('Je bestelling is gewijzigd', inhoud) };
+    ophalenBlok_(bestelling, editie) + dieetBlok_(bestelling) + eigenLinkBlok_(opties);
+  return mailBouw_('wijziging', bestelling, editie, opties, blokken);
 }
 
-function sjabloonAnnulering(bestelling, editie) {
-  var inhoud = '<p>Hoi ' + esc_(bestelling.naam) + ', je bestelling <strong>' + esc_(bestelling.nummer) + '</strong> is geannuleerd.</p>' +
-    '<p>Toch weer zin in pizza? Bestel gerust opnieuw' + (editie && editie.contactEmail ? ', of mail ons: ' + esc_(editie.contactEmail) : '') + '.</p>';
-  return { onderwerp: 'Je pizzabestelling ' + bestelling.nummer + ' is geannuleerd', html: mailKader_('Je bestelling is geannuleerd', inhoud) };
+function sjabloonAnnulering(bestelling, editie, opties) {
+  return mailBouw_('annulering', bestelling, editie, opties, '');
 }
 
-function sjabloonOven(bestelling, editie) {
-  var inhoud = '<p>Hoi ' + esc_(bestelling.naam) + ', je pizza\'s gaan nu de oven in.</p>' +
-    '<p>Ophalen: <strong>' + esc_(kwartierLabel(bestelling.kwartier)) + '</strong> bij ' + esc_(editie.adres) + '</p>';
-  return { onderwerp: 'Je pizza\'s gaan nu de oven in', html: mailKader_('Je pizza\'s gaan de oven in', inhoud) };
+function sjabloonOven(bestelling, editie, opties) {
+  return mailBouw_('oven', bestelling, editie, opties, ophalenBlok_(bestelling, editie));
 }
 
-function sjabloonBedankt(bestelling, editie) {
-  var inhoud = '<p>Hoi ' + esc_(bestelling.naam) + ', bedankt dat je kwam halen!</p>' +
-    '<p>We hopen dat je het lekker vond. Vragen of opmerkingen? Mail ons gerust' +
-    (editie && editie.contactEmail ? ': ' + esc_(editie.contactEmail) : '') + '.</p>';
-  return { onderwerp: 'We hopen dat je het lekker vond', html: mailKader_('Smakelijk!', inhoud) };
+function sjabloonBedankt(bestelling, editie, opties) {
+  return mailBouw_('bedankt', bestelling, editie, opties, '');
 }
 
 // Herinnering aan een buur die nog niet betaald heeft: bedrag, nummer en (alleen bij een https-link) de Tikkie-link.
-function sjabloonHerinnering(bestelling, editie) {
+function sjabloonHerinnering(bestelling, editie, opties) {
   var totaal = centenNaarTekst(bestelling.totaalCenten);
-  var betaal = /^https:\/\//.test(editie.tikkieUrl || '')
-    ? tikkieBlok_(editie.tikkieUrl, totaal, bestelling.nummer)
-    : '<p>Betaal ' + esc_(totaal) + ' en zet je naam of ' + esc_(bestelling.nummer) + ' erbij.</p>';
-  var inhoud = '<p>Hoi ' + esc_(bestelling.naam) + ', we hebben nog geen betaling ontvangen voor je pizza\'s (<strong>' + esc_(bestelling.nummer) + '</strong>).</p>' +
-    '<p>Bedrag: <strong>' + esc_(totaal) + '</strong></p>' + betaal +
-    '<p>Al betaald? Dan kun je deze mail negeren.</p>';
-  return { onderwerp: 'Herinnering: betaal je pizza\'s ' + bestelling.nummer, html: mailKader_('Herinnering: betaal je pizza\'s', inhoud) };
+  var blokken = '<p>Bedrag: <strong>' + esc_(totaal) + '</strong></p>' + betaalBlok_(bestelling, editie, totaal);
+  return mailBouw_('herinnering', bestelling, editie, opties, blokken);
 }

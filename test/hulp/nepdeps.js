@@ -23,6 +23,7 @@ function maakNepDeps(opties) {
     Interesse: (o.interesse || []).map((r) => Object.assign({}, r)),
     Edities: (o.edities || []).map((r) => Object.assign({}, r)),
     Menu: (o.menu || []).map((r) => Object.assign({}, r)),
+    Instellingen: Object.keys(o.instellingen || {}).map((k) => ({ sleutel: k, waarde: o.instellingen[k] })),
     Keukenleden: (o.keukenleden || [{ email: 'pizzawestvaartpark@gmail.com', naam: 'Beheer', actief: true }]).map((r) => Object.assign({}, r))
   };
   const past = (rij, sleutel) => Object.keys(sleutel).every((k) => String(rij[k]) === String(sleutel[k]));
@@ -56,7 +57,7 @@ function maakNepDeps(opties) {
     },
     mailer: { stuur: (mail) => { if (o.mailFout) throw new Error('mail stuk'); deps.verstuurd.push(mail); } },
     opslag: {
-      instelling: (sleutel) => ((o.instellingen || {})[sleutel] || ''),
+      instelling: (sleutel) => { const r = tabellen.Instellingen.find((x) => x.sleutel === sleutel); return r ? String(r.waarde) : ''; },
       ingredienten: () => tabellen.Ingredienten.map((r) => Object.assign({}, r)),
       recepten: () => tabellen.Recepten.map((r) => Object.assign({}, r)),
       interesse: () => tabellen.Interesse.map((r) => Object.assign({}, r)),

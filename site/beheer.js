@@ -650,13 +650,15 @@ var Beheer = (function () {
     var avonden = paneel('Avonden');
     var leden = paneel('Keukenleden');
     var interesse = paneel('Interesse');
-    root.appendChild(avonden); root.appendChild(leden); root.appendChild(interesse);
+    var mails = paneel('Mails');
+    root.appendChild(avonden); root.appendChild(leden); root.appendChild(interesse); root.appendChild(mails);
 
     var avondenBericht = maakBericht();
     var ledenBericht = maakBericht();
     var interesseBericht = maakBericht();
+    var mailsBericht = maakBericht();
 
-    function tekenAlles() { tekenAvonden(); tekenLeden(); tekenInteresse(); }
+    function tekenAlles() { tekenAvonden(); tekenLeden(); tekenInteresse(); tekenMails(); }
 
     /* ----- avonden ----- */
     var bewerk = null;      // null = lijst, { nieuw:bool, editie:obj }
@@ -864,6 +866,110 @@ var Beheer = (function () {
       });
       interesse.appendChild(kopieer);
       interesse.appendChild(vak);
+    }
+
+    /* ----- mails ----- */
+    var mailBewerk = null;  // null = lijst, anders de soort die open staat
+    function tekenMails() {
+      leeg(mails);
+      mails.appendChild(m('h2', 'kk-paneel-kop', 'Mails'));
+      mails.appendChild(mailsBericht.el);
+      if (mailBewerk) {
+        var open = null;
+        (data.mailteksten || []).forEach(function (x) { if (x.soort === mailBewerk) open = x; });
+        if (open) { mails.appendChild(mailFormulier(open)); return; }
+        mailBewerk = null;
+      }
+      mails.appendChild(m('p', 'hulp', 'De mails die buren van ons krijgen. Je past het onderwerp en de tekst aan; de pizza’s, het bedrag en de links komen er altijd automatisch bij.'));
+      var lijst = m('ul', 'kk-instel-lijst');
+      (data.mailteksten || []).forEach(function (x) {
+        var li = m('li', 'kk-instel-rij' + (x.aangepast ? ' kk-aan' : ''));
+        var t = m('div', 'kk-instel-tekst');
+        var naam = m('div', 'kk-menu-naam', x.titel);
+        if (x.aangepast) naam.appendChild(m('span', 'kk-badge kk-badge-actief', 'Aangepast'));
+        t.appendChild(naam);
+        t.appendChild(m('div', 'kk-menu-allergenen', x.onderwerp));
+        li.appendChild(t);
+        var acties = m('div', 'kk-menu-acties');
+        acties.appendChild(knop('Bewerken', '', function () { mailBewerk = x.soort; mailsBericht.wis(); tekenMails(); }));
+        li.appendChild(acties);
+        lijst.appendChild(li);
+      });
+      mails.appendChild(lijst);
+    }
+    function mailFormulier(x) {
+      var vorm = m('form', 'kk-recept-form kk-mail-form');
+      vorm.noValidate = true;
+      vorm.appendChild(m('h3', 'kk-kleinkop', x.titel));
+      var bericht = maakBericht();
+      vorm.appendChild(bericht.el);
+      var plaats = '{naam}, {nummer}, {totaal}, {ophalen}, {adres}, {datum}, {contact}';
+      var onderwerp = veld('Onderwerp', tekstInvoer('text', x.onderwerp, { maxlength: '150', autocapitalize: 'sentences' }));
+      var ta = document.createElement('textarea');
+      ta.rows = 8; ta.value = x.tekst; ta.className = 'kk-mail-tekst'; ta.setAttribute('maxlength', '2000');
+      var tekst = veld('Tekst', ta, 'Een lege regel start een nieuwe alinea. Je kunt deze plaatshouders gebruiken: ' + plaats + '.');
+      vorm.appendChild(onderwerp.wrap);
+      vorm.appendChild(tekst.wrap);
+      vorm.appendChild(m('p', 'hulp kk-mail-noot', 'Onder je tekst komen automatisch: de pizza’s, het totaal, ophalen, betalen en de persoonlijke link.'));
+      var voorbeeld = m('div', 'kk-mail-voorbeeld');
+      voorbeeld.hidden = true;
+      var rij = m('div', 'kk-rij-knoppen kk-vorm-knoppen');
+      var bekijk = knop('Voorbeeld', '');
+      var op = knop('Opslaan', 'kk-geel'); op.type = 'submit';
+      var terug = knop('Standaardtekst terugzetten', '', function () {
+        onderwerp.invoer.value = x.standaardOnderwerp; ta.value = x.standaardTekst;
+        onderwerp.fout(''); tekst.fout(''); bericht.zet('De standaardtekst staat erin. Kies Opslaan om hem te bewaren.', 'info');
+      });
+      rij.appendChild(bekijk); rij.appendChild(op); rij.appendChild(terug);
+      rij.appendChild(knop('Annuleren', '', function () { mailBewerk = null; tekenMails(); }));
+      vorm.appendChild(rij);
+      vorm.appendChild(voorbeeld);
+      function invoerWaarden() { return { soort: x.soort, onderwerp: onderwerp.invoer.value, tekst: ta.value }; }
+      function toonFouten(a) {
+        if (a.code === 'ONGELDIG' && a.fouten) {
+          var overig = [];
+          Object.keys(a.fouten).forEach(function (k) {
+            if (k === 'onderwerp') onderwerp.fout(a.fouten[k]); else if (k === 'tekst') tekst.fout(a.fouten[k]); else overig.push(a.fouten[k]);
+          });
+          if (overig.length) bericht.zet(overig.join(' '), 'fout');
+          return;
+        }
+        bericht.zet(foutTekst(a), 'fout');
+      }
+      bekijk.addEventListener('click', function () {
+        onderwerp.fout(''); tekst.fout(''); bericht.wis();
+        bekijk.disabled = true;
+        var v = invoerWaarden(); v.actie = 'beheerMailtekstVoorbeeld';
+        vraag(v).then(function (a) {
+          bekijk.disabled = false;
+          if (!a) return;
+          if (!a.ok) { voorbeeld.hidden = true; toonFouten(a); return; }
+          leeg(voorbeeld);
+          voorbeeld.appendChild(m('p', 'kk-mail-onderwerp', 'Onderwerp: ' + a.onderwerp));
+          // de mail staat in een afgeschermd kader: geen scripts, geen formulieren, geen toegang tot deze pagina
+          var kader = document.createElement('iframe');
+          kader.setAttribute('sandbox', '');
+          kader.setAttribute('title', 'Voorbeeld van de mail');
+          kader.className = 'kk-mail-kader';
+          kader.setAttribute('srcdoc', '<!doctype html><meta charset="utf-8"><body style="margin:12px;background:#fff">' + String(a.html));
+          voorbeeld.appendChild(kader);
+          voorbeeld.appendChild(m('p', 'hulp', 'Dit is een voorbeeld met een verzonnen bestelling (Mieke, P-012).'));
+          voorbeeld.hidden = false;
+        });
+      });
+      vorm.addEventListener('submit', function (ev) {
+        ev.preventDefault();
+        onderwerp.fout(''); tekst.fout(''); bericht.wis();
+        op.disabled = true;
+        var v = invoerWaarden(); v.actie = 'beheerMailtekstOpslaan';
+        vraag(v).then(function (a) {
+          op.disabled = false;
+          if (!a) return;
+          if (a.ok) { data = a; mailBewerk = null; tekenMails(); mailsBericht.zet('Opgeslagen: ' + x.titel + '.', 'succes'); return; }
+          toonFouten(a);
+        });
+      });
+      return vorm;
     }
 
     // true als gekopieerd. Lukt dat niet, dan komt er een geselecteerd tekstvak in 'vak'.

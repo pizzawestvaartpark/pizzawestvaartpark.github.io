@@ -139,7 +139,7 @@ function keukenStatus_(invoer, deps, nieuweStatus) {
       deps.opslag.werkBestellingBij(e.editie, b.nummer, { status: 'in de oven' });
       veiligLog_(deps, 'keuken', b.nummer, 'Gaat de oven in');
       // een oven-mail is alleen nu nuttig: bij een fout niet in de wachtrij, alleen een logregel
-      var oven = sjabloonOven(b, e);
+      var oven = sjabloonOven(b, e, { teksten: mailTekstenLaden_(deps) });
       keukenMail_(deps, { onderwerp: oven.onderwerp, html: oven.html, wachtrij: false, nummer: b.nummer }, b.email, b.nummer);
     }
   } else if (nieuweStatus === 'opgehaald') {
@@ -198,7 +198,7 @@ function keukenToevoegen_(invoer, deps) {
   };
   deps.opslag.voegBestellingToe(rij);
   veiligLog_(deps, 'bestelling', nummer, b.aantal + ' pizza\'s in kwartier ' + b.kwartier + ' (keuken)');
-  if (b.email) keukenMail_(deps, sjabloonBevestiging(rij, e, actief.pizzas), b.email, nummer);
+  if (b.email) keukenMail_(deps, sjabloonBevestiging(rij, e, actief.pizzas, { teksten: mailTekstenLaden_(deps) }), b.email, nummer);
   return keukenVers_(deps);
 }
 
@@ -214,9 +214,10 @@ function keukenBedankt_(deps) {
     return lijst;
   });
   var mislukt = [];
+  var teksten = mailTekstenLaden_(deps);
   teVersturen.forEach(function (b) {
     // gelukt = overgedragen aan de mailer (verstuurd of in de wachtrij)
-    if (!keukenMail_(deps, sjabloonBedankt(b, e), b.email, b.nummer)) mislukt.push(b.nummer);
+    if (!keukenMail_(deps, sjabloonBedankt(b, e, { teksten: teksten }), b.email, b.nummer)) mislukt.push(b.nummer);
   });
   if (mislukt.length) {
     deps.metSlot(function () {

@@ -209,7 +209,8 @@ function bestel_(invoer, deps) {
   try {
     var mail = sjabloonBevestiging(rij, e, actief.pizzas, {
       link: eigenLink_(siteUrl, nummer, sleutel),
-      afmeldLink: afmeldSleutel ? afmeldLink_(siteUrl, afmeldSleutel) : ''
+      afmeldLink: afmeldSleutel ? afmeldLink_(siteUrl, afmeldSleutel) : '',
+      teksten: mailTekstenLaden_(deps)
     });
     deps.mailer.stuur({ aan: b.email, onderwerp: mail.onderwerp, html: mail.html });
   } catch (mailFout) {

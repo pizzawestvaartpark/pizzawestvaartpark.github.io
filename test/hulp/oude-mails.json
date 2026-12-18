@@ -1,0 +1,34 @@
+{
+ "bevestiging": {
+  "onderwerp": "Je pizzabestelling P-023",
+  "html": "<div style=\"font-family:Arial,Helvetica,sans-serif;color:#163D2F;max-width:520px\"><h2 style=\"color:#B5271A;margin:0 0 12px\">Je pizzabestelling P-023</h2><p>Hoi Jansen, bedankt voor je bestelling! Je bestelnummer is <strong>P-023</strong>.</p><ul style=\"padding-left:20px\"><li>2× Margherita</li><li>1× Pizza &lt;bambini&gt;</li></ul><p>Totaal: <strong>€ 24,00</strong></p><p>Ophalen: <strong>17:15–17:30</strong> bij Palmkool 31</p><p>Dieetwens doorgegeven: ja</p><p>Betaal € 24,00 en zet je naam of P-023 erbij. Dat kan via Tikkie: <a href=\"https://tikkie.me/pay/abc\" style=\"color:#B5271A\">https://tikkie.me/pay/abc</a></p><p>Wil je iets wijzigen of annuleren? Gebruik <a href=\"https://x.nl/?bestelling=P-023&amp;sleutel=abc\" style=\"color:#B5271A;font-weight:bold\">je persoonlijke link</a>. Deel die link niet: wie hem heeft, kan je bestelling wijzigen.</p><p>Je staat op de lijst voor de volgende pizza-avond. Niet meer nodig? <a href=\"https://x.nl/?afmelden=zzz\" style=\"color:#B5271A\">Meld je af</a>.</p><p style=\"color:#555;font-size:13px;margin-top:24px\">Pizza Westvaartpark</p></div>"
+ },
+ "bevestigingKaal": {
+  "onderwerp": "Je pizzabestelling P-023",
+  "html": "<div style=\"font-family:Arial,Helvetica,sans-serif;color:#163D2F;max-width:520px\"><h2 style=\"color:#B5271A;margin:0 0 12px\">Je pizzabestelling P-023</h2><p>Hoi Jansen, bedankt voor je bestelling! Je bestelnummer is <strong>P-023</strong>.</p><ul style=\"padding-left:20px\"><li>2× Margherita</li><li>1× Pizza &lt;bambini&gt;</li></ul><p>Totaal: <strong>€ 24,00</strong></p><p>Ophalen: <strong>17:15–17:30</strong> bij Palmkool 31</p><p>Dieetwens doorgegeven: ja</p><p>Betaal € 24,00 en zet je naam of P-023 erbij.</p><p style=\"color:#555;font-size:13px;margin-top:24px\">Pizza Westvaartpark</p></div>"
+ },
+ "wijziging": {
+  "onderwerp": "Je pizzabestelling P-023 is gewijzigd",
+  "html": "<div style=\"font-family:Arial,Helvetica,sans-serif;color:#163D2F;max-width:520px\"><h2 style=\"color:#B5271A;margin:0 0 12px\">Je bestelling is gewijzigd</h2><p>Hoi Jansen, je bestelling <strong>P-023</strong> is gewijzigd.</p><ul style=\"padding-left:20px\"><li>2× Margherita</li><li>1× Pizza &lt;bambini&gt;</li></ul><p>Totaal: <strong>€ 24,00</strong></p><p>Ophalen: <strong>17:15–17:30</strong> bij Palmkool 31</p><p>Dieetwens doorgegeven: ja</p><p>Wil je iets wijzigen of annuleren? Gebruik <a href=\"https://x.nl/?bestelling=P-023&amp;sleutel=abc\" style=\"color:#B5271A;font-weight:bold\">je persoonlijke link</a>. Deel die link niet: wie hem heeft, kan je bestelling wijzigen.</p><p style=\"color:#555;font-size:13px;margin-top:24px\">Pizza Westvaartpark</p></div>"
+ },
+ "annulering": {
+  "onderwerp": "Je pizzabestelling P-023 is geannuleerd",
+  "html": "<div style=\"font-family:Arial,Helvetica,sans-serif;color:#163D2F;max-width:520px\"><h2 style=\"color:#B5271A;margin:0 0 12px\">Je bestelling is geannuleerd</h2><p>Hoi Jansen, je bestelling <strong>P-023</strong> is geannuleerd.</p><p>Toch weer zin in pizza? Bestel gerust opnieuw, of mail ons: pizza@example.nl.</p><p style=\"color:#555;font-size:13px;margin-top:24px\">Pizza Westvaartpark</p></div>"
+ },
+ "oven": {
+  "onderwerp": "Je pizza's gaan nu de oven in",
+  "html": "<div style=\"font-family:Arial,Helvetica,sans-serif;color:#163D2F;max-width:520px\"><h2 style=\"color:#B5271A;margin:0 0 12px\">Je pizza&#39;s gaan de oven in</h2><p>Hoi Jansen, je pizza's gaan nu de oven in.</p><p>Ophalen: <strong>17:15–17:30</strong> bij Palmkool 31</p><p style=\"color:#555;font-size:13px;margin-top:24px\">Pizza Westvaartpark</p></div>"
+ },
+ "bedankt": {
+  "onderwerp": "We hopen dat je het lekker vond",
+  "html": "<div style=\"font-family:Arial,Helvetica,sans-serif;color:#163D2F;max-width:520px\"><h2 style=\"color:#B5271A;margin:0 0 12px\">Smakelijk!</h2><p>Hoi Jansen, bedankt dat je kwam halen!</p><p>We hopen dat je het lekker vond. Vragen of opmerkingen? Mail ons gerust: pizza@example.nl.</p><p style=\"color:#555;font-size:13px;margin-top:24px\">Pizza Westvaartpark</p></div>"
+ },
+ "herinnering": {
+  "onderwerp": "Herinnering: betaal je pizza's P-023",
+  "html": "<div style=\"font-family:Arial,Helvetica,sans-serif;color:#163D2F;max-width:520px\"><h2 style=\"color:#B5271A;margin:0 0 12px\">Herinnering: betaal je pizza&#39;s</h2><p>Hoi Jansen, we hebben nog geen betaling ontvangen voor je pizza's (<strong>P-023</strong>).</p><p>Bedrag: <strong>€ 24,00</strong></p><p>Betaal € 24,00 en zet je naam of P-023 erbij. Dat kan via Tikkie: <a href=\"https://tikkie.me/pay/abc\" style=\"color:#B5271A\">https://tikkie.me/pay/abc</a></p><p>Al betaald? Dan kun je deze mail negeren.</p><p style=\"color:#555;font-size:13px;margin-top:24px\">Pizza Westvaartpark</p></div>"
+ },
+ "herinneringKaal": {
+  "onderwerp": "Herinnering: betaal je pizza's P-023",
+  "html": "<div style=\"font-family:Arial,Helvetica,sans-serif;color:#163D2F;max-width:520px\"><h2 style=\"color:#B5271A;margin:0 0 12px\">Herinnering: betaal je pizza&#39;s</h2><p>Hoi Jansen, we hebben nog geen betaling ontvangen voor je pizza's (<strong>P-023</strong>).</p><p>Bedrag: <strong>€ 24,00</strong></p><p>Betaal € 24,00 en zet je naam of P-023 erbij.</p><p>Al betaald? Dan kun je deze mail negeren.</p><p style=\"color:#555;font-size:13px;margin-top:24px\">Pizza Westvaartpark</p></div>"
+ }
+}

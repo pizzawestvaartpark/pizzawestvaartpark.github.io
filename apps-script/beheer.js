@@ -6,7 +6,7 @@
 
 var BEHEER_ACTIES_ = ['beheerLees', 'beheerEditieOpslaan', 'beheerEditieActief', 'beheerGeenActief', 'beheerReceptOpslaan', 'beheerReceptActief',
   'beheerIngredientOpslaan', 'beheerIngredientVerwijderen', 'beheerMenuOpslaan', 'beheerLidOpslaan', 'beheerLidActief',
-  'beheerInteresseLijst', 'keukenDashboard', 'keukenHerinner'];
+  'beheerInteresseLijst', 'beheerMailtekstOpslaan', 'beheerMailtekstVoorbeeld', 'keukenDashboard', 'keukenHerinner'];
 
 var BEHEER_ID_PATROON_ = /^[a-z0-9-]{2,40}$/;
 var BEHEER_CATEGORIEEN_ = ['Klassiek', 'Deluxe special', 'Kinderen'];
@@ -121,8 +121,80 @@ function beheerLees_(deps, lid) {
     categorieen: BEHEER_CATEGORIEEN_.slice(), dieten: ['vegan', 'vega'], eenheden: BEHEER_EENHEDEN_.slice(),
     actieveEditie: keuze.editie ? keuze.editie.editie : null,
     edities: edities, ingredienten: ingredienten, recepten: recepten, menu: menu, keukenleden: leden,
-    interesseAantal: interesseAantal, meldingen: meldingen
+    interesseAantal: interesseAantal, mailteksten: beheerMailteksten_(deps), meldingen: meldingen
   };
+}
+
+// ---- mailteksten ----
+
+// De zes mails voor het scherm: de geldende tekst (eigen of standaard), de standaard en of er een eigen tekst is.
+function beheerMailteksten_(deps) {
+  var eigen = mailTekstenLaden_(deps);
+  return MAIL_SOORTEN_.map(function (d) {
+    var k = mailKies_(d.soort, eigen);
+    return {
+      soort: d.soort, titel: d.titel, onderwerp: k.onderwerp, tekst: k.tekst,
+      standaardOnderwerp: d.onderwerp, standaardTekst: d.tekst,
+      aangepast: k.onderwerp !== d.onderwerp || k.tekst !== d.tekst
+    };
+  });
+}
+
+// verzoek -> { soort, onderwerp, tekst } (leeg = standaard) of { fouten }. Wijzigt niets.
+function beheerMailtekstInvoer_(verzoek) {
+  var soort = typeof verzoek.soort === 'string' ? verzoek.soort : '';
+  var def = mailSoort_(soort);
+  if (!def) return { fouten: { soort: 'Onbekende mail.' } };
+  var onderwerp = verzoek.onderwerp === undefined || verzoek.onderwerp === null ? '' : verzoek.onderwerp;
+  var tekst = verzoek.tekst === undefined || verzoek.tekst === null ? '' : verzoek.tekst;
+  var fouten = mailControle_(onderwerp, tekst);
+  if (Object.keys(fouten).length) return { fouten: fouten };
+  return { soort: soort, def: def, onderwerp: onderwerp.trim(), tekst: mailNormaal_(tekst) };
+}
+
+// Bewaart onderwerp en tekst in Instellingen; gelijk aan de standaard of leeg wist de eigen tekst.
+function beheerMailtekstOpslaan_(verzoek, deps, lid) {
+  var inv = beheerMailtekstInvoer_(verzoek);
+  if (inv.fouten) return beheerOngeldig_(inv.fouten);
+  var rijen = beheerRijen_(deps, 'Instellingen');
+  var waarden = { onderwerp: inv.onderwerp === inv.def.onderwerp ? '' : inv.onderwerp, tekst: inv.tekst === inv.def.tekst ? '' : inv.tekst };
+  ['onderwerp', 'tekst'].forEach(function (veld) {
+    var sleutel = 'mail.' + inv.soort + '.' + veld;
+    var bestaat = false;
+    rijen.forEach(function (r) { if (tekstCel_(r.sleutel) === sleutel) bestaat = true; });
+    if (bestaat) deps.opslag.werkRijBij('Instellingen', { sleutel: sleutel }, { waarde: waarden[veld] });
+    else if (waarden[veld] !== '') deps.opslag.voegRijToe('Instellingen', { sleutel: sleutel, waarde: waarden[veld] });
+  });
+  beheerLog_(deps, 'beheerMailtekstOpslaan', inv.soort);
+  return beheerVers_(deps, lid, { opgeslagen: inv.soort });
+}
+
+// Voorbeeldbestelling voor het voorbeeld in de keuken: vaste gegevens, adres/datum/Tikkie van de actieve (of nieuwste) avond.
+function beheerMailVoorbeeld_(verzoek, deps) {
+  var inv = beheerMailtekstInvoer_(verzoek);
+  if (inv.fouten) return beheerOngeldig_(inv.fouten);
+  var edities = [];
+  try { edities = deps.opslag.edities().map(leesEditie); } catch (fout) { edities = []; }
+  var e = kiesActieveEditie(edities).editie;
+  if (!e) edities.forEach(function (x) { if (x.editie && (e === null || e === undefined || String(x.datum) > String(e.datum))) e = x; });
+  e = e || { adres: '', datum: '', tikkieUrl: '', contactEmail: '', eersteKwartier: '17:15' };
+  var siteUrl = siteUrlVan_(deps);
+  var b = {
+    naam: 'Mieke', nummer: 'P-012', kwartier: e.eersteKwartier || '17:15', pizzas: { margherita: 2 }, aantal: 2, totaalCenten: 1800, dieetwens: ''
+  };
+  var teksten = {};
+  teksten[inv.soort] = { onderwerp: inv.onderwerp, tekst: inv.tekst };
+  var opties = { link: eigenLink_(siteUrl, b.nummer, 'VOORBEELD'), afmeldLink: afmeldLink_(siteUrl, 'VOORBEELD'), teksten: teksten };
+  var pizzas = [{ id: 'margherita', naam: 'Margherita' }];
+  var mail;
+  if (inv.soort === 'bevestiging') mail = sjabloonBevestiging(b, e, pizzas, opties);
+  else if (inv.soort === 'wijziging') mail = sjabloonWijziging(b, e, pizzas, opties);
+  else if (inv.soort === 'annulering') mail = sjabloonAnnulering(b, e, opties);
+  else if (inv.soort === 'oven') mail = sjabloonOven(b, e, opties);
+  else if (inv.soort === 'bedankt') mail = sjabloonBedankt(b, e, opties);
+  else mail = sjabloonHerinnering(b, e, opties);
+  beheerLog_(deps, 'beheerMailtekstVoorbeeld', inv.soort);
+  return { ok: true, onderwerp: mail.onderwerp, html: mail.html };
 }
 
 // Antwoord na een schrijvende actie: het verse beheeroverzicht plus wat er is opgeslagen.
@@ -545,9 +617,10 @@ function keukenHerinner_(verzoek, deps) {
   });
   if (teVersturen === null) return { ok: false, code: 'ONBEKEND' };
   var mislukt = [];
+  var teksten = mailTekstenLaden_(deps);
   teVersturen.forEach(function (g) {
     try {
-      if (!keukenMail_(deps, sjabloonHerinnering(g.b, e), g.b.email, g.b.nummer)) mislukt.push(g);
+      if (!keukenMail_(deps, sjabloonHerinnering(g.b, e, { teksten: teksten }), g.b.email, g.b.nummer)) mislukt.push(g);
     } catch (fout) {
       meldFout_(deps, 'Herinnering voor ' + g.b.nummer + ' mislukt', fout);
       mislukt.push(g);
@@ -576,6 +649,7 @@ function behandelBeheer(verzoek, deps) {
     // alleen lezen: geen slot nodig (zoals keukenOverzicht)
     if (actie === 'beheerLees') return beheerLees_(deps, lid);
     if (actie === 'beheerInteresseLijst') return beheerInteresseLijst_(deps);
+    if (actie === 'beheerMailtekstVoorbeeld') return beheerMailVoorbeeld_(verzoek, deps);
     if (actie === 'keukenDashboard') return keukenDashboard_(deps);
     if (actie === 'keukenHerinner') return keukenHerinner_(verzoek, deps); // neemt zelf het slot, alleen waar nodig
     return deps.metSlot(function () {
@@ -588,6 +662,7 @@ function behandelBeheer(verzoek, deps) {
       if (actie === 'beheerIngredientVerwijderen') return beheerIngredientVerwijderen_(verzoek, deps, lid);
       if (actie === 'beheerMenuOpslaan') return beheerMenuOpslaan_(verzoek, deps, lid);
       if (actie === 'beheerLidOpslaan') return beheerLidOpslaan_(verzoek, deps, lid);
+      if (actie === 'beheerMailtekstOpslaan') return beheerMailtekstOpslaan_(verzoek, deps, lid);
       return beheerLidActief_(verzoek, deps, lid);
     });
   } catch (fout) {
