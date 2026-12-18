@@ -75,3 +75,16 @@ test('verwerkMailwachtrij: een fout bij afronden gooit niet door als er niets te
   const leeg = wachtIo([]);
   assert.equal(verwerkMailwachtrijMet_(leeg.io), 0);
 });
+
+const { mailTekstVan_, mailOpties_ } = laadApp();
+test('platte tekst houdt links en leest entiteiten terug', () => {
+  const t = mailTekstVan_('<p>Gebruik <a href="https://x.nl/?a=1&amp;b=2" style="c">je link</a> &amp; zo&#39;n &euro;</p><ul><li>2× Margherita</li></ul>');
+  assert.match(t, /je link \(https:\/\/x\.nl\/\?a=1&b=2\)/);
+  assert.match(t, /& zo'n/);
+  assert.match(t, /2× Margherita/);
+  assert.doesNotMatch(t, /<|&amp;/);
+});
+test('mail heeft afzendernaam en platte tekst', () => {
+  const o = mailOpties_({ aan: 'jan@example.nl', onderwerp: 'Hoi', html: '<p>Hoi</p>' });
+  assert.equal(o.name, 'Pizza Westvaartpark'); assert.equal(o.to, 'jan@example.nl'); assert.equal(o.body.trim(), 'Hoi'); assert.equal(o.htmlBody, '<p>Hoi</p>');
+});

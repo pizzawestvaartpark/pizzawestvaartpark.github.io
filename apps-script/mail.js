@@ -30,15 +30,34 @@ function verstuurMetWachtrij_(m, io) {
   }
 }
 
+// Platte-tekstversie van een mail: links blijven zichtbaar als "tekst (url)", entiteiten worden weer gewone tekens.
+// Een nette tekstversie die met de HTML overeenkomt, helpt tegen de spamfilter.
 function mailTekstVan_(html) {
-  return String(html).replace(/<br\s*\/?>/gi, '\n').replace(/<\/(p|div|li|h\d)>/gi, '\n').replace(/<[^>]+>/g, '');
+  var ent = function (t) {
+    return String(t).replace(/&nbsp;/g, ' ').replace(/&euro;/g, '€').replace(/&quot;/g, '"').replace(/&#39;/g, "'")
+      .replace(/&lt;/g, '<').replace(/&gt;/g, '>').replace(/&amp;/g, '&');
+  };
+  var t = String(html)
+    .replace(/<a\s[^>]*href="([^"]*)"[^>]*>([\s\S]*?)<\/a>/gi, function (_, href, tekst) {
+      var url = ent(href), label = tekst.replace(/<[^>]+>/g, '');
+      return ent(label) === url ? label : label + ' (' + href + ')';
+    })
+    .replace(/<li[^>]*>/gi, '- ')
+    .replace(/<br\s*\/?>/gi, '\n').replace(/<\/(p|div|li|ul|h\d)>/gi, '\n').replace(/<[^>]+>/g, '');
+  return ent(t).replace(/\n{3,}/g, '\n\n').trim() + '\n';
+}
+
+var MAIL_AFZENDER_NAAM_ = 'Pizza Westvaartpark';
+
+function mailOpties_(x) {
+  return { to: x.aan, subject: x.onderwerp, htmlBody: x.html, body: mailTekstVan_(x.html), name: MAIL_AFZENDER_NAAM_ };
 }
 
 // Verstuurt een mail, of zet hem in Mailwachtrij als MailApp niet wil. Gooit nooit.
 function verstuurMail_(mail) {
   return verstuurMetWachtrij_(mail, {
     quota: function () { return MailApp.getRemainingDailyQuota(); },
-    stuur: function (x) { MailApp.sendEmail({ to: x.aan, subject: x.onderwerp, htmlBody: x.html, body: mailTekstVan_(x.html) }); },
+    stuur: function (x) { MailApp.sendEmail(mailOpties_(x)); },
     wachtrij: function (x, fout) {
       var blad = opslagBlad_('Mailwachtrij');
       blad.appendRow([new Date().toISOString(), veiligVoorSheet_(x.aan), x.onderwerp, x.html, 'wachtend', fout, 0]);
@@ -111,7 +130,7 @@ function verwerkMailwachtrij() {
         });
       },
       quota: function () { return MailApp.getRemainingDailyQuota(); },
-      stuur: function (item) { MailApp.sendEmail({ to: item.aan, subject: item.onderwerp, htmlBody: item.html, body: mailTekstVan_(item.html) }); },
+      stuur: function (item) { MailApp.sendEmail(mailOpties_(item)); },
       afronden: function (uitkomsten) {
         metMailSlot_(function () {
           var blad = opslagBlad_('Mailwachtrij');

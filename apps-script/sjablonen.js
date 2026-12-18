@@ -51,13 +51,18 @@ function afmeldBlok_(opties) {
   return '<p>Je staat op de lijst voor de volgende pizza-avond. Niet meer nodig? <a href="' + esc_(link) + '" style="color:#B5271A">Meld je af</a>.</p>';
 }
 
+// Betaalregel met de Tikkie-link als zichtbare url: een knop "Betaal" met een verborgen link lijkt voor spamfilters op phishing.
+function tikkieBlok_(url, totaal, nummer) {
+  return '<p>Betaal ' + esc_(totaal) + ' en zet je naam of ' + esc_(nummer) + ' erbij. Dat kan via Tikkie: ' +
+    '<a href="' + esc_(url) + '" style="color:#B5271A">' + esc_(url) + '</a></p>';
+}
+
 // opties (optioneel): { link, afmeldLink } uit eigenLink_ en afmeldLink_.
 function sjabloonBevestiging(bestelling, editie, pizzas, opties) {
   var totaal = centenNaarTekst(bestelling.totaalCenten);
   var betaal = '';
   if (/^https:\/\//.test(editie.tikkieUrl || '')) {
-    betaal = '<p><a href="' + esc_(editie.tikkieUrl) + '" style="color:#B5271A;font-weight:bold">Betaal ' + esc_(totaal) +
-      ' en zet je naam of ' + esc_(bestelling.nummer) + ' erbij</a></p>';
+    betaal = tikkieBlok_(editie.tikkieUrl, totaal, bestelling.nummer);
   } else {
     betaal = '<p>Betaal ' + esc_(totaal) + ' en zet je naam of ' + esc_(bestelling.nummer) + ' erbij.</p>';
   }
@@ -106,7 +111,7 @@ function sjabloonBedankt(bestelling, editie) {
 function sjabloonHerinnering(bestelling, editie) {
   var totaal = centenNaarTekst(bestelling.totaalCenten);
   var betaal = /^https:\/\//.test(editie.tikkieUrl || '')
-    ? '<p><a href="' + esc_(editie.tikkieUrl) + '" style="color:#B5271A;font-weight:bold">Betaal ' + esc_(totaal) + ' en zet je naam of ' + esc_(bestelling.nummer) + ' erbij</a></p>'
+    ? tikkieBlok_(editie.tikkieUrl, totaal, bestelling.nummer)
     : '<p>Betaal ' + esc_(totaal) + ' en zet je naam of ' + esc_(bestelling.nummer) + ' erbij.</p>';
   var inhoud = '<p>Hoi ' + esc_(bestelling.naam) + ', we hebben nog geen betaling ontvangen voor je pizza\'s (<strong>' + esc_(bestelling.nummer) + '</strong>).</p>' +
     '<p>Bedrag: <strong>' + esc_(totaal) + '</strong></p>' + betaal +
