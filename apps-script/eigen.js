@@ -53,10 +53,10 @@ function eigenPizzaNaam_(t, id) {
   return naam;
 }
 
-// dieet en diersoorten van een pizza, ook als die inmiddels van het menu is (voor de icoontjes)
+// dieet, diersoorten en pittig van een pizza, ook als die inmiddels van het menu is (voor de icoontjes)
 function eigenKenmerk_(t, id) {
-  var uit = { dieet: '', dieren: [] };
-  t.actief.recepten.forEach(function (r) { if (r.id === id) uit = { dieet: r.dieet, dieren: r.dieren }; });
+  var uit = { dieet: '', dieren: [], pittig: false };
+  t.actief.recepten.forEach(function (r) { if (r.id === id) uit = { dieet: r.dieet, dieren: r.dieren, pittig: !!r.pittig }; });
   return uit;
 }
 
@@ -77,7 +77,7 @@ function eigenBekijken_(invoer, deps) {
     ok: true,
     bestelling: {
       nummer: b.nummer, naam: b.naam, kwartier: b.kwartier, kwartierLabel: kwartierLabel(b.kwartier),
-      pizzas: Object.keys(b.pizzas || {}).map(function (id) { var k = eigenKenmerk_(t, id); return { id: id, naam: eigenPizzaNaam_(t, id), aantal: b.pizzas[id], dieet: k.dieet, dieren: k.dieren }; }),
+      pizzas: Object.keys(b.pizzas || {}).map(function (id) { var k = eigenKenmerk_(t, id); return { id: id, naam: eigenPizzaNaam_(t, id), aantal: b.pizzas[id], dieet: k.dieet, dieren: k.dieren, pittig: k.pittig }; }),
       aantal: b.aantal, totaalCenten: b.totaalCenten, totaalTekst: centenNaarTekst(b.totaalCenten),
       dieetwens: b.dieetwens, betaald: b.betaald, status: b.status,
       extras: (b.extras || []).map(function (r) { return { pizza: r.pizza, aantal: r.aantal, extras: r.extras.map(function (x) { return x.id; }) }; }),
@@ -86,7 +86,7 @@ function eigenBekijken_(invoer, deps) {
         var k = eigenKenmerk_(t, r.id);
         return {
           naam: eigenPizzaNaam_(t, r.id), aantal: r.aantal, extras: r.extras.map(function (x) { return x.naam; }),
-          dieet: dieetMetExtras(k.dieet, r.extras), dieren: sorteerDieren_((k.dieren || []).concat(r.extras.map(function (x) { return x.dier; })))
+          dieet: dieetMetExtras(k.dieet, r.extras), pittig: k.pittig, dieren: sorteerDieren_((k.dieren || []).concat(r.extras.map(function (x) { return x.dier; })))
         };
       })
     },

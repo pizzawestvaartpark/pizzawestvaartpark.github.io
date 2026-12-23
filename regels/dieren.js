@@ -45,3 +45,18 @@ function leesDieren(tekst) {
   if (t === '') return null;
   return sorteerDieren_(t.split(',').map(function (s) { return s.trim(); }));
 }
+
+// Pittig staat in dezelfde cel: 'varken,pittig' of 'geen,mild'. Zonder een van beide is er nog niets gekozen (-> null).
+function leesPittig(tekst) {
+  var delen = String(tekst === undefined || tekst === null ? '' : tekst).toLowerCase().split(',').map(function (s) { return s.trim(); });
+  if (delen.indexOf('pittig') !== -1) return true;
+  if (delen.indexOf('mild') !== -1) return false;
+  return null;
+}
+
+// regels: [{ ingredient }] -> true als er iets pittigs in zit
+function stelPittigVoor(regels) {
+  return (regels || []).some(function (r) {
+    return /pikant|pittig|nduja|chil+i|peperoncin|jalape|hot honey/.test(String((r && r.ingredient) || '').toLowerCase());
+  });
+}

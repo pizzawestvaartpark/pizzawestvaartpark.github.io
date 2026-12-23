@@ -724,7 +724,7 @@ var Beheer = (function () {
 
     // diersoort (voor de icoontjes): vinkjes; tot het opslaan een voorstel op basis van de ingrediënten
     var dierFs = m('fieldset', 'veld kk-dieren');
-    dierFs.appendChild(m('legend', '', 'Vlees of vis op deze pizza'));
+    dierFs.appendChild(m('legend', '', 'Icoontjes: vlees, vis of pittig'));
     var dierHint = m('p', 'kk-dier-voorstel', 'Voorgesteld, controleer even (sommige salami is rund).');
     dierFs.appendChild(dierHint);
     var dierRaster = m('div', 'kk-allergenen-raster');
@@ -736,6 +736,9 @@ var Beheer = (function () {
       return v.invoer;
     });
     dierFs.appendChild(dierRaster);
+    var pittigAangepast = !!(recept && recept.pittigOpgeslagen);
+    var pittig = vink('Pittig (pepertje achter de naam)', !!(recept && recept.pittig), function () { pittigAangepast = true; });
+    dierFs.appendChild(pittig.label);
     var dierLet = m('p', 'veldfout'); dierLet.setAttribute('role', 'alert');
     dierFs.appendChild(dierLet);
     vorm.appendChild(dierFs);
@@ -745,6 +748,7 @@ var Beheer = (function () {
         var voorstel = stelDierenVoor(rijen.map(function (r) { return { ingredient: r.sel.value }; }));
         dierVakjes.forEach(function (i) { i.checked = voorstel.indexOf(i.value) !== -1; });
       }
+      if (!pittigAangepast) pittig.invoer.checked = stelPittigVoor(rijen.map(function (r) { return { ingredient: r.sel.value }; }));
       dierHint.hidden = !!(recept && recept.dierenOpgeslagen);
       var botst = dieet.value && gekozenDieren().length;
       dierLet.textContent = botst ? dierWaarschuwing(dieet.value, gekozenDieren()) : '';
@@ -778,7 +782,7 @@ var Beheer = (function () {
       var r = {
         id: nieuw ? idVeld.invoer.value : recept.id, naam: naam.invoer.value,
         categorie: recept && recept.categorie ? recept.categorie : 'Klassiek', // categorieën worden nergens getoond; de kolom blijft ongewijzigd
-        dieet: dieet.value, dieren: gekozenDieren(), omschrijving: omschr.value, ingredienten: regels, actief: actief.invoer.checked
+        dieet: dieet.value, dieren: gekozenDieren(), pittig: pittig.invoer.checked, omschrijving: omschr.value, ingredienten: regels, actief: actief.invoer.checked
       };
       var verzoek = { actie: 'beheerReceptOpslaan', recept: r };
       if (nieuw) verzoek.nieuw = true;

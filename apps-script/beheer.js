@@ -68,7 +68,7 @@ function beheerLees_(deps, lid) {
   recRijen.forEach(function (r) { if (ruw[tekstCel_(r.id)] === undefined) ruw[tekstCel_(r.id)] = tekstCel_(r.ingredienten); });
   var recepten = rec.recepten.map(function (r) {
     return {
-      id: r.id, naam: r.naam, categorie: r.categorie, dieet: r.dieet, dieren: r.dieren, dierenOpgeslagen: r.dierenOpgeslagen, omschrijving: r.omschrijving, actief: r.actief, allergenen: r.allergenen,
+      id: r.id, naam: r.naam, categorie: r.categorie, dieet: r.dieet, dieren: r.dieren, dierenOpgeslagen: r.dierenOpgeslagen, pittig: r.pittig, pittigOpgeslagen: r.pittigOpgeslagen, omschrijving: r.omschrijving, actief: r.actief, allergenen: r.allergenen,
       ingredienten: ruw[r.id] || '',
       regels: r.regels.map(function (x) { return { ingredient: x.ingredient, hoeveelheid: x.hoeveelheid, bekend: !!bekend[ingredientSleutel_(x.ingredient)] }; })
     };
@@ -473,7 +473,12 @@ function beheerReceptOpslaan_(verzoek, deps, lid) {
   if (Object.keys(fouten).length) return beheerOngeldig_(fouten);
   var actief = inv.actief === undefined ? (bestaand ? leesJaNee(bestaand.actief, true) : true) : inv.actief === true;
   var velden = { naam: naam, categorie: categorie, dieet: dieet, omschrijving: omschrijving, ingredienten: regels.tekst, actief: actief };
-  if (dier !== '') velden.dier = dier; // niet meegestuurd (oude keukenpagina): bestaande waarde blijft staan
+  if (dier !== '') {
+    // pittig gaat mee in dezelfde cel; een oude keukenpagina stuurt het niet mee en laat de keuze staan
+    var pittig = typeof inv.pittig === 'boolean' ? inv.pittig : leesPittig(bestaand ? bestaand.dier : '');
+    if (pittig !== null) dier += pittig ? ',pittig' : ',mild';
+    velden.dier = dier;
+  } // dieren niet meegestuurd (heel oude keukenpagina): de hele cel blijft staan
   var waarschuwingen = regels.waarschuwingen;
   var dieren = leesDieren(dier !== '' ? dier : (bestaand ? bestaand.dier : '')) || [];
   if (dieet !== '' && dieren.length) waarschuwingen.push('Let op: dit recept staat op ' + dieet + ' maar ook op ' + dieren.join(', ') + '.');

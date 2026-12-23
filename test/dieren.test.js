@@ -96,3 +96,25 @@ test('Sheet zonder kolom dier: lezen werkt, schrijven zet eerst de kop erbij', (
     assert.equal(blad.data[1][1], 'Salami');
   } finally { delete global.SpreadsheetApp; }
 });
+
+test('pittig: voorstel uit de ingrediënten, opgeslagen keuze wint, dieren blijven gelijk', () => {
+  const p = (...n) => app.stelPittigVoor(n.map((ingredient) => ({ ingredient })));
+  for (const n of ['pikante salami', 'pittige olie', "'nduja", 'hot honey', 'chilivlokken']) assert.equal(p(n), true, n);
+  for (const n of ['salami Milano', 'groene paprika', 'groene peper', 'zwarte peper']) assert.equal(p(n), false, n);
+  const lees = (dier) => app.leesRecepten([{ id: 'x', naam: 'X', dieet: '', ingredienten: 'pikante salami 50', actief: true, dier }], []).recepten[0];
+  assert.deepEqual([lees('').pittig, lees('').pittigOpgeslagen], [true, false]);
+  assert.deepEqual([lees('varken').pittig, lees('varken').pittigOpgeslagen], [true, false]);
+  assert.deepEqual([lees('varken,mild').pittig, lees('varken,mild').dieren], [false, ['varken']]);
+  assert.deepEqual([lees('geen,pittig').pittig, lees('geen,pittig').dieren], [true, []]);
+});
+
+test('pittig opslaan: aan, uit, en een oude keukenpagina laat de keuze staan', () => {
+  const deps = basis();
+  opslaan(deps, { dieren: ['varken'], pittig: true });
+  assert.equal(deps.tabellen.Recepten[0].dier, 'varken,pittig');
+  assert.equal(app.behandelGet({ actie: 'config' }, deps).menu[0].pittig, true);
+  opslaan(deps, { dieren: ['rund'] });
+  assert.equal(deps.tabellen.Recepten[0].dier, 'rund,pittig');
+  opslaan(deps, { dieren: [], pittig: false });
+  assert.equal(deps.tabellen.Recepten[0].dier, 'geen,mild');
+});
