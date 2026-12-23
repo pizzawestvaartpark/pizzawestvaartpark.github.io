@@ -505,3 +505,21 @@ input[aria-invalid=true], textarea[aria-invalid=true] { border-color: var(--rood
 .legenda .icoon { width: 20px; height: 20px; }
 .kk-dier-voorstel { margin: 2px 0; font-size: 14px; font-weight: 600; color: var(--geel); }
 .kk-dieren { margin: 0 0 12px; }
+
+/* ---------- E-mailadressen (Instellingen → Interesse) ---------- */
+.kk-adressen { margin-top: 18px; padding-top: 14px; border-top: 1px solid rgba(255,255,255,.15); }
+.kk-adres-balk { display: flex; flex-wrap: wrap; gap: 10px 18px; align-items: center; margin: 12px 0; }
+.kk-zoek { flex: 1 1 260px; min-width: 0; height: 48px; padding: 8px 12px; font: inherit; font-size: 17px; color: var(--groen); background: var(--wit); border: 2px solid transparent; border-radius: 12px; }
+.kk-adres-aantal { margin: 10px 0 6px; color: var(--label); font-size: 14px; }
+.kk-adres-vak { max-width: 100%; overflow-x: auto; }
+.kk-adres-tabel { width: 100%; border-collapse: collapse; font-size: 16px; }
+.kk-adres-tabel th { text-align: left; color: var(--label); font-size: 14px; font-weight: 500; padding: 4px 10px 4px 0; }
+.kk-adres-tabel td { padding: 7px 10px 7px 0; border-bottom: 1px solid rgba(255,255,255,.12); vertical-align: top; overflow-wrap: anywhere; }
+@media (max-width: 700px) {
+  .kk-adres-balk > * { flex: 1 1 100%; }
+  .kk-adres-tabel, .kk-adres-tabel tbody, .kk-adres-tabel tr, .kk-adres-tabel td { display: block; width: 100%; }
+  .kk-adres-tabel thead { position: absolute; left: -9999px; }
+  .kk-adres-tabel tr { background: var(--groen-licht); border-radius: 12px; padding: 8px 12px; margin-bottom: 8px; }
+  .kk-adres-tabel td { display: flex; justify-content: space-between; gap: 12px; padding: 3px 0; border-bottom: 0; text-align: right; }
+  .kk-adres-tabel td::before { content: attr(data-kop); color: var(--label); text-align: left; flex: none; }
+}

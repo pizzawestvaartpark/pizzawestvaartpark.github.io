@@ -6,7 +6,7 @@
 
 var BEHEER_ACTIES_ = ['beheerLees', 'beheerEditieOpslaan', 'beheerEditieActief', 'beheerGeenActief', 'beheerReceptOpslaan', 'beheerReceptActief',
   'beheerIngredientOpslaan', 'beheerIngredientVerwijderen', 'beheerMenuOpslaan', 'beheerLidOpslaan', 'beheerLidActief',
-  'beheerInteresseLijst', 'beheerMailtekstOpslaan', 'beheerMailtekstVoorbeeld', 'keukenDashboard', 'keukenHerinner'];
+  'beheerInteresseLijst', 'beheerAdressen', 'beheerMailtekstOpslaan', 'beheerMailtekstVoorbeeld', 'keukenDashboard', 'keukenHerinner'];
 
 var BEHEER_ID_PATROON_ = /^[a-z0-9-]{2,40}$/;
 var BEHEER_CATEGORIEEN_ = ['Klassiek', 'Deluxe special', 'Kinderen'];
@@ -558,6 +558,20 @@ function beheerInteresseLijst_(deps) {
   return { ok: true, emails: lijst, aantal: lijst.length };
 }
 
+// Alle bekende e-mailadressen (bestellingen van alle avonden + interesselijst), dubbele samengevoegd.
+function beheerAdressen_(deps) {
+  var bestellingen = [];
+  var gezien = {};
+  deps.opslag.edities().map(leesEditie).forEach(function (e) {
+    if (e.editie === '' || gezien[e.editie]) return;
+    gezien[e.editie] = true;
+    bestellingen = bestellingen.concat(deps.opslag.bestellingen(e.editie));
+  });
+  var adressen = voegAdressenSamen(bestellingen, leesRijenVeilig_(deps, 'interesse', 'Interesse'));
+  beheerLog_(deps, 'beheerAdressen', '');
+  return { ok: true, adressen: adressen };
+}
+
 // ---- dashboard ----
 
 function beheerPizzaNaam_(actief, id) {
@@ -664,6 +678,7 @@ function behandelBeheer(verzoek, deps) {
     // alleen lezen: geen slot nodig (zoals keukenOverzicht)
     if (actie === 'beheerLees') return beheerLees_(deps, lid);
     if (actie === 'beheerInteresseLijst') return beheerInteresseLijst_(deps);
+    if (actie === 'beheerAdressen') return beheerAdressen_(deps);
     if (actie === 'beheerMailtekstVoorbeeld') return beheerMailVoorbeeld_(verzoek, deps);
     if (actie === 'keukenDashboard') return keukenDashboard_(deps);
     if (actie === 'keukenHerinner') return keukenHerinner_(verzoek, deps); // neemt zelf het slot, alleen waar nodig

@@ -908,6 +908,7 @@ var Beheer = (function () {
       });
       interesse.appendChild(kopieer);
       interesse.appendChild(vak);
+      interesse.appendChild(Adressen.blok({ vraag: vraag, foutTekst: foutTekst, kopieer: kopieerTekst }));
     }
 
     /* ----- mails ----- */
