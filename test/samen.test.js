@@ -88,10 +88,10 @@ test('eigen bestelling: per regel dieet en diersoorten inclusief de extra\'s', (
 /* ---------- nieuwe recepten uit de startvulling ---------- */
 
 const NIEUW = [
-  ['vega', 'Vega', 'vega', [], ['San Marzano tomatensaus', 'fior di latte mozzarella', 'basilicum', 'groene paprika', 'kastanjechampignons', 'rode ui']],
-  ['tonijn', 'Tonijn', '', ['vis'], ['San Marzano tomatensaus', 'fior di latte mozzarella', 'basilicum', 'tonijn', 'rode ui']],
-  ['pittige-salami', 'Pittige salami', '', ['varken'], ['San Marzano tomatensaus', 'fior di latte mozzarella', 'basilicum', 'pikante salami', 'rode ui']],
-  ['bianca-prosciutto', 'Bianca Prosciutto e Funghi', '', ['varken'], ['mascarpone', 'provolone', 'kastanjechampignons', 'rode ui', 'ham']],
+  ['vega', 'Giardino di Napoli', 'vega', [], ['San Marzano tomatensaus', 'fior di latte mozzarella', 'basilicum', 'groene paprika', 'kastanjechampignons', 'rode ui']],
+  ['tonijn', 'Tonno', '', ['vis'], ['San Marzano tomatensaus', 'fior di latte mozzarella', 'basilicum', 'tonijn', 'rode ui']],
+  ['pittige-salami', 'Diavola alla Cipolla', '', ['varken'], ['San Marzano tomatensaus', 'fior di latte mozzarella', 'basilicum', 'pikante salami', 'rode ui']],
+  ['bianca-prosciutto', 'Prosciutto e Funghi', '', ['varken'], ['mascarpone', 'provolone', 'kastanjechampignons', 'rode ui', 'ham']],
   ['salsiccia', 'Salsiccia', '', ['varken'], ['San Marzano tomatensaus', 'fior di latte mozzarella', 'Italiaanse varkensworst', 'rode ui', 'groene paprika']],
   ['bianca-funghi-burrata', 'Bianca Funghi e Burrata', 'vega', [], ['mascarpone', 'kastanjechampignons', 'burrata', 'rucola']]
 ];
@@ -130,7 +130,7 @@ test('beheerLees noemt wat er uit de startvulling ontbreekt', () => {
   const deps = gevuldeSheet();
   const r = beheer({ actie: 'beheerLees', sessie: sessieVan(deps) }, deps);
   assert.deepEqual(r.startAanvulling, {
-    recepten: ['Tonijn', 'Pittige salami', 'Bianca Prosciutto e Funghi', 'Salsiccia', 'Bianca Funghi e Burrata'],
+    recepten: ['Tonno', 'Diavola alla Cipolla', 'Prosciutto e Funghi', 'Salsiccia', 'Bianca Funghi e Burrata'],
     ingredienten: ['burrata', 'tonijn', 'provolone', 'ham', 'Italiaanse varkensworst']
   });
 });

@@ -98,9 +98,8 @@
   }
 
   function naarBoven() {
-    var s = el('eigen');
-    s.focus({ preventScroll: true });
-    s.scrollIntoView({ block: 'start' });
+    el('eigen').focus({ preventScroll: true });
+    el('s-eigen').scrollTop = 0;
   }
 
   function start() {

@@ -32,7 +32,7 @@ const editieRij = {
 const start = app.voorbeeldRijen();
 // menu van de avond: een selectie uit het receptenboek (de rest van het receptenboek is alleen voor de keuken)
 const prijzen = { 'Klassiek': '9', 'Deluxe special': '12', 'Kinderen': '6' };
-const opHetMenu = ['margherita', 'marinara', 'diavola', 'funghi', 'prosciutto-funghi', 'bambini'];
+const opHetMenu = ['margherita', 'pittige-salami', 'tonijn', 'salsiccia', 'vega', 'bianca-prosciutto', 'marinara', 'bambini'];
 const menuRijen = opHetMenu.map((id, i) => {
   const r = start.Recepten.find((x) => x.id === id);
   return { editie: '2027-01', id, naam: '', omschrijving: '', prijs: prijzen[r.categorie], uitgelicht: id === 'bambini', actief: true, volgorde: i + 1 };

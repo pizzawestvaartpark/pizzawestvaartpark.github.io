@@ -31,7 +31,6 @@ h1 { margin: 0 0 14px; font-family: var(--kop); font-weight: 400; color: var(--g
 .kop-pizza { width: min(86vw, 360px); height: auto; margin: -4px auto 0; transform: rotate(-6deg); }
 
 main { max-width: none; }
-main > *:not(.band):not(form):not(.bedankt), #formulier, .bedankt-inhoud { max-width: 640px; margin-left: auto; margin-right: auto; }
 #bestel, .bedankt { max-width: none; }
 
 .band { margin: 0; padding: 16px max(22px, calc((100% - 596px) / 2)); background: var(--rood); color: var(--geel); font-family: var(--kop); font-weight: 400; font-size: 26px; font-style: normal; line-height: 1.15; }

@@ -12,88 +12,124 @@
   <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@400;500;600;700&family=Shrikhand&display=swap" rel="stylesheet">
   <link rel="icon" type="image/svg+xml" href="afbeeldingen/pizza.svg">
   <link rel="stylesheet" href="stijl.css">
+  <link rel="stylesheet" href="voorkant.css">
 </head>
-<body>
-  <header class="kop">
-    <div class="kop-tekst">
-      <h1><span class="kop-groot">Pizza</span><span class="kop-groot kop-tweede">Westvaartpark</span></h1>
-      <p class="intro">Authentieke Napolitaanse pizza's, gebakken door je buren Rienk en Edwin.</p>
-      <dl class="feiten" id="feiten" hidden>
-        <div><dt>Wanneer</dt><dd id="feit-wanneer"></dd></div>
-        <div><dt>Afhalen tussen</dt><dd id="feit-afhalen"></dd></div>
-        <div><dt>Waar</dt><dd id="feit-waar"></dd></div>
-      </dl>
-    </div>
-    <img class="kop-pizza" src="afbeeldingen/pizza.webp" alt="" width="720" height="720">
+<body class="vk" data-scherm="avond">
+<div class="vk-scherm">
+  <div class="vk-foto" aria-hidden="true"><img src="afbeeldingen/samen.webp" alt=""></div>
+  <div class="vk-foto vk-foto-dank" aria-hidden="true"><img id="foto-dank" alt=""></div>
+  <div class="vk-vuur" aria-hidden="true"><img src="afbeeldingen/vuur.webp" alt=""></div>
+
+  <header class="vk-kop">
+    <button class="vk-logo" type="button" data-stap="avond">Pizza Westvaartpark</button>
+    <nav class="vk-stappen" aria-label="Stappen">
+      <button type="button" data-stap="avond">De avond</button>
+      <button type="button" data-stap="alle">Pizza's</button>
+      <button type="button" data-stap="af">Ophalen</button>
+    </nav>
+    <button class="vk-pil" id="pil" type="button"></button>
   </header>
+  <p id="fout-pizzas" class="vk-toast" role="alert" hidden></p>
 
-  <main>
-    <p id="status" class="melding melding-info" role="status">Even laden…</p>
-    <p id="status-fout" class="melding melding-fout" role="alert" hidden></p>
-    <p id="uitverkocht" class="melding melding-waarschuwing" role="status" hidden></p>
+  <main id="s-avond" data-vak="avond" class="vk-main vk-start">
+    <h1 class="vk-titel"><b>Pizza</b><b>Westvaartpark</b></h1>
+    <p class="vk-intro">Authentieke Napolitaanse pizza's, gebakken door je buren Rienk en Edwin.</p>
+    <dl class="vk-feiten" id="feiten" hidden>
+      <div><dt>Wanneer</dt><dd id="feit-wanneer"></dd></div>
+      <div><dt>Afhalen</dt><dd id="feit-afhalen"></dd></div>
+      <div><dt>Waar</dt><dd id="feit-waar"></dd></div>
+    </dl>
+    <p id="status" class="vk-melding" role="status">Even laden…</p>
+    <p id="status-fout" class="vk-melding vk-fout" role="alert" hidden></p>
+    <p id="uitverkocht" class="vk-melding" role="status" hidden></p>
+    <div id="bestel" hidden><button id="kies" class="vk-geel" type="button">Kies je pizza</button></div>
+    <a class="vk-privacy" href="privacy.html" target="_blank" rel="noopener">Privacy</a>
+  </main>
 
-    <div id="bestel" hidden>
-      <h2 class="band">Pizza's van Rienk en Edwin</h2>
-      <form id="formulier" novalidate>
-        <section class="menu" aria-labelledby="menu-kop">
-          <h3 id="menu-kop" class="verborgen">Kies je pizza's</h3>
-          <ul id="menu" class="menu-lijst"></ul>
-          <div id="menu-legenda"></div>
-          <p class="allergie-gluten"><strong>Coeliakie of glutenallergie? Bestel dan niet bij ons.</strong> We maken alles op hetzelfde aanrechtblad en kunnen geen glutenvrije pizza's maken.</p>
-          <p class="allergie">Andere allergie? Geef het hieronder door. Twijfel je? Mail ons voordat je bestelt.</p>
-          <p id="fout-pizzas" class="veldfout" role="alert" hidden></p>
-        </section>
+  <main id="s-alle" data-vak="alle" class="vk-main vk-alle" hidden>
+    <h1 id="alle-kop">Welke wordt het?</h1>
+    <ul id="menu" class="vk-rek"></ul>
+    <div id="menu-legenda"></div>
+  </main>
 
-        <section class="velden" aria-labelledby="gegevens-kop">
-          <h2 id="gegevens-kop" class="kleinkop">Jouw bestelling</h2>
+  <main id="s-pizza" data-vak="pizza" class="vk-main vk-pizza" hidden>
+    <div id="podium" class="vk-podium vk-sleep"><div id="bord" class="vk-bord"></div><svg id="lijntjes" aria-hidden="true"></svg></div>
+    <div id="verhaal" class="vk-verhaal"></div>
+  </main>
 
-          <div class="veld">
-            <label for="dieetwens">Dieetwens of allergie <span class="optioneel">(optioneel)</span></label>
-            <p class="hulp" id="dieetwens-hulp">Alleen voor een echte dieetwens of allergie. Verder passen we niets aan. Glutenvrij kan niet.</p>
-            <textarea id="dieetwens" name="dieetwens" rows="2" maxlength="200" aria-describedby="dieetwens-hulp fout-dieetwens"></textarea>
-            <p id="fout-dieetwens" class="veldfout" role="alert" hidden></p>
-          </div>
+  <main id="s-af" data-vak="af" class="vk-main vk-af" hidden>
+    <h1 id="af-kop">Hoe laat kom je langs?</h1>
+    <form id="formulier" novalidate>
+      <fieldset class="vk-tijden" aria-describedby="kwartier-gekozen fout-kwartier">
+        <legend class="verborgen">Ophaaltijd</legend>
+        <div class="vk-boog"><svg aria-hidden="true"><path id="boog" fill="none" stroke="#F9C935" stroke-width="3"/></svg>
+          <div id="kwartieren" class="vk-wiel vk-sleep"></div></div>
+        <p id="kwartier-gekozen" class="vk-gekozen" role="status"></p>
+        <p id="fout-kwartier" class="veldfout" role="alert" hidden></p>
+        <p id="kwartier-hint" class="vk-hint" hidden></p>
+        <p id="melding-vol" class="melding melding-waarschuwing" role="alert" hidden></p>
+      </fieldset>
+      <div class="vk-rest">
+        <section class="vk-velden" aria-labelledby="gegevens-kop">
+          <h2 id="gegevens-kop" class="verborgen">Jouw gegevens</h2>
           <div class="veld alleen-nieuw">
             <label for="naam">Naam</label>
             <input id="naam" name="naam" type="text" autocomplete="name" maxlength="80" aria-describedby="fout-naam">
             <p id="fout-naam" class="veldfout" role="alert" hidden></p>
           </div>
           <div class="veld alleen-nieuw">
-            <label for="email">E-mailadres</label>
-            <input id="email" name="email" type="email" autocomplete="email" inputmode="email" aria-describedby="fout-email">
-            <p id="fout-email" class="veldfout" role="alert" hidden></p>
-          </div>
-          <div class="veld alleen-nieuw">
             <label for="telefoon">Mobiel nummer</label>
             <input id="telefoon" name="telefoon" type="tel" autocomplete="tel" inputmode="tel" placeholder="06 12345678" aria-describedby="fout-telefoon">
             <p id="fout-telefoon" class="veldfout" role="alert" hidden></p>
           </div>
-
-          <fieldset class="veld kwartieren" aria-describedby="fout-kwartier">
-            <legend>Ophaalkwartier</legend>
-            <div id="kwartieren" class="kwartier-rij"></div>
-            <p id="kwartier-hint" class="hulp" hidden></p>
-            <p id="fout-kwartier" class="veldfout" role="alert" hidden></p>
-          </fieldset>
-
-          <p id="melding-vol" class="melding melding-waarschuwing" role="alert" hidden></p>
-          <div class="veld vink alleen-nieuw">
+          <div class="veld alleen-nieuw">
+            <label for="email">E-mailadres</label>
+            <input id="email" name="email" type="email" autocomplete="email" inputmode="email" aria-describedby="fout-email">
+            <p id="fout-email" class="veldfout" role="alert" hidden></p>
+          </div>
+          <div class="veld">
+            <label for="dieetwens">Dieetwens of allergie <span class="optioneel">(optioneel)</span></label>
+            <p class="hulp" id="dieetwens-hulp">Alleen voor een echte dieetwens of allergie. Verder passen we niets aan. Glutenvrij kan niet.</p>
+            <textarea id="dieetwens" name="dieetwens" rows="2" maxlength="200" aria-describedby="dieetwens-hulp fout-dieetwens"></textarea>
+            <p id="fout-dieetwens" class="veldfout" role="alert" hidden></p>
+          </div>
+          <p class="allergie-gluten"><strong>Coeliakie of glutenallergie? Bestel dan niet bij ons.</strong> We maken alles op hetzelfde aanrechtblad en kunnen geen glutenvrije pizza's maken. Twijfel je over een andere allergie? Mail ons voordat je bestelt.</p>
+          <div class="veld vink alleen-nieuw vk-breed">
             <label class="vink-label" for="interesse"><input id="interesse" name="interesse" type="checkbox"><span>Mail me als er weer een pizza-avond is</span></label>
           </div>
-
-          <div class="totaal" aria-live="polite">
-            <span>Totaal</span><strong id="totaal">€ 0,00</strong>
-          </div>
-          <button id="bestelknop" class="knop knop-geel" type="submit">Bestellen</button>
-          <button id="wijzig-terug" class="knop knop-licht" type="button" hidden>Terug naar mijn bestelling</button>
-          <p id="fout-algemeen" class="veldfout" role="alert" hidden></p>
-          <p class="privacy alleen-nieuw">Je gegevens gebruiken alleen Rienk en Edwin, voor deze pizza-avond. Een dieetwens gebruiken we alleen in de keuken. We verwijderen je bestelling ongeveer 31 dagen na de avond. Wil je bericht over een volgende avond, dan bewaren we je e-mailadres tot je je afmeldt.</p>
+          <p class="privacy alleen-nieuw vk-breed">Je gegevens gebruiken alleen Rienk en Edwin, voor deze pizza-avond. Een dieetwens gebruiken we alleen in de keuken. We verwijderen je bestelling ongeveer 31 dagen na de avond. Wil je bericht over een volgende avond, dan bewaren we je e-mailadres tot je je afmeldt. <a href="privacy.html" target="_blank" rel="noopener">Lees meer over privacy</a></p>
         </section>
-      </form>
-    </div>
+        <section class="vk-bon" aria-labelledby="bon-kop">
+          <h2 id="bon-kop">Jouw bestelling</h2>
+          <div id="bon"></div>
+          <p class="vk-som" aria-live="polite"><span>Totaal</span><strong id="totaal">€ 0,00</strong></p>
+        </section>
+      </div>
+    </form>
+  </main>
 
-    <section id="eigen" class="bedankt" hidden aria-labelledby="eigen-kop" tabindex="-1">
-      <h2 id="eigen-kop" class="band band-klein">Jouw bestelling</h2>
+  <main id="s-bedankt" data-vak="bedankt" class="vk-main vk-dank" hidden>
+    <section id="bedankt" hidden aria-labelledby="bedankt-kop" tabindex="-1">
+      <h2 id="bedankt-kop" class="vk-groot">Dank je wel, buur!</h2>
+      <div class="bedankt-inhoud">
+        <p class="nummer-label">Je bestelnummer</p>
+        <p class="nummer" id="bedankt-nummer"></p>
+        <p class="bedankt-bedrag"><span>Totaal</span> <strong id="bedankt-totaal"></strong></p>
+        <a id="tikkie" class="knop knop-geel knop-groot" href="#" target="_blank" rel="noopener"></a>
+        <p class="hulp" id="tikkie-uitleg"></p>
+        <dl class="feiten feiten-bedankt">
+          <div><dt>Ophalen</dt><dd id="bedankt-kwartier"></dd></div>
+          <div><dt>Waar</dt><dd id="bedankt-adres"></dd></div>
+        </dl>
+        <p class="hulp">Je ontvangt ook een bevestiging per e-mail. Niet binnen een paar minuten? Kijk in je spam en markeer de mail als ‘geen spam’.</p>
+        <div id="bedankt-video"></div>
+      </div>
+    </section>
+  </main>
+
+  <main id="s-eigen" data-vak="eigen" class="vk-main vk-eigen" hidden>
+    <section id="eigen" hidden aria-labelledby="eigen-kop" tabindex="-1">
+      <h2 id="eigen-kop" class="vk-groot">Jouw bestelling</h2>
       <div class="bedankt-inhoud">
         <p id="eigen-melding" class="melding melding-succes" role="status" hidden></p>
         <p id="eigen-fout" class="melding melding-fout" role="alert" hidden></p>
@@ -125,34 +161,26 @@
         <p class="hulp" id="eigen-contact"></p>
       </div>
     </section>
+  </main>
 
-    <section id="afgemeld" class="bedankt" hidden aria-labelledby="afgemeld-kop" tabindex="-1">
-      <h2 id="afgemeld-kop" class="band band-klein">Afmelden</h2>
+  <main id="s-afgemeld" data-vak="afgemeld" class="vk-main vk-eigen" hidden>
+    <section id="afgemeld" hidden aria-labelledby="afgemeld-kop" tabindex="-1">
+      <h2 id="afgemeld-kop" class="vk-groot">Afmelden</h2>
       <div class="bedankt-inhoud">
         <p id="afgemeld-tekst" class="afgemeld-tekst"></p>
         <button id="afgemeld-knop" class="knop knop-geel" type="button" hidden>Afmelden</button>
       </div>
     </section>
-
-    <section id="bedankt" class="bedankt" hidden aria-labelledby="bedankt-kop" tabindex="-1">
-      <h2 id="bedankt-kop" class="band band-klein">Bedankt voor je bestelling!</h2>
-      <div class="bedankt-inhoud">
-        <p class="nummer-label">Je bestelnummer</p>
-        <p class="nummer" id="bedankt-nummer"></p>
-        <p class="bedankt-bedrag"><span>Totaal</span> <strong id="bedankt-totaal"></strong></p>
-        <a id="tikkie" class="knop knop-geel knop-groot" href="#" target="_blank" rel="noopener"></a>
-        <p class="hulp" id="tikkie-uitleg"></p>
-        <dl class="feiten feiten-bedankt">
-          <div><dt>Ophalen</dt><dd id="bedankt-kwartier"></dd></div>
-          <div><dt>Waar</dt><dd id="bedankt-adres"></dd></div>
-        </dl>
-        <p class="hulp">Je ontvangt ook een bevestiging per e-mail. Niet binnen een paar minuten? Kijk in je spam en markeer de mail als ‘geen spam’.</p>
-        <div id="bedankt-video"></div>
-      </div>
-    </section>
   </main>
 
-  <footer class="voet"><p>Met een knipoog van je buren aan de Palmkool.</p><p><a class="voet-link" href="privacy.html" target="_blank" rel="noopener">Privacy</a></p></footer>
+  <div class="vk-voet" id="voet-verder" hidden><button id="verder" class="vk-geel" type="button"></button></div>
+  <div class="vk-voet" id="voet-af">
+    <p id="fout-algemeen" class="veldfout" role="alert" hidden></p>
+    <button id="bestelknop" class="vk-geel" type="submit" form="formulier">Bestellen</button>
+    <button id="wijzig-terug" class="vk-licht" type="button" hidden>Terug naar mijn bestelling</button>
+  </div>
+  <nav class="vk-balk vk-sleep" id="balk" aria-label="Menukaart"><div id="kaart"></div></nav>
+</div>
 
   <script src="config.js"></script>
   <script src="regels/hulp.js"></script>
@@ -165,6 +193,8 @@
   <script src="afbeeldingen/lijst.js"></script>
   <script src="foto.js"></script>
   <script src="oven.js"></script>
+  <script src="planken.js"></script>
+  <script src="scherm.js"></script>
   <script src="bestellen.js"></script>
   <script src="eigen.js"></script>
 </body>
