@@ -121,11 +121,13 @@ function meldFout_(deps, wat, e) {
 
 function behandelGet(params, deps) {
   try {
+    if (params && params.actie === 'foto') return fotoOphalen_(params, deps);
     if (!params || params.actie !== 'config') return { ok: false, code: 'ONGELDIG', fouten: { actie: 'Onbekende actie.' } };
     var actief = leesActief_(deps);
     if (!actief) return { ok: true, editie: null };
     var e = actief.editie;
     var bestellingen = deps.opslag.bestellingen(e.editie);
+    var versies = fotoVersies_(deps);
     return {
       ok: true,
       editie: {
@@ -134,8 +136,8 @@ function behandelGet(params, deps) {
         open: bestellenOpen(e, deps.nu()) && kwartieren(e).length > 0,
         maxPerBestelling: e.maxPerBestelling
       },
-      menu: menuVoorPagina_(actief.pizzas),
-      extras: actief.extras.filter(extraBestelbaar).map(extraVoorPagina_),
+      menu: fotoVersieBij_(menuVoorPagina_(actief.pizzas), 'pizza', versies),
+      extras: fotoVersieBij_(actief.extras.filter(extraBestelbaar).map(extraVoorPagina_), 'extra', versies),
       kwartieren: kwartierLijst_(e, bestellingen),
       uitverkocht: uitverkochtVan_(e, bestellingen)
     };

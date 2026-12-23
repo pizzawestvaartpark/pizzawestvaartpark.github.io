@@ -268,8 +268,56 @@ function werkRijBij_(tabblad, sleutel, velden) {
   return true;
 }
 
+/* Tabblad Fotos (zie fotos.js): wordt vanzelf gemaakt bij de eerste foto, zonder installeer. */
+
+function fotoBladMaken_() {
+  var ss = pizzaSpreadsheet_();
+  var blad = ss.getSheetByName('Fotos') || ss.insertSheet('Fotos');
+  var def = null;
+  tabbladDefinities().forEach(function (d) { if (d.naam === 'Fotos') def = d; });
+  if (blad.getLastRow() === 0) {
+    migreerKop_(blad, def);
+    blad.setFrozenRows(1);
+  }
+  return blad;
+}
+
+// Alle kolommen behalve de data (die is groot), met het rijnummer erbij.
+function fotoMeta_() {
+  var blad = pizzaSpreadsheet_().getSheetByName('Fotos');
+  if (!blad || blad.getLastRow() < 2) return [];
+  var kolommen = kolommenVan_('Fotos').slice(0, -1);
+  return blad.getRange(2, 1, blad.getLastRow() - 1, kolommen.length).getValues().map(function (r, i) {
+    var o = rijNaarObject_(kolommen, r);
+    o.rij = i + 2;
+    return o;
+  });
+}
+
+function fotoVoegToe_(rijen) {
+  var blad = fotoBladMaken_();
+  var kolommen = kolommenVan_('Fotos');
+  var eerste = blad.getLastRow() + 1;
+  var tekort = eerste + rijen.length - 1 - blad.getMaxRows();
+  if (tekort > 0) blad.insertRowsAfter(blad.getMaxRows(), tekort + 20);
+  tekstKolommenVan_('Fotos').forEach(function (k) { blad.getRange(eerste, kolommen.indexOf(k) + 1, rijen.length, 1).setNumberFormat('@'); });
+  // in één keer schrijven
+  blad.getRange(eerste, 1, rijen.length, kolommen.length).setValues(rijen.map(function (o) { return objectNaarRij_(kolommen, o); }));
+}
+
+function fotoVerwijder_(nummers) {
+  var blad = opslagBlad_('Fotos');
+  // Sheets weigert het verwijderen van alle niet-vastgezette rijen: eerst ruimte maken
+  if (blad.getMaxRows() - nummers.length < 2) blad.insertRowsAfter(blad.getMaxRows(), 20);
+  nummers.slice().sort(function (a, b) { return b - a; }).forEach(function (n) { blad.deleteRow(n); });
+}
+
 function maakSheetOpslag_() {
   return {
+    fotoMeta: fotoMeta_,
+    fotoData: function (rij) { return opslagBlad_('Fotos').getRange(rij, kolommenVan_('Fotos').length).getValues()[0][0]; },
+    fotoVoegToe: fotoVoegToe_,
+    fotoVerwijder: fotoVerwijder_,
     edities: function () { return opslagObjecten_('Edities'); },
     menuRijen: function () { return opslagObjecten_('Menu'); },
     keukenleden: function () { return leesKeukenleden_(opslagBlad_('Keukenleden').getDataRange().getValues().slice(1)); },

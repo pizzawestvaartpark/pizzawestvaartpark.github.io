@@ -60,7 +60,7 @@ var ExtraKeuze = (function () {
   }
 
   // Tekent de keuzes van een pizza in `doel`. opties: { pizza: { id, naam, dieet, allergenen }, keuzes, aantal, extras, voorvoegsel, onWissel() }
-  // Elke extra heeft een lege plek voor een "i"-knop: is er een functie window.extraInfoKnop(id, naam), dan komt wat die teruggeeft daar.
+  // Elke extra heeft een lege plek voor een "i"-knop: is er een functie window.extraInfoKnop(id, naam, foto), dan komt wat die teruggeeft daar.
   function teken(doel, o) {
     while (doel.firstChild) doel.removeChild(doel.firstChild);
     var lijst = pas(o.keuzes, o.pizza.id, o.aantal);
@@ -108,7 +108,7 @@ var ExtraKeuze = (function () {
         var info = m('span', 'extra-info');
         info.setAttribute('data-extra', x.id);
         if (typeof window.extraInfoKnop === 'function') {
-          var knop = window.extraInfoKnop(x.id, x.naam);
+          var knop = window.extraInfoKnop(x.id, x.naam, x.foto);
           if (knop) info.appendChild(knop);
         }
         rij.appendChild(info);

@@ -84,7 +84,18 @@ Staat er geen avond op actief? Dan zegt het Avond-scherm dat, met een knop naar 
 - De interesselijst blijft staan (zie hieronder).
 
 ## Foto's en de ovenvideo (bestelpagina)
-- Bij een pizza of extra met een foto staat een **i**-knop. De foto's horen bij de code van het recept (bijvoorbeeld `salsiccia`); een zelfgemaakt recept met een andere code heeft geen foto.
+- Bij een pizza of extra met een foto staat een **i**-knop. Bij veel pizza's zit er al een foto bij de website (die hoort bij de code van het recept, bijvoorbeeld `salsiccia`). Je kunt ook zelf een foto toevoegen; die wint.
+
+### Zelf een foto toevoegen of wijzigen (Keuken → Menu)
+1. Staat er nog geen foto, dan staat achter de naam **Foto toevoegen**. Is er al een foto, tik dan op de **i** en daarna op **Foto wijzigen**. Het kan ook via **Bewerken** bij het recept of de extra.
+2. Tik op **Foto kiezen** (of **Foto wijzigen**) en neem een foto of kies er een uit je fotobibliotheek.
+3. Sleep de foto om de uitsnede te verschuiven en zoom in als dat nodig is. Tik op **Foto bewaren**. De foto staat meteen goed; je hoeft niet ook op Opslaan te tikken.
+- **Foto weghalen** bij een eigen foto: de foto van de website komt terug (als die er is). **Helemaal geen foto** zet ook die uit; met **Foto van de website terugzetten** haal je hem weer terug.
+- Een nieuw recept sla je eerst op; daarna kun je er een foto bij zetten.
+- Iedereen kan deze foto's zien. Fotografeer dus alleen de pizza, geen mensen, namen of huisnummers. De locatie en andere gegevens uit de foto worden niet meegestuurd.
+- Wijzigingen zijn binnen een paar minuten overal te zien; een buur ziet ze na het opnieuw laden van de pagina.
+
+### Ovenvideo
 - Na **Bestellen** ziet de buur even de oven, met een paar regels tekst. Gaat er iets mis, dan verschijnt de melding meteen en blijft alles ingevuld.
 - Op de bevestiging kan de buur de video van 2 minuten met geluid starten. Dat gebeurt nooit vanzelf.
 

@@ -95,7 +95,7 @@
       var naamRegel = maakEl('div', 'rij-naam', p.naam);
       var iconen = window.Iconen && Iconen.rij(p);
       if (iconen) naamRegel.appendChild(iconen);
-      var foto = { sleutel: 'pizza-' + p.id, naam: p.naam, omschrijving: p.omschrijving };
+      var foto = { sleutel: 'pizza-' + p.id, naam: p.naam, omschrijving: p.omschrijving, versie: p.foto };
       var fotoKnop = window.Fotos && Fotos.knop(foto);
       if (fotoKnop) naamRegel.appendChild(fotoKnop);
       if (window.Fotos) Fotos.hover(tekst, foto);

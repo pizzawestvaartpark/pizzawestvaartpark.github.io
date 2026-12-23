@@ -73,6 +73,7 @@ function eigenBekijken_(invoer, deps) {
   if (t.fout) return t.fout;
   var b = t.b; var e = t.e;
   var open = bestellenOpen(e, deps.nu());
+  var versies = fotoVersies_(deps);
   return {
     ok: true,
     bestelling: {
@@ -97,8 +98,8 @@ function eigenBekijken_(invoer, deps) {
     kanWijzigen: open && b.status === 'besteld',
     tikkieUrl: /^https:\/\//.test(e.tikkieUrl || '') ? e.tikkieUrl : '',
     // zonder de eigen bestelling: die komt vrij zodra de koper wijzigt
-    menu: menuVoorPagina_(t.actief.pizzas),
-    extras: eigenExtras_(t),
+    menu: fotoVersieBij_(menuVoorPagina_(t.actief.pizzas), 'pizza', versies),
+    extras: fotoVersieBij_(eigenExtras_(t), 'extra', versies),
     kwartieren: kwartierLijst_(e, t.anderen),
     uitverkocht: uitverkochtVan_(e, t.anderen)
   };

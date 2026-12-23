@@ -6,7 +6,7 @@
 
 var BEHEER_ACTIES_ = ['beheerLees', 'beheerEditieOpslaan', 'beheerEditieActief', 'beheerGeenActief', 'beheerReceptOpslaan', 'beheerReceptActief',
   'beheerIngredientOpslaan', 'beheerIngredientVerwijderen', 'beheerMenuOpslaan', 'beheerLidOpslaan', 'beheerLidActief',
-  'beheerInteresseLijst', 'beheerAdressen', 'beheerMailtekstOpslaan', 'beheerMailtekstVoorbeeld', 'beheerExtraOpslaan', 'beheerStartAanvullen', 'keukenDashboard', 'keukenHerinner'];
+  'beheerInteresseLijst', 'beheerAdressen', 'beheerMailtekstOpslaan', 'beheerMailtekstVoorbeeld', 'beheerExtraOpslaan', 'beheerStartAanvullen', 'beheerFotoOpslaan', 'beheerFotoWeg', 'beheerFotoGeen', 'keukenDashboard', 'keukenHerinner'];
 
 var BEHEER_ID_PATROON_ = /^[a-z0-9-]{2,40}$/;
 var BEHEER_CATEGORIEEN_ = ['Klassiek', 'Deluxe special', 'Kinderen'];
@@ -121,7 +121,7 @@ function beheerLees_(deps, lid) {
     categorieen: BEHEER_CATEGORIEEN_.slice(), dieten: ['vegan', 'vega'], eenheden: BEHEER_EENHEDEN_.slice(),
     actieveEditie: keuze.editie ? keuze.editie.editie : null,
     edities: edities, ingredienten: ingredienten, recepten: recepten, menu: menu, keukenleden: leden,
-    interesseAantal: interesseAantal, mailteksten: beheerMailteksten_(deps), extras: leesExtrasVeilig_(deps), dieren: extraDieren_(), startAanvulling: beheerStartNamen_(beheerStartOntbreekt_(deps)), meldingen: meldingen
+    interesseAantal: interesseAantal, fotos: fotoVersies_(deps), mailteksten: beheerMailteksten_(deps), extras: leesExtrasVeilig_(deps), dieren: extraDieren_(), startAanvulling: beheerStartNamen_(beheerStartOntbreekt_(deps)), meldingen: meldingen
   };
 }
 
@@ -781,6 +781,7 @@ function behandelBeheer(verzoek, deps) {
     if (actie === 'keukenDashboard') return keukenDashboard_(deps);
     if (actie === 'keukenHerinner') return keukenHerinner_(verzoek, deps); // neemt zelf het slot, alleen waar nodig
     return deps.metSlot(function () {
+      if (actie === 'beheerFotoOpslaan' || actie === 'beheerFotoWeg' || actie === 'beheerFotoGeen') return beheerFoto_(verzoek, deps);
       if (actie === 'beheerEditieOpslaan') return beheerEditieOpslaan_(verzoek, deps, lid);
       if (actie === 'beheerEditieActief') return beheerEditieActief_(verzoek, deps, lid);
       if (actie === 'beheerGeenActief') return beheerGeenActief_(deps, lid);

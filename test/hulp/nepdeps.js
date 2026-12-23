@@ -6,7 +6,7 @@ const BESTANDEN = [
   'regels/hulp.js', 'regels/geld.js', 'regels/editie.js', 'regels/menu.js', 'regels/capaciteit.js', 'regels/bestelling.js',
   'regels/recepten.js', 'regels/inkoop.js', 'regels/bakken.js', 'regels/betalingen.js', 'regels/dieren.js', 'regels/extras.js', 'regels/adressen.js',
   'apps-script/setup.js', 'apps-script/opslag.js', 'apps-script/mail.js', 'apps-script/sjablonen.js', 'apps-script/publiek.js',
-  'apps-script/eigen.js', 'apps-script/sessie.js', 'apps-script/keuken.js', 'apps-script/beheer.js', 'apps-script/opschonen.js'
+  'apps-script/eigen.js', 'apps-script/sessie.js', 'apps-script/keuken.js', 'apps-script/beheer.js', 'apps-script/opschonen.js', 'apps-script/fotos.js'
 ];
 
 function laadApp() { return laad(BESTANDEN); }
@@ -38,6 +38,8 @@ function maakNepDeps(opties) {
     willekeurig: (lengte) => ('K' + (++teller) + 'x'.repeat(lengte)).slice(0, lengte),
     hashVol: (tekst) => crypto.createHash('sha256').update(String(tekst)).digest('hex'),
     tabellen,
+    // tabblad Fotos: rijnummer = index + 2
+    fotos: [],
     cacheTtl: {},
     cacheLeeg: () => { Object.keys(cacheInhoud).forEach((k) => delete cacheInhoud[k]); },
     cache: { lees: (k) => (k in cacheInhoud ? cacheInhoud[k] : null), zet: (k, v, sec) => { cacheInhoud[k] = v; deps.cacheTtl[k] = sec; } },
@@ -57,6 +59,10 @@ function maakNepDeps(opties) {
     },
     mailer: { stuur: (mail) => { if (o.mailFout) throw new Error('mail stuk'); deps.verstuurd.push(mail); } },
     opslag: {
+      fotoMeta: () => deps.fotos.map((r, i) => { const m = Object.assign({ rij: i + 2 }, r); delete m.data; return m; }),
+      fotoData: (rij) => deps.fotos[rij - 2].data,
+      fotoVoegToe: (nieuw) => { nieuw.forEach((r) => deps.fotos.push(Object.assign({}, r))); },
+      fotoVerwijder: (rijen) => { rijen.slice().sort((a, b) => b - a).forEach((n) => deps.fotos.splice(n - 2, 1)); },
       instelling: (sleutel) => { const r = tabellen.Instellingen.find((x) => x.sleutel === sleutel); return r ? String(r.waarde) : ''; },
       ingredienten: () => tabellen.Ingredienten.map((r) => Object.assign({}, r)),
       recepten: () => tabellen.Recepten.map((r) => Object.assign({}, r)),

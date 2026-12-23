@@ -683,3 +683,28 @@ body.oven-open { overflow: hidden; }
 .kk-aanvulling { margin: 14px 0; padding: 14px 16px; border: 2px dashed var(--label); border-radius: 14px; }
 .kk-aanvulling p { margin: 0 0 10px; }
 .kk-aanvulling ul { margin: 0 0 12px; padding-left: 22px; overflow-wrap: anywhere; }
+.foto-vlak { position: relative; background: #e6efe9; }
+.foto-plaat:not([src]) { visibility: hidden; }
+.foto-status { position: absolute; left: 0; right: 0; top: 50%; transform: translateY(-50%); margin: 0; padding: 0 24px; text-align: center; font-weight: 600; color: var(--groen); }
+.foto-actie { display: block; width: calc(100% - 32px); min-height: 48px; margin: 14px 16px 0; border: 2px solid var(--groen); border-radius: 12px; background: var(--groen); color: var(--wit); font: 700 17px var(--tekst); cursor: pointer; }
+
+/* keuken: foto's kiezen en bewaren (fotobeheer.js) */
+.kk-foto { margin: 0 0 16px; padding: 12px 14px; border: 2px solid rgba(255,255,255,.2); border-radius: 14px; }
+.kk-foto-kop { margin: 0 0 8px; font-weight: 700; }
+.kk-foto-bron { margin: 8px 0 10px; font-weight: 600; color: var(--label); }
+.kk-foto-vlak, .kk-foto-canvas { display: block; width: 100%; max-width: 320px; }
+.kk-foto-vlak, .kk-foto-vlak .foto-plaat { border-radius: 12px; }
+.kk-foto-canvas { height: auto; aspect-ratio: 1 / 1; border-radius: 12px; background: var(--wit); cursor: move; touch-action: none; }
+.kk-foto-zoom { display: block; margin-top: 10px; font-weight: 600; }
+.kk-foto input[type=range] { width: 100%; max-width: 320px; height: 44px; margin: 0; accent-color: var(--geel); }
+.kk-foto .hulp { margin: 8px 0; }
+.kk-foto-toevoegen { margin-left: 10px; font-size: 15px; vertical-align: middle; min-height: 44px; padding: 4px 12px; }
+.foto-beheer-dialoog { width: min(94vw, 420px); max-height: 94vh; max-height: 94dvh; padding: 0; overflow: auto; border: 3px solid var(--geel); border-radius: 18px; background: var(--groen); color: var(--wit); }
+.foto-beheer-dialoog:not([open]) { display: none; }
+.foto-beheer-dialoog::backdrop { background: rgba(0,0,0,.65); }
+.foto-beheer-binnen { padding: 14px 16px 16px; }
+.foto-beheer-binnen .kk-foto { border: 0; padding: 0; }
+.foto-beheer-binnen .kk-foto-kop { display: none; }
+.foto-beheer-binnen .kk-knop { font-size: 16px; }
+.foto-beheer-binnen .kk-foto-vlak, .foto-beheer-binnen .kk-foto-canvas { margin: 0 auto; }
+.foto-beheer-binnen input[type=range] { display: block; margin: 0 auto; }

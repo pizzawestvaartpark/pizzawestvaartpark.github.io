@@ -253,3 +253,11 @@ De drie keukenschermen en de regels hierboven blijven gelden. Er zijn geen nieuw
 ### Uitrollen
 - `npm run bundel` maakt `dist/pizza-bundel.js` (niet in git) en toont de SHA-1.
 - Eerst het Apps Script, daarna `installeer` (kolom `dier` in Recepten), dan de pagina's.
+
+## Foto's uploaden vanuit de keuken (23 december)
+- **Scherm** (`site/fotobeheer.js`): blok "Foto" bij recept en extra, en een dialoog vanuit de lijst in Menu. Uitsnede verschuiven en zoomen (1 tot 3 keer), vierkant 800 px, webp of jpeg (Safari), hooguit 90 kB: eerst de kwaliteit omlaag, dan kleiner (tot 400 px). Door het canvas gaan EXIF en locatie niet mee.
+- **Opslag** (`apps-script/fotos.js`): tabblad `Fotos` (soort, id, versie, deel, delen, lengte, data), de data-url in stukken van 45.000 tekens met `~` ervoor. Het tabblad ontstaat bij de eerste foto; `installeer` is niet nodig. Versie = begin van de SHA-256 van de data-url. `delen` 0 (versie `geen`) = helemaal geen foto; geen rijen = de foto van de website.
+- **Nooit half**: onder het slot eerst alle nieuwe rijen in één keer schrijven, dan de oude verwijderen. Een foto telt pas als alle delen er staan en lengte en hash kloppen.
+- **Acties** (sessie verplicht): `beheerFotoOpslaan`, `beheerFotoGeen`, `beheerFotoWeg`. De server controleert recept of extra, webp/jpeg aan de eerste bytes, geldige base64 en hooguit 100 kB.
+- **Publiek**: `config` (en `eigenBekijken`) geeft per pizza en extra alleen `foto` (versie of `geen`). De foto zelf komt met `GET ?actie=foto&soort=pizza|extra&id=..&v=..`, pas bij openen. CacheService: versielijst 5 minuten, de foto in stukken 6 uur.
+

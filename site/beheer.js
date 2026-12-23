@@ -124,6 +124,44 @@ var Beheer = (function () {
     return s;
   }
 
+  /* ---------- foto's (foto.js en fotobeheer.js; een pagina uit de cache kent ze niet) ---------- */
+
+  // na(): het scherm verversen na een wijziging
+  function fotoOpties(sleutel, naam, na) {
+    return {
+      sleutel: sleutel, naam: naam, kanWijzigen: !!data.fotos, terugId: 'foto-' + sleutel,
+      versie: function () { return data.fotos ? data.fotos[sleutel] : undefined; },
+      vraag: function (verzoek) { return vraag(verzoek).then(function (a) { if (!a) FotoBeheer.sluit(); return a; }); },
+      foutTekst: foutTekst,
+      na: function (fotos) { data.fotos = fotos; if (na) na(); }
+    };
+  }
+
+  // Achter de naam in een lijst: de "i" om de foto te bekijken (met "Foto wijzigen"), of "Foto toevoegen".
+  function fotoInLijst(doel, sleutel, naam, omschrijving, na) {
+    if (!window.Fotos || !window.FotoBeheer) return;
+    function wijzig() { FotoBeheer.open(fotoOpties(sleutel, naam, na)); }
+    var info = { sleutel: sleutel, naam: naam, omschrijving: omschrijving, versie: data.fotos ? data.fotos[sleutel] : undefined };
+    if (data.fotos) info.actie = { tekst: 'Foto wijzigen', doe: wijzig };
+    var b = Fotos.knop(info);
+    if (!b && data.fotos) {
+      b = knop('Foto toevoegen', 'kk-stil kk-foto-toevoegen', wijzig);
+      b.setAttribute('aria-label', 'Foto toevoegen bij ' + naam);
+    }
+    if (!b) return;
+    b.id = 'foto-' + sleutel;
+    doel.appendChild(b);
+  }
+
+  // Het blok 'Foto' in een formulier; null als de pagina geen foto's kent.
+  function fotoBlok(sleutel, naam) {
+    return window.Fotos && window.FotoBeheer ? FotoBeheer.blok(fotoOpties(sleutel, naam)) : null;
+  }
+  function sluitFotos() {
+    if (window.FotoBeheer) FotoBeheer.sluit();
+    if (window.Fotos) Fotos.sluit();
+  }
+
   /* ---------- allergenen-aanvinklijst ---------- */
 
   function allergenenKiezer(gekozen) {
@@ -206,6 +244,7 @@ var Beheer = (function () {
   var NIEUW_ING = '__nieuw';
 
   function tekenMenu(root) {
+    sluitFotos();
     leeg(root);
     var st = { editie: '', rijen: [], vormOpen: false, focus: '', vuil: false, bezig: false, aanvullen: false };
     var kop = m('h2', 'kk-beheer-kop', 'Menu');
@@ -379,6 +418,7 @@ var Beheer = (function () {
       var naam = m('div', 'kk-menu-naam', r.naam);
       var iconen = rec ? Iconen.rij(rec) : null;
       if (iconen) naam.appendChild(iconen);
+      if (rec) fotoInLijst(naam, 'pizza-' + rec.id, rec.naam, rec.omschrijving, teken);
       if (inactief) naam.appendChild(m('span', 'kk-badge kk-badge-uit', 'Niet actief'));
       if (!r.bekend) naam.appendChild(m('span', 'kk-badge kk-badge-uit', 'Niet in receptenboek'));
       tekst.appendChild(naam);
@@ -534,6 +574,7 @@ var Beheer = (function () {
         naam.appendChild(m('span', 'kk-badge ' + (aan ? 'kk-badge-actief' : 'kk-badge-uit'), aan ? 'Aan' : 'Uit'));
         var icoon = Iconen.rij({ dieren: e.dier ? [e.dier] : [] });
         if (icoon) naam.insertBefore(icoon, naam.lastChild);
+        fotoInLijst(naam, 'extra-' + e.id, e.naam, '', teken);
         t.appendChild(naam);
         t.appendChild(m('div', 'kk-menu-allergenen', (e.prijs ? '€ ' + e.prijs : 'Nog geen prijs') +
           (e.allergenen.length ? ' · ' + allergeenLabels(e.allergenen).join(', ') : '')));
@@ -563,6 +604,8 @@ var Beheer = (function () {
       velden.ingredienten = veld('Ingrediënten per portie', tekstInvoer('text', x ? x.ingredienten : '', { maxlength: '200' }),
         'Voor de inkooplijst, met hoeveelheid. Bijvoorbeeld: Prosciutto Crudo 40; rucola 10', true);
       ['naam', 'vraag', 'prijs', 'dier', 'ingredienten'].forEach(function (k) { vorm.appendChild(velden[k].wrap); });
+      var foto = x ? fotoBlok('extra-' + x.id, x.naam) : null;
+      if (foto) vorm.insertBefore(foto.el, velden.vraag.wrap);
       var kiezer = allergenenKiezer(x ? x.allergenen : []);
       vorm.appendChild(kiezer.el);
       var aan = vink('Aan (te bestellen)', x ? x.aan : false);
@@ -576,6 +619,7 @@ var Beheer = (function () {
         ev.preventDefault();
         Object.keys(velden).forEach(function (k) { velden[k].fout(''); });
         bericht.wis();
+        if (foto && foto.heeftKeuze()) { foto.meld('Bewaar eerst de nieuwe foto, of kies Annuleren.'); return; }
         op.disabled = true;
         vraag({ actie: 'beheerExtraOpslaan', extra: {
           id: x ? x.id : '', naam: velden.naam.invoer.value, vraag: velden.vraag.invoer.value, prijs: velden.prijs.invoer.value,
@@ -633,6 +677,10 @@ var Beheer = (function () {
     omschr.rows = 2; omschr.maxLength = 300; omschr.value = recept ? recept.omschrijving : '';
     var ov = veld('Omschrijving', omschr);
     vorm.appendChild(ov.wrap);
+
+    var foto = nieuw ? null : fotoBlok('pizza-' + recept.id, recept.naam);
+    if (foto) vorm.appendChild(foto.el);
+    else if (nieuw) vorm.appendChild(m('p', 'hulp', 'Sla het recept eerst op; daarna kun je in de lijst een foto toevoegen.'));
 
     // ingrediëntregels
     var ingFs = m('fieldset', 'veld kk-ingredienten');
@@ -772,6 +820,7 @@ var Beheer = (function () {
       [naam, ov, dv].forEach(function (x) { x.fout(''); });
       if (idVeld) idVeld.fout('');
       ingFout.hidden = true; bericht.wis();
+      if (foto && foto.heeftKeuze()) { foto.meld('Bewaar eerst de nieuwe foto, of kies Annuleren.'); return; }
       var regels = [];
       rijen.forEach(function (r) {
         if (!r.sel.value || r.sel.value === NIEUW_ING) return;
@@ -1294,6 +1343,6 @@ var Beheer = (function () {
     tekenCijfers: tekenCijfers,
     vuil: function () { return !!(menuApi && menuApi.vuil()); },
     waarschuw: function (ga, terug) { if (menuApi) menuApi.waarschuw(ga, terug); else ga(); },
-    wis: function (root) { data = null; menuApi = null; leeg(root); }
+    wis: function (root) { sluitFotos(); data = null; menuApi = null; leeg(root); }
   };
 })();

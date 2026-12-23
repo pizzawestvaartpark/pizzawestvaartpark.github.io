@@ -79,7 +79,7 @@ const server = http.createServer((req, res) => {
     if (req.method === 'GET') return json(res, 200, app.behandelGet(Object.fromEntries(url.searchParams), deps));
     if (req.method === 'POST') {
       let tekst = '';
-      req.on('data', (d) => { tekst += d; if (tekst.length > 100000) req.destroy(); });
+      req.on('data', (d) => { tekst += d; if (tekst.length > 300000) req.destroy(); });
       req.on('end', () => json(res, 200, app.routeerPost_(tekst, deps)));
       return;
     }

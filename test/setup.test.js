@@ -4,7 +4,7 @@ const { tabbladDefinities, voorbeeldRijen, leesEditie, valideerEditie, leesMenu,
 
 test('tabbladkoppen komen exact overeen met het datamodel', () => {
   const d = {}; tabbladDefinities().forEach((t) => { d[t.naam] = t.kolommen; });
-  assert.deepEqual(Object.keys(d), ['Edities', 'Menu', 'Bestellingen', 'Mailwachtrij', 'Log', 'Keukenleden', 'Instellingen', 'Ingredienten', 'Recepten', 'Interesse']);
+  assert.deepEqual(Object.keys(d), ['Edities', 'Menu', 'Bestellingen', 'Mailwachtrij', 'Log', 'Keukenleden', 'Instellingen', 'Ingredienten', 'Recepten', 'Interesse', 'Fotos']);
   assert.deepEqual(d.Edities, ['editie', 'actief', 'titel', 'datum', 'eersteKwartier', 'laatsteKwartier', 'bestellenTot', 'zachteGrens', 'hardeGrens', 'maxPerBestelling', 'tikkieUrl', 'adres', 'contactEmail', 'maxPizzas']);
   assert.deepEqual(d.Menu, ['editie', 'id', 'naam', 'omschrijving', 'prijs', 'uitgelicht', 'actief', 'volgorde']);
   assert.deepEqual(d.Bestellingen, ['editie', 'nummer', 'moment', 'naam', 'email', 'telefoon', 'kwartier', 'pizzas', 'aantal', 'totaalCenten', 'dieetwens', 'betaald', 'status', 'bron', 'bedanktVerstuurd', 'sleutelHash', 'herinnerdOp', 'interesse']);
