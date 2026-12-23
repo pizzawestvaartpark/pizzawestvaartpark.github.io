@@ -60,7 +60,10 @@ var Extras = (function () {
         var li = m('li', 'kk-bak-soort');
         var regel = m('div', 'kk-bak-regel');
         regel.appendChild(m('span', 'kk-bak-aantal', s.aantal + '×'));
-        regel.appendChild(m('span', 'kk-bak-naam', s.naam));
+        var naam = m('span', 'kk-bak-naam', s.naam);
+        s.extras.forEach(function (x) { naam.appendChild(m('span', 'kk-bak-extra', '+ ' + x)); });
+        if (s.extras.length) li.className += ' kk-met';
+        regel.appendChild(naam);
         li.appendChild(regel);
         var nummers = m('div', 'kk-bak-nummers');
         s.bestellingen.forEach(function (b) {
@@ -209,6 +212,7 @@ var Extras = (function () {
       tabel.appendChild(tr);
     }
     (d.perPizza || []).forEach(function (p) { rij(p.naam, p.aantal + '×'); });
+    (d.perExtra || []).forEach(function (x) { rij('Extra: ' + x.naam + ' (' + centenNaarTekst(x.centen) + ')', x.aantal + '×'); });
     rij('Pizza’s totaal', String(d.verkocht), 'kk-som');
     rij('Omzet', centenNaarTekst(d.omzetCenten), 'kk-som');
     rij('Betaald', centenNaarTekst(d.ontvangenCenten));

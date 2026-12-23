@@ -21,6 +21,7 @@ const SLEUTEL_AFMELDEN = 'AfmeldenInteresse0001abc';
 for (const k of [SLEUTEL_P006, SLEUTEL_P002, SLEUTEL_AFMELDEN]) if (k.length !== 24) throw new Error('sleutel moet 24 tekens zijn: ' + k);
 
 // maxPizzas: leeg = geen maximum. Zet MAXPIZZAS=32 om de uitverkocht-melding te zien (er staan 32 pizza's in de voorbeeldbestellingen).
+const extrasRij = process.env.EXTRAS ? JSON.stringify([{ id: "burrata", naam: "Burrata", vraag: "Aftoppen met burrata?", prijs: "2,50", allergenen: ["melk"], dier: "", ingredienten: "burrata 1", aan: true }, { id: "parmaham", naam: "Italiaanse parmaham", vraag: "Aftoppen met Italiaanse parmaham?", prijs: "3,00", allergenen: [], dier: "varken", ingredienten: "Prosciutto Crudo 40", aan: true }]) : "";
 const maxPizzas = process.env.MAXPIZZAS === undefined ? '' : Number(process.env.MAXPIZZAS);
 const editieRij = {
   editie: '2027-01', actief: !process.env.NOACTIEF, titel: 'Pizza-avond', datum: '2027-01-23', eersteKwartier: '17:00', laatsteKwartier: '19:15',
@@ -56,7 +57,7 @@ const voorbeeldInteresse = [{ email: 'buur@example.nl', naam: 'Buur', sinds: '20
 
 const deps = maakNepDeps({
   edities: [editieRij], menu: menuRijen, bestellingen: voorbeeldBestellingen, nu: undefined,
-  ingredienten: start.Ingredienten, recepten: start.Recepten, interesse: voorbeeldInteresse, instellingen: { siteUrl: 'http://127.0.0.1:8080/' }
+  ingredienten: start.Ingredienten, recepten: start.Recepten, interesse: voorbeeldInteresse, instellingen: Object.assign({ siteUrl: 'http://127.0.0.1:8080/' }, extrasRij ? { extras: extrasRij } : {})
 });
 deps.nu = () => new Date();
 // inloggen: de nep-haalInlogbewijs uit nepdeps.js accepteert het token 'lokaal' als pizzawestvaartpark@gmail.com (alleen in deze lokale server)

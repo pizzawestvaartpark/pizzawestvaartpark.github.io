@@ -299,6 +299,7 @@ input[aria-invalid=true], textarea[aria-invalid=true] { border-color: var(--rood
    Zet ze gelijk aan de andere velden zodat ze in hun kolom blijven. */
 .kk-beheer input, .kk-beheer select, .kk-beheer textarea { max-width: 100%; min-width: 0; }
 .kk-beheer input:not([type=checkbox]):not([type=radio]), .kk-beheer select { height: 48px; }
+.kk-beheer select { padding-top: 0; padding-bottom: 0; }
 .kk-beheer input[type=date], .kk-beheer input[type=time], .kk-beheer input[type=datetime-local] {
   -webkit-appearance: none; appearance: none; display: block; height: 48px; line-height: 24px; text-align: left;
 }
@@ -566,3 +567,23 @@ input[aria-invalid=true], textarea[aria-invalid=true] { border-color: var(--rood
 
 .kk-herstel { display: flex; flex-wrap: wrap; gap: 8px; margin-left: auto; justify-content: flex-end; }
 .kk-bevestig-rij p.kk-let-betaald { flex-basis: 100%; padding: 8px 12px; background: var(--rood); border: 2px solid #fff; border-radius: 10px; }
+
+/* ---------- extra's (aftoppen) ---------- */
+.rij-extras { grid-column: 1 / -1; margin-top: 8px; display: grid; gap: 8px; min-width: 0; }
+.extra-blok { min-width: 0; margin: 0; padding: 6px 10px 8px; border: 2px solid var(--label); border-radius: 12px; }
+.extra-blok legend { padding: 0 6px; margin: 0; font-size: 15px; font-weight: 600; color: inherit; }
+.extra-rij { display: flex; align-items: center; gap: 6px; }
+.extra-keuze { display: flex; flex: 1 1 auto; min-width: 0; align-items: center; gap: 10px; min-height: 52px; margin: 0; font-weight: 600; color: inherit; cursor: pointer; }
+.extra-keuze input { width: 28px; height: 28px; flex: none; margin: 0; accent-color: var(--geel); cursor: pointer; }
+.extra-tekst { flex: 1 1 auto; min-width: 0; display: grid; line-height: 1.25; }
+.extra-allergenen { font-size: 13px; font-weight: 500; color: var(--label); }
+.extra-prijs { flex: none; white-space: nowrap; }
+.extra-info:empty { display: none; }
+.extra-uitleg { margin: 4px 0 0; font-size: 14px; font-weight: 500; }
+.rij.uitgelicht .extra-blok { border-color: var(--groen); }
+.rij.uitgelicht .extra-allergenen { color: var(--groen); }
+.rij.uitgelicht .extra-keuze input { accent-color: var(--groen); }
+.kk-met-extra { display: inline-block; margin: 2px 0; padding: 1px 10px; border-radius: 8px; background: var(--geel); color: var(--groen); font-weight: 700; }
+.kk-bak-soort.kk-met { background: rgba(249,201,53,.14); border-left: 8px solid var(--geel); }
+.kk-bak-extra { display: inline-block; margin-left: 12px; padding: 3px 12px; line-height: 1.25; border-radius: 10px; background: var(--geel); color: var(--groen); font-size: .82em; font-weight: 700; }
+.kk-extra-kop { margin-top: 14px; }

@@ -64,7 +64,9 @@
     B.zetTekst('eigen-naam', b.naam);
     var lijst = el('eigen-pizzas');
     lijst.textContent = '';
-    b.pizzas.forEach(function (p) { lijst.appendChild(B.maakEl('li', '', p.aantal + '× ' + p.naam)); });
+    (b.regels || b.pizzas).forEach(function (p) {
+      lijst.appendChild(B.maakEl('li', '', p.aantal + '× ' + p.naam + (p.extras && p.extras.length ? ' met ' + p.extras.join(' en ') : '')));
+    });
     B.zetTekst('eigen-kwartier', b.kwartierLabel.replace('–', ' – ') + ' uur');
     B.zetTekst('eigen-totaal', b.totaalTekst);
     B.zetTekst('eigen-betaald', b.betaald ? 'Ja, bedankt!' : 'Nog niet');
@@ -117,13 +119,13 @@
     if (!huidig) return;
     meld('eigen-melding', ''); meld('eigen-fout', '');
     var b = huidig.bestelling;
-    var begin = { pizzas: {}, kwartier: b.kwartier, dieetwens: b.dieetwens };
+    var begin = { pizzas: {}, extras: b.extras, kwartier: b.kwartier, dieetwens: b.dieetwens };
     b.pizzas.forEach(function (p) { begin.pizzas[p.id] = p.aantal; });
     B.toon('eigen', false);
-    B.startWijzigen({ editie: huidig.editie, menu: huidig.menu, kwartieren: huidig.kwartieren, uitverkocht: huidig.uitverkocht }, begin, {
+    B.startWijzigen({ editie: huidig.editie, menu: huidig.menu, extras: huidig.extras, kwartieren: huidig.kwartieren, uitverkocht: huidig.uitverkocht }, begin, {
       origineel: { aantal: b.aantal, kwartier: b.kwartier },
       verstuur: function (data) {
-        return Api.stuur({ actie: 'eigenWijzigen', nummer: nummer, sleutel: sleutelBest, pizzas: data.pizzas, kwartier: data.kwartier, dieetwens: data.dieetwens });
+        return Api.stuur({ actie: 'eigenWijzigen', nummer: nummer, sleutel: sleutelBest, pizzas: data.pizzas, extras: data.extras, kwartier: data.kwartier, dieetwens: data.dieetwens });
       },
       klaar: function (a) {
         if (typeof a.tikkieUrl === 'string') tikkie = a.tikkieUrl;

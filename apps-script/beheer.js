@@ -6,7 +6,7 @@
 
 var BEHEER_ACTIES_ = ['beheerLees', 'beheerEditieOpslaan', 'beheerEditieActief', 'beheerGeenActief', 'beheerReceptOpslaan', 'beheerReceptActief',
   'beheerIngredientOpslaan', 'beheerIngredientVerwijderen', 'beheerMenuOpslaan', 'beheerLidOpslaan', 'beheerLidActief',
-  'beheerInteresseLijst', 'beheerMailtekstOpslaan', 'beheerMailtekstVoorbeeld', 'keukenDashboard', 'keukenHerinner'];
+  'beheerInteresseLijst', 'beheerMailtekstOpslaan', 'beheerMailtekstVoorbeeld', 'beheerExtraOpslaan', 'keukenDashboard', 'keukenHerinner'];
 
 var BEHEER_ID_PATROON_ = /^[a-z0-9-]{2,40}$/;
 var BEHEER_CATEGORIEEN_ = ['Klassiek', 'Deluxe special', 'Kinderen'];
@@ -121,8 +121,54 @@ function beheerLees_(deps, lid) {
     categorieen: BEHEER_CATEGORIEEN_.slice(), dieten: ['vegan', 'vega'], eenheden: BEHEER_EENHEDEN_.slice(),
     actieveEditie: keuze.editie ? keuze.editie.editie : null,
     edities: edities, ingredienten: ingredienten, recepten: recepten, menu: menu, keukenleden: leden,
-    interesseAantal: interesseAantal, mailteksten: beheerMailteksten_(deps), meldingen: meldingen
+    interesseAantal: interesseAantal, mailteksten: beheerMailteksten_(deps), extras: leesExtrasVeilig_(deps), dieren: EXTRA_DIEREN.slice(), meldingen: meldingen
   };
+}
+
+// ---- extra's ----
+
+// Een extra toevoegen of wijzigen (geen verwijderen: uitzetten). Alles staat als JSON onder de sleutel 'extras' in Instellingen.
+function beheerExtraOpslaan_(verzoek, deps, lid) {
+  var inv = verzoek.extra && typeof verzoek.extra === 'object' ? verzoek.extra : {};
+  var fouten = {};
+  var lijst = leesExtrasVeilig_(deps);
+  var naam = beheerTekst_(inv.naam);
+  if (naam.length < 2 || naam.length > 40) fouten.naam = 'Vul een naam in (2 tot 40 tekens).';
+  var id = beheerTekst_(inv.id);
+  var bestaand = id === '' ? null : extraOpId_(lijst, id);
+  if (id !== '' && !bestaand) return { ok: false, code: 'ONBEKEND' };
+  if (!bestaand) {
+    id = naam.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/[^a-z0-9]+/g, '-').replace(/^-+|-+$/g, '').slice(0, 40);
+    if (!fouten.naam && !BEHEER_ID_PATROON_.test(id)) fouten.naam = 'Gebruik letters of cijfers in de naam.';
+    else if (!fouten.naam && extraOpId_(lijst, id)) fouten.naam = 'Deze extra bestaat al.';
+    if (lijst.length >= 10) fouten.naam = 'Er kunnen hoogstens 10 extra\'s zijn.';
+  }
+  var vraag = beheerTekst_(inv.vraag) || 'Aftoppen met ' + naam.toLowerCase() + '?';
+  if (vraag.length > 80) fouten.vraag = 'De vraag is te lang (hoogstens 80 tekens).';
+  var aan = inv.aan === true;
+  var prijsTekst = beheerTekst_(inv.prijs);
+  var centen = prijsTekst === '' ? null : euroNaarCenten(prijsTekst);
+  if (prijsTekst !== '' && (centen === null || centen <= 0 || centen > 10000)) fouten.prijs = 'Vul een prijs in, zoals 2,50.';
+  else if (aan && centen === null) fouten.prijs = 'Vul eerst een prijs in; zonder prijs kan de extra niet aan.';
+  var dier = beheerTekst_(inv.dier);
+  if (EXTRA_DIEREN.indexOf(dier) === -1) fouten.dier = 'Kies een diersoort uit de lijst.';
+  var allergenen = Array.isArray(inv.allergenen) ? inv.allergenen : [];
+  var onbekend = [];
+  allergenen = sorteerAllergenen_(allergenen.map(String), onbekend);
+  if (onbekend.length) fouten.allergenen = 'Onbekend allergeen.';
+  var ingredienten = beheerTekst_(inv.ingredienten);
+  if (ingredienten.length > 200) fouten.ingredienten = 'Te lang (hoogstens 200 tekens).';
+  if (Object.keys(fouten).length) return beheerOngeldig_(fouten);
+  var nieuw = { id: id, naam: naam, vraag: vraag, prijs: centen === null ? '' : (centen / 100).toFixed(2).replace('.', ','), allergenen: allergenen, dier: dier, ingredienten: ingredienten, aan: aan };
+  var uit = lijst.map(function (x) {
+    return x.id === id ? nieuw : { id: x.id, naam: x.naam, vraag: x.vraag, prijs: x.prijs, allergenen: x.allergenen, dier: x.dier, ingredienten: x.ingredienten, aan: x.aan };
+  });
+  if (!bestaand) uit.push(nieuw);
+  var waarde = JSON.stringify(uit);
+  if (beheerRijen_(deps, 'Instellingen').some(function (r) { return tekstCel_(r.sleutel) === 'extras'; })) deps.opslag.werkRijBij('Instellingen', { sleutel: 'extras' }, { waarde: waarde });
+  else deps.opslag.voegRijToe('Instellingen', { sleutel: 'extras', waarde: waarde });
+  beheerLog_(deps, 'beheerExtraOpslaan', id);
+  return beheerVers_(deps, lid, { opgeslagen: id });
 }
 
 // ---- mailteksten ----
@@ -555,7 +601,7 @@ function keukenDashboard_(deps) {
   if (!actief) {
     return {
       ok: true, editie: null, titel: '', datum: '', bijgewerktOp: deps.nu().toISOString(), bestellingen: 0, verkocht: 0, maximum: null, resterend: null,
-      omzetCenten: 0, ontvangenCenten: 0, openCenten: 0, perPizza: [], perKwartier: [], drukstKwartier: null, inkooplijst: [], deegballen: 0
+      omzetCenten: 0, ontvangenCenten: 0, openCenten: 0, perPizza: [], perExtra: [], perKwartier: [], drukstKwartier: null, inkooplijst: [], deegballen: 0
     };
   }
   var e = actief.editie;
@@ -573,6 +619,18 @@ function keukenDashboard_(deps) {
   });
   var perPizza = Object.keys(perId).map(function (id) { return { id: id, naam: beheerPizzaNaam_(actief, id), aantal: perId[id] }; })
     .sort(function (a, b) { return b.aantal - a.aantal || (a.naam < b.naam ? -1 : (a.naam > b.naam ? 1 : 0)); });
+  var extraPerId = {};
+  var extraVolgorde = [];
+  levend.forEach(function (b) {
+    (b.extras || []).forEach(function (r) {
+      r.extras.forEach(function (x) {
+        if (!extraPerId[x.id]) { extraPerId[x.id] = { naam: x.naam, aantal: 0, centen: 0 }; extraVolgorde.push(x.id); }
+        extraPerId[x.id].aantal += r.aantal;
+        extraPerId[x.id].centen += r.aantal * x.prijsCenten;
+      });
+    });
+  });
+  var perExtra = extraVolgorde.map(function (id) { return extraPerId[id]; }).sort(function (a, b) { return b.aantal - a.aantal || (a.naam < b.naam ? -1 : 1); });
   var bezet = bezetting(alle);
   var lijst = kwartieren(e);
   alle.forEach(function (b) { if (lijst.indexOf(b.kwartier) === -1 && bezet[b.kwartier]) lijst.push(b.kwartier); });
@@ -586,8 +644,8 @@ function keukenDashboard_(deps) {
     bestellingen: levend.length, verkocht: verkocht, maximum: e.maxPizzas === null || e.maxPizzas === undefined ? null : e.maxPizzas,
     resterend: resterendePizzas(e, alle),
     omzetCenten: omzet, ontvangenCenten: ontvangen, openCenten: omzet - ontvangen,
-    perPizza: perPizza, perKwartier: perKwartier, drukstKwartier: drukst,
-    inkooplijst: inkooplijst(alle, actief.recepten, actief.ingredienten), deegballen: deegballen(alle)
+    perPizza: perPizza, perExtra: perExtra, perKwartier: perKwartier, drukstKwartier: drukst,
+    inkooplijst: inkooplijst(alle, actief.recepten, actief.ingredienten, actief.extras), deegballen: deegballen(alle)
   };
 }
 
@@ -663,6 +721,7 @@ function behandelBeheer(verzoek, deps) {
       if (actie === 'beheerIngredientVerwijderen') return beheerIngredientVerwijderen_(verzoek, deps, lid);
       if (actie === 'beheerMenuOpslaan') return beheerMenuOpslaan_(verzoek, deps, lid);
       if (actie === 'beheerLidOpslaan') return beheerLidOpslaan_(verzoek, deps, lid);
+      if (actie === 'beheerExtraOpslaan') return beheerExtraOpslaan_(verzoek, deps, lid);
       if (actie === 'beheerMailtekstOpslaan') return beheerMailtekstOpslaan_(verzoek, deps, lid);
       return beheerLidActief_(verzoek, deps, lid);
     });

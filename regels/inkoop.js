@@ -2,23 +2,34 @@
 
 // bestellingen: [{ pizzas: { receptId: aantal }, status }]; recepten uit leesRecepten; ingredienten (optioneel) = `lijst` uit leesIngredienten.
 // -> [{ ingredient, eenheid, totaal }] op naam gesorteerd; geannuleerde bestellingen tellen niet mee.
-function inkooplijst(bestellingen, recepten, ingredienten) {
+// extraDefs (optioneel, uit leesExtras): de ingrediënten per portie van de extra's tellen mee.
+function inkooplijst(bestellingen, recepten, ingredienten, extraDefs) {
   var perRecept = {};
   (recepten || []).forEach(function (r) { perRecept[r.id] = r; });
   var perIngredient = {};
   (ingredienten || []).forEach(function (i) { perIngredient[i.sleutel || ingredientSleutel_(i.ingredient)] = i; });
   var totalen = {};
+  function tel(regels, n) {
+    regels.forEach(function (regel) {
+      var sleutel = ingredientSleutel_(regel.ingredient);
+      var bekend = perIngredient[sleutel] || null;
+      if (!totalen[sleutel]) totalen[sleutel] = { ingredient: bekend ? bekend.ingredient : regel.ingredient, eenheid: bekend ? bekend.eenheid : '', totaal: 0, sleutel: sleutel };
+      totalen[sleutel].totaal += regel.hoeveelheid * n;
+    });
+  }
+  var perExtra = {};
+  (extraDefs || []).forEach(function (x) { perExtra[x.id] = parseIngredientRegels(x.ingredienten).regels; });
   (bestellingen || []).forEach(function (b) {
     if (!b || b.status === 'geannuleerd' || !b.pizzas || typeof b.pizzas !== 'object') return;
+    (b.extras || []).forEach(function (r) {
+      (r.extras || []).forEach(function (x) {
+        if (Object.prototype.hasOwnProperty.call(perExtra, x.id)) tel(perExtra[x.id], Number(r.aantal) || 0);
+      });
+    });
     Object.keys(b.pizzas).forEach(function (id) {
       var n = Number(b.pizzas[id]) || 0;
       if (n <= 0 || !Object.prototype.hasOwnProperty.call(perRecept, id)) return;
-      perRecept[id].regels.forEach(function (regel) {
-        var sleutel = ingredientSleutel_(regel.ingredient);
-        var bekend = perIngredient[sleutel] || null;
-        if (!totalen[sleutel]) totalen[sleutel] = { ingredient: bekend ? bekend.ingredient : regel.ingredient, eenheid: bekend ? bekend.eenheid : '', totaal: 0, sleutel: sleutel };
-        totalen[sleutel].totaal += regel.hoeveelheid * n;
-      });
+      tel(perRecept[id].regels, n);
     });
   });
   return Object.keys(totalen).map(function (k) { return totalen[k]; })

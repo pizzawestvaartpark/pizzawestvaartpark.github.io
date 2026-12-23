@@ -37,7 +37,7 @@ function leesActief_(deps) {
   recepten.meldingen.forEach(function (m) { logInstelling_(deps, m); });
   var menu = menuUitRecepten(deps.opslag.menuRijen(), recepten.recepten, keuze.editie.editie);
   menu.meldingen.forEach(function (m) { logInstelling_(deps, m); });
-  return { editie: keuze.editie, pizzas: menu.pizzas, recepten: recepten.recepten, ingredienten: ingredienten.lijst };
+  return { editie: keuze.editie, pizzas: menu.pizzas, recepten: recepten.recepten, ingredienten: ingredienten.lijst, extras: leesExtrasVeilig_(deps) };
 }
 
 // Menu zoals de pagina het krijgt: allergenen als labels ('Gluten', 'Melk') in EU-14-volgorde.
@@ -50,6 +50,26 @@ function menuVoorPagina_(pizzas) {
     kopie.allergenen = ALLERGENEN.filter(function (a) { return gevraagd[a.sleutel]; }).map(function (a) { return a.label; });
     return kopie;
   });
+}
+
+// De extra's uit Instellingen; lukt lezen niet, dan geen extra's (bestellen blijft werken).
+function leesExtrasVeilig_(deps) {
+  try {
+    return leesExtras(deps.opslag.instelling('extras'));
+  } catch (e) {
+    logInstelling_(deps, 'De extra\'s konden niet gelezen worden.');
+    return [];
+  }
+}
+
+// Extra zoals de pagina hem krijgt: allergenen als labels, zonder ingrediënten.
+function extraVoorPagina_(x) {
+  var namen = {};
+  ALLERGENEN.forEach(function (a) { namen[a.sleutel] = a.label; });
+  return {
+    id: x.id, naam: x.naam, vraag: x.vraag, prijsCenten: x.prijsCenten,
+    allergenen: x.allergenen.map(function (s) { return namen[s]; }), dier: x.dier
+  };
 }
 
 // Publiek alleen ja/nee: het exacte aantal blijft intern (resterendePizzas).
@@ -105,6 +125,7 @@ function behandelGet(params, deps) {
         maxPerBestelling: e.maxPerBestelling
       },
       menu: menuVoorPagina_(actief.pizzas),
+      extras: actief.extras.filter(extraBestelbaar).map(extraVoorPagina_),
       kwartieren: kwartierLijst_(e, bestellingen),
       uitverkocht: uitverkochtVan_(e, bestellingen)
     };
@@ -171,7 +192,7 @@ function bestel_(invoer, deps) {
   if (!actief) return { ok: false, code: 'GESLOTEN' };
   var e = actief.editie;
   if (!bestellenOpen(e, deps.nu())) return { ok: false, code: 'GESLOTEN' };
-  var gecontroleerd = valideerBestelling(invoer, e, actief.pizzas);
+  var gecontroleerd = valideerBestelling(invoer, e, actief.pizzas, actief.extras);
   if (!gecontroleerd.ok) return { ok: false, code: 'ONGELDIG', fouten: gecontroleerd.fouten };
   var b = gecontroleerd.bestelling;
   var druk = drukTelling_(deps);
@@ -199,7 +220,7 @@ function bestel_(invoer, deps) {
   var sleutel = deps.willekeurig(24);
   var rij = {
     editie: e.editie, nummer: nummer, moment: deps.nu().toISOString(), naam: b.naam, email: b.email, telefoon: b.telefoon,
-    kwartier: b.kwartier, pizzas: b.pizzas, aantal: b.aantal, totaalCenten: b.totaalCenten, dieetwens: b.dieetwens,
+    kwartier: b.kwartier, pizzas: b.pizzas, extras: b.extras, aantal: b.aantal, totaalCenten: b.totaalCenten, dieetwens: b.dieetwens,
     betaald: false, status: 'besteld', bron: 'site', bedanktVerstuurd: false,
     sleutelHash: deps.hashVol(sleutel), herinnerdOp: '', interesse: invoer.interesse === true
   };

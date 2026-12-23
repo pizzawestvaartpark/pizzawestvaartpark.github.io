@@ -12,6 +12,7 @@
   var onbetaaldOpen = false;
   var toevoegenOpen = false;
   var aantallen = {};
+  var keuzes = {};              // extra's per losse pizza bij "toevoegen"
   var gekozenKwartier = '';
   var eersteKeer = true;
   var timer = null;
@@ -189,8 +190,16 @@
 
   /* ---------- tekenen ---------- */
 
-  function pizzaTekst(regels) {
-    return regels.map(function (r) { return r.aantal + '× ' + r.naam; }).join(', ');
+  // Pizza's van een bestelling; een pizza met extra valt op.
+  function pizzaRegels(regels) {
+    var vak = maakEl('span', 'kk-pizzas');
+    regels.forEach(function (r, i) {
+      var met = r.extras && r.extras.length;
+      var tekst = r.aantal + '× ' + r.naam + (met ? ' + ' + r.extras.join(' + ') : '');
+      if (i) vak.appendChild(document.createTextNode(met ? ' ' : ', '));
+      vak.appendChild(maakEl('span', met ? 'kk-met-extra' : '', tekst));
+    });
+    return vak;
   }
 
   function knop(tekst, klasse, onClick) {
@@ -211,7 +220,7 @@
     info.appendChild(naam);
     info.appendChild(maakEl('span', 'kk-totaal', b.totaalTekst));
     info.appendChild(maakEl('span', 'kk-betaald ' + (b.betaald ? 'ja' : 'nee'), b.betaald ? '✔ betaald' : '✖ niet betaald'));
-    info.appendChild(maakEl('span', 'kk-pizzas', pizzaTekst(b.pizzas)));
+    info.appendChild(pizzaRegels(b.pizzas));
     li.appendChild(info);
 
     if (b.status !== 'besteld') {
@@ -418,6 +427,8 @@
       plus.addEventListener('click', function () { wijzig(p.id, 1); });
       teller.appendChild(min); teller.appendChild(aantal); teller.appendChild(plus);
       li.appendChild(teller);
+      var extraVak = maakEl('div', 'rij-extras'); extraVak.id = 't-extras-' + p.id; extraVak.hidden = true;
+      li.appendChild(extraVak);
       lijst.appendChild(li);
     });
     verversToevoegen();
@@ -437,16 +448,23 @@
 
   function verversToevoegen() {
     if (!config) return;
-    var totaal = totaalAantal(), cent = 0;
+    var totaal = totaalAantal();
     config.menu.forEach(function (p) {
       var n = aantallen[p.id] || 0;
-      cent += n * (bestelbaar(p) ? p.prijsCenten : 0);
       var a = el('t-aantal-' + p.id); if (a) a.textContent = String(n);
       var mi = el('t-min-' + p.id); if (mi) mi.disabled = !bestelbaar(p) || !(n > 0);
       var pl = el('t-plus-' + p.id); if (pl) pl.disabled = !bestelbaar(p) || totaal >= maxPerBestelling();
+      var vak = el('t-extras-' + p.id);
+      if (vak) ExtraKeuze.teken(vak, { pizza: p, aantal: n, keuzes: keuzes, extras: config.extras, voorvoegsel: 't', onWissel: toevoegenTotaal });
     });
-    el('t-totaal').textContent = centenNaarTekst(cent);
+    toevoegenTotaal();
     tekenToevoegenKwartieren();
+  }
+
+  function toevoegenTotaal() {
+    var cent = ExtraKeuze.centen(keuzes, aantallen, config.extras);
+    config.menu.forEach(function (p) { if (bestelbaar(p)) cent += (aantallen[p.id] || 0) * p.prijsCenten; });
+    el('t-totaal').textContent = centenNaarTekst(cent);
   }
 
   function tekenToevoegenKwartieren() {
@@ -480,7 +498,7 @@
   function wisAlleFouten() { ['pizzas', 'naam', 'email', 'telefoon', 'kwartier', 'dieetwens', 'algemeen'].forEach(wisFout); }
 
   function leegToevoegen() {
-    aantallen = {}; gekozenKwartier = '';
+    aantallen = {}; keuzes = {}; gekozenKwartier = '';
     ['t-naam', 't-telefoon', 't-email', 't-dieetwens'].forEach(function (id) { el(id).value = ''; });
     wisAlleFouten();
     tekenToevoegenMenu();
@@ -489,7 +507,7 @@
   function openToevoegen() {
     toevoegenOpen = true; bedanktVraag = false; onbetaaldOpen = false;
     teken();
-    if (!config) laadConfig();
+    laadConfig();   // elke keer: menu, prijzen en extra's kunnen net gewijzigd zijn
     window.scrollTo(0, 0);
     el('t-naam').focus({ preventScroll: true });
   }
@@ -512,6 +530,7 @@
       actie: 'keukenToevoegen', naam: el('t-naam').value, email: el('t-email').value, telefoon: el('t-telefoon').value,
       kwartier: gekozenKwartier, pizzas: JSON.parse(JSON.stringify(aantallen)), dieetwens: el('t-dieetwens').value
     };
+    if (config && config.extras) verzoek.extras = ExtraKeuze.naarVerzoek(keuzes, aantallen);
     bezig = true; el('t-knop').disabled = true;
     var nr = ++seq;
     stuur(verzoek).then(function (a) {

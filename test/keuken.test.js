@@ -145,7 +145,7 @@ test('overzicht: teMaken per pizzanaam, dieetwens erin, geannuleerd telt niet me
   assert.equal(k.bestellingen.length, 2);
   const eerste = k.bestellingen[0];
   assert.equal(eerste.dieetwens, 'geen noten'); assert.equal(eerste.telefoon, '0612345678'); assert.equal(eerste.totaalTekst, '€ 18,00');
-  assert.deepEqual(eerste.pizzas, [{ naam: 'Margherita', aantal: 2 }]);
+  assert.deepEqual(eerste.pizzas, [{ naam: 'Margherita', aantal: 2, extras: [] }]);
   assert.equal(r.kwartieren[0].bezet, 0); assert.deepEqual(r.kwartieren[0].teMaken, {});
   assert.equal(r.kwartieren[0].bestellingen[0].status, 'geannuleerd');
   assert.deepEqual(r.nietBetaald, [{ nummer: 'P-002', naam: 'De Vries', totaalTekst: '€ 22,00' }]);

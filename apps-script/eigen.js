@@ -72,7 +72,12 @@ function eigenBekijken_(invoer, deps) {
       nummer: b.nummer, naam: b.naam, kwartier: b.kwartier, kwartierLabel: kwartierLabel(b.kwartier),
       pizzas: Object.keys(b.pizzas || {}).map(function (id) { return { id: id, naam: eigenPizzaNaam_(t, id), aantal: b.pizzas[id] }; }),
       aantal: b.aantal, totaalCenten: b.totaalCenten, totaalTekst: centenNaarTekst(b.totaalCenten),
-      dieetwens: b.dieetwens, betaald: b.betaald, status: b.status
+      dieetwens: b.dieetwens, betaald: b.betaald, status: b.status,
+      extras: (b.extras || []).map(function (r) { return { pizza: r.pizza, aantal: r.aantal, extras: r.extras.map(function (x) { return x.id; }) }; }),
+      // per pizza uitgesplitst, voor op het scherm
+      regels: pizzaUitsplitsing(b).map(function (r) {
+        return { naam: eigenPizzaNaam_(t, r.id), aantal: r.aantal, extras: r.extras.map(function (x) { return x.naam; }) };
+      })
     },
     editie: {
       titel: e.titel, datum: e.datum, adres: e.adres, contact: e.contactEmail, maxPerBestelling: e.maxPerBestelling,
@@ -82,9 +87,30 @@ function eigenBekijken_(invoer, deps) {
     tikkieUrl: /^https:\/\//.test(e.tikkieUrl || '') ? e.tikkieUrl : '',
     // zonder de eigen bestelling: die komt vrij zodra de koper wijzigt
     menu: menuVoorPagina_(t.actief.pizzas),
+    extras: eigenExtras_(t),
     kwartieren: kwartierLijst_(e, t.anderen),
     uitverkocht: uitverkochtVan_(e, t.anderen)
   };
+}
+
+// Wat te kiezen is bij wijzigen: de bestelbare extra's, plus wat er al op deze bestelling zit (tegen de prijs van toen).
+function eigenExtras_(t) {
+  var gehad = extraGehad_(t.b.extras);
+  var uit = [];
+  var gezien = {};
+  t.actief.extras.forEach(function (x) {
+    var oud = Object.prototype.hasOwnProperty.call(gehad, x.id) ? gehad[x.id] : null;
+    if (!extraBestelbaar(x) && !oud) return;
+    var k = extraVoorPagina_(x);
+    if (oud) { k.prijsCenten = oud.gegevens.prijsCenten; k.naam = oud.gegevens.naam; }
+    gezien[x.id] = true;
+    uit.push(k);
+  });
+  Object.keys(gehad).forEach(function (id) {
+    var g = gehad[id].gegevens;
+    if (!gezien[id]) uit.push({ id: id, naam: g.naam, vraag: 'Aftoppen met ' + g.naam + '?', prijsCenten: g.prijsCenten, allergenen: [], dier: g.dier || '' });
+  });
+  return uit;
 }
 
 // Gedeelde controles voor wijzigen en annuleren. -> fout-antwoord of null.
@@ -101,12 +127,17 @@ function eigenWijzigen_(invoer, deps) {
   var dicht = eigenWijzigbaar_(t, deps);
   if (dicht) return dicht;
   // naam, e-mail en telefoon worden niet gewijzigd: vaste, geldige waarden voor de gedeelde controle
+  var nieuwePizzas = invoer.pizzas === undefined ? b.pizzas : invoer.pizzas;
   var gecontroleerd = valideerBestelling({
+    // zonder extra's in het verzoek (oudere pagina) blijven de bestaande staan, ingekort tot het nieuwe aantal pizza's
+    extras: invoer.extras === undefined ? knipExtras(b.extras, nieuwePizzas).map(function (r) {
+      return { pizza: r.pizza, aantal: r.aantal, extras: r.extras.map(function (x) { return x.id; }) };
+    }) : invoer.extras,
     naam: 'Eigen bestelling', email: 'eigen@example.nl', telefoon: '0612345678',
     kwartier: invoer.kwartier === undefined ? b.kwartier : invoer.kwartier,
-    pizzas: invoer.pizzas === undefined ? b.pizzas : invoer.pizzas,
+    pizzas: nieuwePizzas,
     dieetwens: invoer.dieetwens === undefined ? b.dieetwens : invoer.dieetwens
-  }, e, t.actief.pizzas);
+  }, e, t.actief.pizzas, t.actief.extras, b.extras);
   if (!gecontroleerd.ok) {
     var fouten = {};
     ['kwartier', 'pizzas', 'dieetwens'].forEach(function (k) { if (gecontroleerd.fouten[k]) fouten[k] = gecontroleerd.fouten[k]; });
@@ -128,7 +159,7 @@ function eigenWijzigen_(invoer, deps) {
     veiligLog_(deps, 'eigen', b.nummer, 'Wijziging geweigerd: bestelling is al betaald');
     return { ok: false, code: 'BETAALD', contact: e.contactEmail };
   }
-  var velden = { kwartier: n.kwartier, pizzas: n.pizzas, aantal: n.aantal, totaalCenten: n.totaalCenten, dieetwens: n.dieetwens };
+  var velden = { kwartier: n.kwartier, pizzas: n.pizzas, extras: n.extras, aantal: n.aantal, totaalCenten: n.totaalCenten, dieetwens: n.dieetwens };
   deps.opslag.werkBestellingBij(e.editie, b.nummer, velden);
   veiligLog_(deps, 'eigen', b.nummer, 'Bestelling gewijzigd: ' + n.aantal + ' pizza\'s in kwartier ' + n.kwartier);
   var nieuw = {};

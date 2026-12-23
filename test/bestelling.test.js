@@ -16,7 +16,7 @@ test('geldige bestelling en totaal 2×950 + 1×600 = 2500', () => {
   assert.equal(r.ok, true);
   assert.deepEqual(r.bestelling, {
     naam: 'Jan Jansen', email: 'jan@example.nl', telefoon: '0612345678', kwartier: '17:15',
-    pizzas: { margherita: 2, bambini: 1 }, aantal: 3, totaalCenten: 2500, dieetwens: ''
+    pizzas: { margherita: 2, bambini: 1 }, extras: [], aantal: 3, totaalCenten: 2500, dieetwens: ''
   });
 });
 test('aantal 0 valt weg uit het resultaat', () => {

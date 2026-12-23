@@ -84,13 +84,29 @@ function rijNaarObject_(kolommen, rij) {
   return o;
 }
 
+// De extra's staan bij de pizza's in dezelfde cel, onder de sleutel '_extras' (geen recept-id). Zonder extra's is de cel als vanouds.
+function pizzasCel_(pizzas, extras) {
+  var o = {};
+  Object.keys(pizzas || {}).forEach(function (k) { o[k] = pizzas[k]; });
+  if (extras && extras.length) o._extras = extras;
+  return JSON.stringify(o);
+}
+
+// Cel -> { pizzas, extras }
+function leesPizzasCel_(waarde) {
+  var ruw = leesJson_(waarde, {});
+  var pizzas = {};
+  Object.keys(ruw).forEach(function (k) { if (k !== '_extras') pizzas[k] = ruw[k]; });
+  return { pizzas: pizzas, extras: Array.isArray(ruw._extras) ? ruw._extras : [] };
+}
+
 // Bestelling (object) -> rij in de volgorde van het tabblad Bestellingen. Tekstvelden van buren zijn tegen formules beschermd;
 // kwartier, nummer en telefoon blijven tekst (de kolommen hebben tekstopmaak, zie setup.js en voegBestellingToe).
 function bestellingNaarRij_(b) {
   var kolommen = kolommenVan_('Bestellingen');
   var kopie = {};
   Object.keys(b).forEach(function (k) { kopie[k] = b[k]; });
-  kopie.pizzas = typeof b.pizzas === 'string' ? b.pizzas : JSON.stringify(b.pizzas || {});
+  kopie.pizzas = typeof b.pizzas === 'string' ? b.pizzas : pizzasCel_(b.pizzas, b.extras);
   OPSLAG_BESTELLING_TEKSTVELDEN_.forEach(function (k) { kopie[k] = veiligVoorSheet_(kopie[k]); });
   return objectNaarRij_(kolommen, kopie);
 }
@@ -117,6 +133,7 @@ function leesJson_(waarde, standaard) {
 
 function rijNaarBestelling_(rij) {
   var o = rijNaarObject_(kolommenVan_('Bestellingen'), rij);
+  var cel = leesPizzasCel_(o.pizzas);
   var moment = o.moment;
   if (Object.prototype.toString.call(moment) === '[object Date]') moment = isNaN(moment.getTime()) ? '' : moment.toISOString();
   return {
@@ -127,7 +144,8 @@ function rijNaarBestelling_(rij) {
     email: String(leesVanSheet_(o.email)),
     telefoon: String(leesVanSheet_(o.telefoon)),
     kwartier: leesKwartierCel_(o.kwartier),
-    pizzas: leesJson_(o.pizzas, {}),
+    pizzas: cel.pizzas,
+    extras: cel.extras,
     aantal: leesGetal(o.aantal, 0),
     totaalCenten: leesGetal(o.totaalCenten, 0),
     dieetwens: String(leesVanSheet_(o.dieetwens)),
@@ -288,7 +306,14 @@ function maakSheetOpslag_() {
       var waarden = blad.getDataRange().getValues();
       for (var i = 1; i < waarden.length; i++) {
         if (String(waarden[i][0]).trim() === editie && String(waarden[i][1]).trim() === nummer) {
+          // pizza's en extra's delen een cel: samen wegschrijven
+          if (velden.pizzas !== undefined || velden.extras !== undefined) {
+            var kolPizzas = kolommen.indexOf('pizzas');
+            var huidig = leesPizzasCel_(waarden[i][kolPizzas]);
+            blad.getRange(i + 1, kolPizzas + 1).setValue(pizzasCel_(velden.pizzas !== undefined ? velden.pizzas : huidig.pizzas, velden.extras !== undefined ? velden.extras : huidig.extras));
+          }
           Object.keys(velden).forEach(function (k) {
+            if (k === 'pizzas' || k === 'extras') return;
             var kol = kolommen.indexOf(k);
             if (kol === -1) return;
             blad.getRange(i + 1, kol + 1).setValue(celWaarde_(velden[k]));

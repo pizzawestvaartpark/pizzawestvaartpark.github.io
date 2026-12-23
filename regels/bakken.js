@@ -16,8 +16,11 @@ function bakOverzicht(kwartieren) {
       (b.pizzas || []).forEach(function (p) {
         var aantal = Number(p.aantal) || 0;
         if (aantal <= 0) return;
-        var s = Object.prototype.hasOwnProperty.call(perNaam, p.naam) ? perNaam[p.naam] : null;
-        if (!s) { s = perNaam[p.naam] = { naam: p.naam, aantal: 0, metDieet: 0, bestellingen: [] }; soorten.push(s); }
+        // een pizza met extra's is een eigen soort
+        var extras = p.extras || [];
+        var sleutel = [p.naam].concat(extras).join(' + ');
+        var s = Object.prototype.hasOwnProperty.call(perNaam, sleutel) ? perNaam[sleutel] : null;
+        if (!s) { s = perNaam[sleutel] = { naam: p.naam, extras: extras, aantal: 0, metDieet: 0, bestellingen: [] }; soorten.push(s); }
         s.aantal += aantal;
         if (heeftDieet) s.metDieet += aantal;
         s.bestellingen.push({ nummer: b.nummer, aantal: aantal, dieet: heeftDieet });
@@ -25,7 +28,12 @@ function bakOverzicht(kwartieren) {
       });
     });
     if (!totaal) return;
-    soorten.sort(function (a, b) { return b.aantal - a.aantal || (a.naam < b.naam ? -1 : (a.naam > b.naam ? 1 : 0)); });
+    // dezelfde pizza onder elkaar: eerst op totaal per naam, dan zonder extra's voor met
+    var perPizza = {};
+    soorten.forEach(function (s) { perPizza[s.naam] = (perPizza[s.naam] || 0) + s.aantal; });
+    soorten.sort(function (a, b) {
+      return perPizza[b.naam] - perPizza[a.naam] || (a.naam < b.naam ? -1 : (a.naam > b.naam ? 1 : 0)) || a.extras.length - b.extras.length;
+    });
     uit.push({ kwartier: k.kwartier, label: k.label, totaal: totaal, soorten: soorten, dieet: dieet });
   });
   return uit;

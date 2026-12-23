@@ -218,6 +218,8 @@ var Beheer = (function () {
     root.appendChild(waarschuwing);
     var inhoud = m('div', 'kk-menu-inhoud');
     root.appendChild(inhoud);
+    var extraVak = m('div');
+    root.appendChild(extraVak);
 
     // Niet-opgeslagen wijzigingen: eerst vragen voordat we van avond of scherm wisselen. ga() voert de wissel uit.
     function waarschuw(ga, terug) {
@@ -422,15 +424,16 @@ var Beheer = (function () {
 
     function openVorm(recept) {
       st.vormOpen = true;
+      extraVak.hidden = true;
       leeg(inhoud);
       inhoud.appendChild(receptFormulier(recept, function (waarschuwingen, tekst) {
-        st.vormOpen = false;
+        st.vormOpen = false; extraVak.hidden = false;
         bouwRijen(st.rijen);
         teken();
         window.scrollTo(0, 0);
         if (waarschuwingen && waarschuwingen.length) bericht.zet(tekst + ' ' + waarschuwingen.join(' '), 'waarschuwing');
         else bericht.zet(tekst, 'succes');
-      }, function () { st.vormOpen = false; teken(); window.scrollTo(0, 0); }));
+      }, function () { st.vormOpen = false; extraVak.hidden = false; teken(); window.scrollTo(0, 0); }));
       window.scrollTo(0, 0);
     }
 
@@ -448,9 +451,99 @@ var Beheer = (function () {
         st.editie = data.actieveEditie || (data.edities && data.edities.length ? data.edities[0].editie : '');
         bouwRijen(null);
         teken();
+        tekenExtras(extraVak);
       });
     }
     start();
+  }
+
+  /* ---------- extra's (aftoppen) ---------- */
+
+  function tekenExtras(doel) {
+    var bericht = maakBericht();
+    var open = null;   // null = lijst, '' = nieuw, anders het id
+    function teken() {
+      leeg(doel);
+      if (!data.extras) return;   // het script kent nog geen extra's
+      var sectie = paneel('Aftoppen (extra’s)');
+      doel.appendChild(sectie);
+      sectie.appendChild(bericht.el);
+      if (open !== null) {
+        var x = null;
+        data.extras.forEach(function (e) { if (e.id === open) x = e; });
+        sectie.appendChild(formulier(x));
+        return;
+      }
+      sectie.appendChild(m('p', 'hulp', 'Buren kunnen elke pizza hiermee laten aftoppen. Alleen een extra die aan staat en een prijs heeft, is te bestellen.'));
+      var lijst = m('ul', 'kk-instel-lijst');
+      data.extras.forEach(function (e) {
+        var aan = e.aan && e.prijs;
+        var li = m('li', 'kk-instel-rij' + (aan ? ' kk-aan' : ''));
+        var t = m('div', 'kk-instel-tekst');
+        var naam = m('div', 'kk-menu-naam', e.naam);
+        naam.appendChild(m('span', 'kk-badge ' + (aan ? 'kk-badge-actief' : 'kk-badge-uit'), aan ? 'Aan' : 'Uit'));
+        t.appendChild(naam);
+        t.appendChild(m('div', 'kk-menu-allergenen', (e.prijs ? '€ ' + e.prijs : 'Nog geen prijs') + (e.dier ? ' · ' + e.dier : '') +
+          (e.allergenen.length ? ' · ' + allergeenLabels(e.allergenen).join(', ') : '')));
+        li.appendChild(t);
+        var acties = m('div', 'kk-menu-acties');
+        var b = knop('Bewerken', '', function () { open = e.id; bericht.wis(); teken(); });
+        b.setAttribute('aria-label', e.naam + ' bewerken');
+        acties.appendChild(b);
+        li.appendChild(acties);
+        lijst.appendChild(li);
+      });
+      sectie.appendChild(lijst);
+      sectie.appendChild(knop('+ Nieuwe extra', '', function () { open = ''; bericht.wis(); teken(); }));
+    }
+    function formulier(x) {
+      var vorm = m('form', 'kk-recept-form');
+      vorm.noValidate = true;
+      var velden = {
+        naam: veld('Naam', tekstInvoer('text', x ? x.naam : '', { maxlength: '40' })),
+        vraag: veld('Vraag op de bestelpagina', tekstInvoer('text', x ? x.vraag : '', { maxlength: '80', placeholder: 'Aftoppen met …?' }), null, true),
+        prijs: veld('Prijs in euro', tekstInvoer('text', x ? x.prijs : '', { inputmode: 'decimal', placeholder: '2,50' }))
+      };
+      var dier = document.createElement('select');
+      (data.dieren || ['']).forEach(function (d) { var o = m('option', '', d || 'geen'); o.value = d; dier.appendChild(o); });
+      dier.value = x ? x.dier : '';
+      velden.dier = veld('Diersoort', dier);
+      velden.ingredienten = veld('Ingrediënten per portie', tekstInvoer('text', x ? x.ingredienten : '', { maxlength: '200' }),
+        'Voor de inkooplijst, met hoeveelheid. Bijvoorbeeld: Prosciutto Crudo 40; rucola 10', true);
+      ['naam', 'vraag', 'prijs', 'dier', 'ingredienten'].forEach(function (k) { vorm.appendChild(velden[k].wrap); });
+      var kiezer = allergenenKiezer(x ? x.allergenen : []);
+      vorm.appendChild(kiezer.el);
+      var aan = vink('Aan (te bestellen)', x ? x.aan : false);
+      vorm.appendChild(aan.label);
+      var rij = m('div', 'kk-rij-knoppen kk-vorm-knoppen');
+      var op = knop('Opslaan', 'kk-geel'); op.type = 'submit';
+      rij.appendChild(op);
+      rij.appendChild(knop('Annuleren', '', function () { open = null; bericht.wis(); teken(); }));
+      vorm.appendChild(rij);
+      vorm.addEventListener('submit', function (ev) {
+        ev.preventDefault();
+        Object.keys(velden).forEach(function (k) { velden[k].fout(''); });
+        bericht.wis();
+        op.disabled = true;
+        vraag({ actie: 'beheerExtraOpslaan', extra: {
+          id: x ? x.id : '', naam: velden.naam.invoer.value, vraag: velden.vraag.invoer.value, prijs: velden.prijs.invoer.value,
+          dier: dier.value, ingredienten: velden.ingredienten.invoer.value, allergenen: kiezer.waarde(), aan: aan.invoer.checked
+        } }).then(function (a) {
+          op.disabled = false;
+          if (!a) return;
+          if (a.ok) { data = a; open = null; bericht.zet('Opgeslagen.', 'succes'); teken(); return; }
+          if (a.code === 'ONGELDIG' && a.fouten) {
+            var overig = [];
+            Object.keys(a.fouten).forEach(function (k) { if (velden[k]) velden[k].fout(a.fouten[k]); else overig.push(a.fouten[k]); });
+            if (overig.length) bericht.zet(overig.join(' '), 'fout');
+            return;
+          }
+          bericht.zet(foutTekst(a), 'fout');
+        });
+      });
+      return vorm;
+    }
+    teken();
   }
 
   // Het receptformulier. klaar(waarschuwingen, tekst) na opslaan; annuleer() bij Annuleren.
@@ -1066,6 +1159,17 @@ var Beheer = (function () {
     });
     if (!(d.perPizza || []).length) pl.appendChild(m('li', 'kk-leeg', 'Nog geen bestellingen.'));
     midden.appendChild(pl);
+    if ((d.perExtra || []).length) {
+      midden.appendChild(m('h3', 'kk-kleinkop kk-extra-kop', 'Extra’s'));
+      var xl = m('ul', 'kk-cijferlijst');
+      d.perExtra.forEach(function (x) {
+        var li = m('li', '');
+        li.appendChild(m('span', '', x.naam));
+        li.appendChild(m('b', '', x.aantal + '×'));
+        xl.appendChild(li);
+      });
+      midden.appendChild(xl);
+    }
     kolommen.appendChild(midden);
 
     var rechts = m('div', 'kk-cijferkolom');

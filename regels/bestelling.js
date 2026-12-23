@@ -25,9 +25,10 @@ function geldigEmail_(t) {
   return punt > 0 && domein.charAt(domein.length - 1) !== '.';
 }
 
-// invoer: { naam, email, telefoon, kwartier, pizzas: { id: aantal }, dieetwens }
+// invoer: { naam, email, telefoon, kwartier, pizzas: { id: aantal }, extras (zie extras.js), dieetwens }
+// extraDefs en oudeExtras zijn optioneel (extras.js moet dan geladen zijn).
 // -> { ok: true, bestelling: {...} } of { ok: false, fouten: { veld: melding } }
-function valideerBestelling(invoer, editie, pizzas) {
+function valideerBestelling(invoer, editie, pizzas, extraDefs, oudeExtras) {
   invoer = invoer || {};
   var fouten = {};
 
@@ -76,12 +77,19 @@ function valideerBestelling(invoer, editie, pizzas) {
   }
   if (pizzaFout) fouten.pizzas = pizzaFout;
 
+  var extras = [];
+  if (!pizzaFout && invoer.extras !== undefined && invoer.extras !== null) {
+    var gecontroleerd = controleerExtras(invoer.extras, gekozen, extraDefs || [], oudeExtras || []);
+    if (gecontroleerd.ok) { extras = gecontroleerd.regels; totaalCenten += gecontroleerd.centen; }
+    else fouten.pizzas = gecontroleerd.melding;
+  }
+
   if (Object.keys(fouten).length > 0) return { ok: false, fouten: fouten };
   return {
     ok: true,
     bestelling: {
       naam: naam, email: email, telefoon: telefoon, kwartier: kwartier,
-      pizzas: gekozen, aantal: aantal, totaalCenten: totaalCenten, dieetwens: dieetwens
+      pizzas: gekozen, extras: extras, aantal: aantal, totaalCenten: totaalCenten, dieetwens: dieetwens
     }
   };
 }

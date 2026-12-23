@@ -1,5 +1,5 @@
 // Mailteksten. Alle invoer wordt HTML-geëscaped; de dieetwens zelf komt nooit in een mail.
-// Vereist: geld.js (centenNaarTekst), editie.js (kwartierLabel), hulp.js (amsterdamNaarDate), opslag.js (leesInstelling_).
+// Vereist: geld.js (centenNaarTekst), extras.js (pizzaUitsplitsing), editie.js (kwartierLabel), hulp.js (amsterdamNaarDate), opslag.js (leesInstelling_).
 // Aanpasbare delen: per mail het onderwerp en de vrije tekst (Instellingen: mail.<soort>.onderwerp / mail.<soort>.tekst).
 // De vaste blokken (pizza's, totaal, ophalen, betalen, persoonlijke link, afmeldlink, dieetwens-ja/nee) komen altijd automatisch onder de tekst.
 
@@ -17,8 +17,9 @@ function mailKader_(koptekst, inhoud) {
 function pizzaRegels_(bestelling, pizzas) {
   var namen = {};
   (pizzas || []).forEach(function (p) { namen[p.id] = p.naam; });
-  var regels = Object.keys(bestelling.pizzas || {}).map(function (id) {
-    return '<li>' + esc_(bestelling.pizzas[id]) + '× ' + esc_(namen[id] || id) + '</li>';
+  var regels = pizzaUitsplitsing(bestelling).map(function (r) {
+    var met = r.extras.map(function (x) { return esc_(x.naam) + ' (+ ' + esc_(centenNaarTekst(x.prijsCenten)) + ')'; });
+    return '<li>' + esc_(r.aantal) + '× ' + esc_(namen[r.id] || r.id) + (met.length ? ' met ' + met.join(' en ') : '') + '</li>';
   });
   return '<ul style="padding-left:20px">' + regels.join('') + '</ul>';
 }

@@ -75,10 +75,15 @@ function keukenOverzicht_(editie, pizzas, bestellingen, recepten) {
   gesorteerd.forEach(function (b) {
     var actief = b.status !== 'geannuleerd';
     var k = perKwartier[b.kwartier] || (perKwartier[b.kwartier] = { teMaken: {}, bestellingen: [] });
-    var regels = Object.keys(b.pizzas || {}).map(function (id) { return { naam: keukenPizzaNaam_(pizzas, id, recepten), aantal: b.pizzas[id] }; });
+    var regels = pizzaUitsplitsing(b).map(function (r) {
+      return { naam: keukenPizzaNaam_(pizzas, r.id, recepten), aantal: r.aantal, extras: r.extras.map(function (x) { return x.naam; }) };
+    });
     if (actief) {
       // teMaken: alleen wat nog gebakken moet worden
-      if (b.status === 'besteld') regels.forEach(function (r) { k.teMaken[r.naam] = (k.teMaken[r.naam] || 0) + r.aantal; });
+      if (b.status === 'besteld') regels.forEach(function (r) {
+        var soort = [r.naam].concat(r.extras).join(' + ');
+        k.teMaken[soort] = (k.teMaken[soort] || 0) + r.aantal;
+      });
       totalen.bestellingen++;
       totalen.pizzas += b.aantal;
       if (b.betaald) totalen.ontvangenCenten += b.totaalCenten; else totalen.openCenten += b.totaalCenten;
@@ -308,10 +313,10 @@ function keukenToevoegen_(invoer, deps) {
   var zonderEmail = tekstInvoer_(invoer.email) === '';
   var zonderTelefoon = tekstInvoer_(invoer.telefoon) === '';
   var gecontroleerd = valideerBestelling({
-    naam: invoer.naam, kwartier: invoer.kwartier, pizzas: invoer.pizzas, dieetwens: invoer.dieetwens,
+    naam: invoer.naam, kwartier: invoer.kwartier, pizzas: invoer.pizzas, extras: invoer.extras, dieetwens: invoer.dieetwens,
     email: zonderEmail ? 'geen@keuken.invalid' : invoer.email,
     telefoon: zonderTelefoon ? '0600000000' : invoer.telefoon
-  }, e, actief.pizzas);
+  }, e, actief.pizzas, actief.extras);
   if (!gecontroleerd.ok) return { ok: false, code: 'ONGELDIG', fouten: gecontroleerd.fouten };
   var b = gecontroleerd.bestelling;
   if (zonderEmail) b.email = '';
@@ -326,7 +331,7 @@ function keukenToevoegen_(invoer, deps) {
   var nummer = volgendNummer_(deps, e.editie, bestaand);
   var rij = {
     editie: e.editie, nummer: nummer, moment: deps.nu().toISOString(), naam: b.naam, email: b.email, telefoon: b.telefoon,
-    kwartier: b.kwartier, pizzas: b.pizzas, aantal: b.aantal, totaalCenten: b.totaalCenten, dieetwens: b.dieetwens,
+    kwartier: b.kwartier, pizzas: b.pizzas, extras: b.extras, aantal: b.aantal, totaalCenten: b.totaalCenten, dieetwens: b.dieetwens,
     betaald: false, status: 'besteld', bron: 'keuken', bedanktVerstuurd: false
   };
   deps.opslag.voegBestellingToe(rij);

@@ -3,6 +3,7 @@
 (function () {
   var config = null;
   var aantallen = {}; // { pizzaId: aantal }
+  var keuzes = {};    // extra's per losse pizza, zie extrakeuze.js
   var gekozenKwartier = '';
   var verstuurt = false;
   var modus = 'nieuw'; // 'nieuw' of 'wijzig' (persoonlijke link)
@@ -48,7 +49,7 @@
   function totaalCenten() {
     var c = 0;
     config.menu.forEach(function (p) { c += (aantallen[p.id] || 0) * p.prijsCenten; });
-    return c;
+    return c + ExtraKeuze.centen(keuzes, aantallen, config.extras);
   }
 
   function bestelbaar(p) { return typeof p.prijsCenten === 'number' && isFinite(p.prijsCenten); }
@@ -106,6 +107,10 @@
       plus.addEventListener('click', function () { wijzig(p.id, 1); });
       teller.appendChild(min); teller.appendChild(aantal); teller.appendChild(plus);
       li.appendChild(teller);
+      var extraVak = maakEl('div', 'rij-extras');
+      extraVak.id = 'extras-' + p.id;
+      extraVak.hidden = true;
+      li.appendChild(extraVak);
       lijst.appendChild(li);
     });
     ververs();
@@ -135,6 +140,10 @@
       zetTekst('aantal-' + p.id, String(aantallen[p.id] || 0));
       el('min-' + p.id).disabled = !bestelbaar(p) || !(aantallen[p.id] > 0);
       el('plus-' + p.id).disabled = !bestelbaar(p) || totaal >= max;
+      ExtraKeuze.teken(el('extras-' + p.id), {
+        pizza: p, aantal: aantallen[p.id] || 0, keuzes: keuzes, extras: config.extras, voorvoegsel: 'x',
+        onWissel: function () { wisFout('pizzas'); zetTekst('totaal', centenNaarTekst(totaalCenten())); }
+      });
     });
     zetTekst('totaal', centenNaarTekst(totaalCenten()));
     tekenKwartieren();
@@ -284,6 +293,7 @@
       naam: el('naam').value, email: el('email').value, telefoon: el('telefoon').value,
       kwartier: gekozenKwartier, pizzas: JSON.parse(JSON.stringify(aantallen)), dieetwens: el('dieetwens').value
     };
+    if (config.extras) v.extras = ExtraKeuze.naarVerzoek(keuzes, aantallen);
     if (el('interesse').checked) v.interesse = true;
     return v;
   }
@@ -368,7 +378,7 @@
     if (verstuurt) return;
     wisAlleFouten();
     zetVerstuurt(true);
-    var belofte = modus === 'wijzig' ? wijzigOpties.verstuur({ pizzas: JSON.parse(JSON.stringify(aantallen)), kwartier: gekozenKwartier, dieetwens: el('dieetwens').value }) : Api.stuur(verzoek());
+    var belofte = modus === 'wijzig' ? wijzigOpties.verstuur({ pizzas: JSON.parse(JSON.stringify(aantallen)), extras: config.extras ? ExtraKeuze.naarVerzoek(keuzes, aantallen) : undefined, kwartier: gekozenKwartier, dieetwens: el('dieetwens').value }) : Api.stuur(verzoek());
     belofte.then(function (a) {
       try { verwerk(a); } catch (e) {
         if (a && a.ok && a.nummer) {
@@ -395,6 +405,7 @@
     var kwijt = false;
     Object.keys(begin.pizzas).forEach(function (id) { if (ids[id]) aantallen[id] = begin.pizzas[id]; else kwijt = true; });
     gekozenKwartier = begin.kwartier;
+    keuzes = ExtraKeuze.uitBestelling(begin.extras, aantallen);
     el('dieetwens').value = begin.dieetwens || '';
     wisAlleFouten();
     Array.prototype.forEach.call(document.querySelectorAll('.alleen-nieuw'), function (n) { n.hidden = true; });
