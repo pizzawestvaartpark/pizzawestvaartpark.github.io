@@ -233,6 +233,6 @@ body[data-scherm=alle] #voet-verder, body[data-scherm=af] #voet-af { display: fl
 .naast #voet-verder .vk-geel { max-width: 400px; }
 /* kleine telefoon: de extra's naast elkaar en de knop zoveel mogelijk in beeld */
 @media (max-width: 389px) { .vk-extra { gap: 6px; } .vk-scherm .vk-chip > button:first-child { font-size: 13px; padding-left: 9px; } .vk-chip .foto-knop { width: 30px; } }
-@media (max-height: 600px) and (max-width: 819px) { .vk-kop { padding-top: 4px; padding-bottom: 4px; } #kaart small { display: none; } .vk-kies { margin-top: 8px; gap: 8px 20px; } }
+@media (max-height: 600px) and (max-width: 819px) { .vk-kop { padding-top: 4px; padding-bottom: 4px; } #kaart small { display: none; } .vk-kies { margin-top: 6px; gap: 6px 20px; } .vk .vk-verhaal > p { margin-top: 3px; font-size: 15px; line-height: 1.3; } .vk .vk-verhaal > .vk-bevat { font-size: 14px; } .vk-naam h1 { font-size: 26px; } }
 @media (hover: hover) { .vk-sleep { cursor: grab; } .vk-sleep:active { cursor: grabbing; } }
 @media (prefers-reduced-motion: reduce) { .vk *, .vk *::before, .vk *::after { animation: none !important; transition: none !important; } }
