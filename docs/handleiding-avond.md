@@ -31,18 +31,39 @@ Het hamburgermenu (☰) heeft drie schermen: **Avond**, **Menu** en **Instelling
 - Controleer ze met de etiketten van je producten, voordat de avond begint. Let vooral op salami, salsiccia, pesto en truffelsalsa.
 - Open de bestelpagina en kijk of de pizza's, prijzen en allergenen kloppen.
 
+### 4. Aftoppen (Menu → Aftoppen (extra's))
+- Burrata en Italiaanse parmaham staan klaar, maar **uit en zonder prijs**. Tik op **Bewerken**, vul de prijs in, zet **Aan** en sla op. Zonder prijs is een extra niet te bestellen.
+- Controleer ook de allergenen (burrata: melk) en de ingrediënten per portie (burrata 1, Prosciutto Crudo 40 gram). Dat zijn schattingen. Ze tellen mee in de inkooplijst.
+- Buren kiezen per losse pizza. Een extra telt niet als pizza voor de grenzen.
+- Verander je later de prijs? Bestaande bestellingen houden de oude prijs.
+
+### 5. Herinnering voor de avond (Avond-scherm)
+- Tik op **Herinnering voor de avond**. Je ziet eerst hoeveel mails er gaan; pas na bevestigen worden ze verstuurd: tijd, adres, bestelnummer en of er nog betaald moet worden.
+- Elke bestelling krijgt hem hooguit een keer. Er gaat nooit iets vanzelf uit.
+- De tekst pas je aan bij **Instellingen → Mailteksten**.
+
 ## Tijdens de avond (Avond-scherm)
 - Bovenaan staan de cijfers: pizza's, omzet, ontvangen en nog open.
 - Per kwartier staan de bestellingen. Dieetwensen staan in het rood.
 - Klap **Cijfers en inkooplijst** open om de totalen per pizza en de inkooplijst te zien.
+- Met **Bestellingen | Bakken** wissel je van weergave. **Bakken** telt per kwartier de pizza's per soort op, met de bestelnummers eronder. Pizza's met een extra staan apart in geel. Dieetwensen staan in het rood. Wat al in de oven of klaar is, telt niet meer mee.
+- Op de bestelpagina zien buren bij een kwartier "rustig" of "druk" (vanaf de helft van de zachte grens), zonder aantallen.
 
 Knoppen per bestelling:
 - **Gaat de oven in**: de buur krijgt een mail. Op de iPad opent ook WhatsApp met een klaar bericht. Jij tikt op verzenden. Zonder 06-nummer gaat alleen de mail.
+- **Klaar om op te halen**: na de oven. Op de iPad opent WhatsApp met een klaar bericht; jij tikt op verzenden. Zonder 06-nummer gaat er niets uit.
 - **Opgehaald**: de buur heeft de pizza's meegenomen. Er gaat geen mail uit.
+- **Stap terug**: per ongeluk gedrukt? Dit zet de bestelling een status terug. Zet je hem terug naar besteld en weer in de oven, dan gaat de ovenmail opnieuw.
+- **Verwijderen**: haalt de bestelling helemaal weg, in elke status, ook als hij al is opgehaald. Je bevestigt eerst; er gaat geen mail uit en het bestelnummer wordt niet opnieuw gebruikt. Heeft de buur al betaald, dan waarschuwt de keuken: regel het terugbetalen zelf.
 - **Betaald**: zet het vinkje aan. Doe dat pas na controle in het Tikkie-overzicht. Klopt het toch niet? Tik op **Toch niet betaald**.
 - **Annuleer**: de bestelling vervalt. Je moet bevestigen.
 
-Betaald afvinken:
+Betalingen nalopen (ingeklapt op het Avond-scherm):
+- Plak de lijst met Tikkie-betalingen (naam, bedrag, omschrijving) en tik op nalopen.
+- De keuken stelt koppelingen voor op bestelnummer, en anders op naam en bedrag, met **zeker** of **controleren**. Kijk ze na en bevestig: pas dan staat er "betaald".
+- De geplakte tekst wordt nergens bewaard.
+
+Betaald afvinken met de hand:
 - Zoek de naam en het bedrag uit de Tikkie in het Tikkie-overzicht.
 - Of zoek het P-nummer (bijvoorbeeld P-001), als de betaler dat erbij zette.
 
@@ -55,6 +76,7 @@ Buren kunnen hun bestelling zelf bekijken, wijzigen of annuleren. Dat doen ze me
 Staat er geen avond op actief? Dan zegt het Avond-scherm dat, met een knop naar Avonden. De keuken werkt gewoon door.
 
 ## Na de avond
+- **Avondverslag**: in **Cijfers en inkooplijst** staat onderaan een kort verslag (aantallen per soort, extra's, omzet, betaald, openstaand, drukste kwartier), zonder namen. Met **Verslag afdrukken** print je het. Werkt afdrukken niet vanuit het icoon op het beginscherm, open de keuken dan in Safari.
 - **Bedankmail naar iedereen**: de dag erna. Dit mailt alle buren die hun pizza's hebben opgehaald en een e-mailadres hebben. Niemand krijgt hem twee keer.
 - Bestellingen verdwijnen **31 dagen na de avond** vanzelf uit de Sheet. Je hoeft niets te doen.
 - De interesselijst blijft staan (zie hieronder).

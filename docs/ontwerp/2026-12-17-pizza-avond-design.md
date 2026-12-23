@@ -194,3 +194,17 @@ De keuken kan onder Instellingen → Mails van elk van de zes mails (bevestiging
 - **Backend.** `beheerLees` geeft `mailteksten` (soort, titel, onderwerp, tekst, standaardOnderwerp, standaardTekst, aangepast). Nieuwe acties `beheerMailtekstOpslaan` en `beheerMailtekstVoorbeeld` (voorbeeld met een vaste bestelling van "Mieke", P-012; het scherm toont het in een `iframe` met `sandbox=""`). Beide vragen een keukensessie. De sjablonen krijgen de aanpassingen via `opties.teksten` (zie `mailTekstenLaden_(deps)`, eenmaal per aanroep); lukt lezen niet, dan gelden de standaardteksten en gaat de mail gewoon weg.
 - **Verschillen met de oude mails.** Met de standaardteksten is de uitvoer gelijk aan die van voor deze wijziging, behalve: het bestelnummer in de tekst staat niet meer vet, en in de betaalherinnering staat "Al betaald? Dan kun je deze mail negeren." boven het bedrag en de betaalregel.
 - **Uitrollen.** Eerst het Apps Script deployen, daarna pas Pages (het scherm gebruikt de nieuwe acties).
+
+## Keukenuitbreidingen (23 december)
+
+De drie keukenschermen en de regels hierboven blijven gelden. Er zijn geen nieuwe kolommen of tabbladen; `installeer` hoeft niet opnieuw. Volgorde van uitrollen: eerst Apps Script, dan de pagina's. Nieuwe knoppen verschijnen alleen als de server `extra: true` meestuurt.
+
+- **Bakken** (`regels/bakken.js`): schakelaar op Avond; per kwartier opgeteld per soort en extra's-combinatie. Status in de oven, klaar, opgehaald en geannuleerd telt niet mee.
+- **Klaar**: status `klaar` tussen `in de oven` en `opgehaald` (actie `keukenKlaar`), met wa.me-link.
+- **Stap terug en verwijderen** (`keukenTerug`, `keukenVerwijder`): het hoogste verwijderde nummer staat in Instellingen `nummer.<editie>`, zodat nummers niet terugkomen.
+- **Betalingen** (`regels/betalingen.js`): ontleden en koppelen gebeurt in de browser; alleen de bevestigde bestelnummers gaan naar de server (`keukenBetaaldMeerdere`).
+- **Drukte**: de server stuurt `rustig` of `druk` (bezet x 2 >= zachte grens). `vrij` is begrensd op het maximum per bestelling; het is alleen lager als een kwartier bijna vol is.
+- **Herinnering** (`keukenAvondherinnering`): voorbeeld met aantal, versturen alleen met `versturen: true`; verzonden nummers in Instellingen `avondherinnering.<editie>`.
+- **Avondverslag**: onderdeel van Cijfers en inkooplijst, zonder namen.
+- **Aftoppen** (`regels/extras.js`): definities als JSON in Instellingen `extras` (vaste id's `burrata`, `parmaham`; standaard uit, zonder prijs). Per bestelling staat de keuze met de toen geldende prijs in de cel `pizzas` onder `_extras`. De server rekent de prijs uit. Extra's tellen niet mee voor grenzen en deegballen, wel voor inkooplijst, allergenen en het vega-label. In `site/extrakeuze.js` is per extra een plek voor een "i"-knop (`window.extraInfoKnop(id, naam)`).
+
