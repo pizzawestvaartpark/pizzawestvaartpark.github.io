@@ -691,6 +691,25 @@ var Beheer = (function () {
     ingFs.appendChild(ingFout);
     var rijen = [];
 
+    // Lijntjes op de foto: achter elk ingrediënt een vinkje. Kan alleen bij een pizza met een foto op de plank (daar is de plek van de ingrediënten bekend).
+    var opPlank = !nieuw && typeof PLANKEN !== 'undefined' && !!PLANKEN[recept.id] && !(data.fotos || {})['pizza-' + recept.id];
+    var lijnGekozen = !!(recept && recept.lijntjes); // eerder opgeslagen, of nu iets aangeklikt
+    var lijnHulp = null;
+    if (opPlank) {
+      lijnHulp = m('p', 'hulp kk-lijn-hulp', '');
+      lijnHulp.setAttribute('aria-live', 'polite');
+      ingFs.insertBefore(lijnHulp, rijenBox);
+    } else if (!nieuw) {
+      ingFs.insertBefore(m('p', 'hulp kk-lijn-hulp', 'Lijntjes naar de ingrediënten kunnen alleen bij de foto’s op de houten plank, niet bij een eigen foto of een pizza zonder foto.'), rijenBox);
+    }
+    function lijnenAan() { return rijen.filter(function (r) { return r.lijn && r.lijn.checked && r.sel.value && r.sel.value !== NIEUW_ING; }); }
+    function toonLijnen() {
+      if (!opPlank) return;
+      var n = lijnenAan().length;
+      rijen.forEach(function (r) { r.lijn.disabled = !r.lijn.checked && n >= LIJNTJES_MAX; r.lijn.setAttribute('aria-label', 'Lijntje op de foto naar ' + (ingredientVan(r.sel.value) ? r.sel.value : 'dit ingrediënt')); r.lijn.parentNode.classList.toggle('kk-uit', r.lijn.disabled); });
+      lijnHulp.textContent = 'Zet een vinkje bij wat een lijntje op de foto krijgt. ' + n + ' van de ' + LIJNTJES_MAX + ' gekozen' + (n >= LIJNTJES_MAX ? '. Haal er eerst een weg als je een andere wilt.' : '.');
+    }
+
     function vulSelect(r, huidig) {
       var sel = r.sel;
       leeg(sel);
@@ -725,6 +744,13 @@ var Beheer = (function () {
       r.rij.parentNode.insertBefore(r.inline, r.rij.nextSibling);
       var eerste = r.inline.querySelector('input'); if (eerste && !bestaand) eerste.focus();
     }
+    // begin: de opgeslagen vinkjes, anders wat er nu vanzelf op de bestelpagina staat
+    var lijnVanzelf = opPlank && !recept.lijntjes ? lijntjesVan(recept.id, recept.omschrijving, null) : [];
+    function lijnStart(ingredient) {
+      if (!ingredient) return false;
+      if (recept.lijntjes) return recept.lijntjes.indexOf(ingredient) !== -1;
+      return lijnVanzelf.some(function (punt) { return new RegExp(punt[5]).test(ingredient.toLowerCase()); });
+    }
     function voegRegelToe(ingredient, hoeveelheid) {
       var r = { vorigeWaarde: ingredient || '', inline: null };
       r.rij = m('div', 'kk-ing-rij');
@@ -738,13 +764,21 @@ var Beheer = (function () {
         sluitInline(r);
         rijen.splice(rijen.indexOf(r), 1);
         r.rij.parentNode.removeChild(r.rij);
+        toonLijnen();
       });
       weg.setAttribute('aria-label', 'Regel verwijderen');
       r.sel.addEventListener('change', function () {
         if (r.sel.value === NIEUW_ING) { openInline(r, null); }
         else { sluitInline(r); r.vorigeWaarde = r.sel.value; eenheidTekst(r); }
       });
-      [r.sel, r.aantal, r.eenheid, r.allerg, weg].forEach(function (x) { r.rij.appendChild(x); });
+      if (opPlank) {
+        var lijn = vink('Lijntje', lijnStart(ingredient), function () { lijnGekozen = true; toonLijnen(); });
+        lijn.label.className += ' kk-lijn';
+        r.rij.className += ' met-lijn';
+        r.lijn = lijn.invoer;
+        r.lijnLabel = lijn.label;
+      }
+      [r.sel, r.aantal, r.eenheid, r.lijnLabel, r.allerg, weg].filter(Boolean).forEach(function (x) { r.rij.appendChild(x); });
       rijenBox.appendChild(r.rij);
       rijen.push(r);
       vulSelect(r, ingredient || '');
@@ -753,7 +787,9 @@ var Beheer = (function () {
     }
     if (recept && recept.regels && recept.regels.length) recept.regels.forEach(function (x) { voegRegelToe(x.ingredient, x.hoeveelheid); });
     else voegRegelToe('', '');
-    ingFs.appendChild(knop('+ Regel toevoegen', '', function () { var r = voegRegelToe('', ''); r.sel.focus(); }));
+    toonLijnen();
+    vorm.addEventListener('change', toonLijnen);
+    ingFs.appendChild(knop('+ Regel toevoegen', '', function () { var r = voegRegelToe('', ''); toonLijnen(); r.sel.focus(); }));
     vorm.appendChild(ingFs);
 
     // allergenen: alleen lezen (volgen uit de ingrediënten)
@@ -833,6 +869,7 @@ var Beheer = (function () {
         categorie: recept && recept.categorie ? recept.categorie : 'Klassiek', // categorieën worden nergens getoond; de kolom blijft ongewijzigd
         dieet: dieet.value, dieren: gekozenDieren(), pittig: pittig.invoer.checked, omschrijving: omschr.value, ingredienten: regels, actief: actief.invoer.checked
       };
+      if (opPlank && lijnGekozen) r.lijntjes = lijnenAan().map(function (x) { return x.sel.value; });
       var verzoek = { actie: 'beheerReceptOpslaan', recept: r };
       if (nieuw) verzoek.nieuw = true;
       opslaan.disabled = true;

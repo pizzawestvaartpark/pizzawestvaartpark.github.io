@@ -32,3 +32,23 @@ test('de pagina waarschuwt bij coeliakie en verwijst naar privacy', () => {
   assert.match(lees('index.html'), /Coeliakie of glutenallergie\? Bestel dan niet bij ons\./);
   assert.match(lees('index.html'), /href="privacy\.html"/);
 });
+
+test('lijntjes: zonder keuze wat vanzelf past, met keuze precies de aangevinkte ingrediënten, elk in een eigen hoek', () => {
+  const { PLANKEN, lijntjesVan } = maakNepDom().laad(['site/planken.js'], ['PLANKEN', 'lijntjesVan']);
+  const namen = (...a) => [...lijntjesVan(...a)].map((p) => p[0]);
+  assert.deepEqual(namen('margherita', 'San Marzano tomatensaus, fior di latte mozzarella, basilicum, Parmezaanse kaas', null), ['Fior di latte', 'San Marzano tomaat', 'Basilicum', 'Parmezaanse kaas']);
+  assert.deepEqual(namen('tonijn', 'tonijn, rode ui, Parmezaanse kaas', null), ['Tonijn', 'Rode ui']); // Parmezaan daar alleen als je hem aanvinkt
+  assert.deepEqual(namen('tonijn', '', ['tonijn', 'Parmezaanse kaas']), ['Tonijn', 'Parmezaanse kaas']);
+  assert.deepEqual(namen('tonijn', 'tonijn', []), []);
+  assert.deepEqual(namen('bestaat-niet', 'tonijn', ['tonijn']), []);
+  assert.deepEqual(namen('bambini', '', ['kappertjes']), ['Kappertjes']);
+  const start = laadApp().voorbeeldRijen().Recepten;
+  for (const id of Object.keys(PLANKEN)) {
+    const ing = laadApp().parseIngredientRegels(start.find((r) => r.id === id).ingredienten).regels.map((r) => r.ingredient);
+    for (let a = 0; a < ing.length; a++) for (let b = a + 1; b < ing.length; b++) for (let c = b + 1; c < ing.length; c++) for (let d = c + 1; d < ing.length; d++) {
+      const punten = [...lijntjesVan(id, '', [ing[a], ing[b], ing[c], ing[d]])];
+      assert.equal(punten.length, 4);
+      assert.equal(new Set(punten.map((p) => p[3] + (p[4] < .5))).size, 4, id);
+    }
+  }
+});

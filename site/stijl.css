@@ -340,6 +340,9 @@ input[aria-invalid=true], textarea[aria-invalid=true] { border-color: var(--rood
 .kk-recept-form { margin-top: 14px; }
 .kk-ingredienten { margin-bottom: 8px; }
 .kk-ing-rij { display: grid; grid-template-columns: minmax(200px, 1fr) 110px 44px auto 48px; gap: 8px; align-items: center; margin-bottom: 8px; }
+.kk-ing-rij.met-lijn { grid-template-columns: minmax(200px, 1fr) 110px 44px auto auto 48px; }
+.kk-lijn { white-space: nowrap; }
+.kk-lijn.kk-uit { opacity: .45; }
 .kk-ing-eenheid { font-weight: 600; color: var(--label); }
 .kk-inline-form { margin: 0 0 12px; padding: 12px 14px; background: var(--groen-licht); border: 2px solid var(--geel); border-radius: 12px; }
 .kk-allergenen { margin: 8px 0 12px; }
@@ -373,6 +376,7 @@ input[aria-invalid=true], textarea[aria-invalid=true] { border-color: var(--rood
   .kk-menu-rij .kk-menu-acties { grid-column: 2 / -1; justify-content: flex-end; flex-wrap: nowrap; }
   .kk-editie-raster { grid-template-columns: 1fr 1fr; }
   .kk-ing-rij { grid-template-columns: minmax(0, 1fr) 100px 40px auto 48px; }
+  .kk-ing-rij.met-lijn { grid-template-columns: minmax(0, 1fr) 100px 40px auto auto 48px; }
 }
 
 /* geopende schakelknoppen blijven leesbaar, ook bij (blijvende) hover op de iPad */
@@ -480,7 +484,7 @@ input[aria-invalid=true], textarea[aria-invalid=true] { border-color: var(--rood
   .kk-panelen input, .kk-panelen textarea, .kk-interesse-tekst { width: 100%; font-size: 16px; }
   .kk-beheer input[type=date], .kk-beheer input[type=time], .kk-beheer input[type=datetime-local] { min-width: 0; -webkit-appearance: none; appearance: none; }
   .kk-beheer .kk-menu-prijs input { width: 7rem; }
-  .kk-ing-rij { grid-template-columns: minmax(0, 1fr) auto auto; gap: 8px 10px; margin-bottom: 12px; padding-bottom: 12px; border-bottom: 1px solid rgba(255,255,255,.12); }
+  .kk-ing-rij, .kk-ing-rij.met-lijn { grid-template-columns: minmax(0, 1fr) auto auto; gap: 8px 10px; margin-bottom: 12px; padding-bottom: 12px; border-bottom: 1px solid rgba(255,255,255,.12); }
   .kk-ing-rij > select { grid-column: 1 / -1; }
   .kk-ing-rij > input { grid-column: 1; }
   .kk-ing-rij .kk-pijl { min-width: 48px; }

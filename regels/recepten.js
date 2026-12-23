@@ -89,6 +89,16 @@ function parseIngredientRegels(tekst) {
   return { regels: regels, meldingen: meldingen };
 }
 
+// De cel 'lijntjes' van een recept: welke ingrediënten een lijntje op de foto krijgen. '' = nog niet gekozen (-> null), 'geen' = bewust geen,
+// anders namen met ; ertussen. Een ingrediënt dat niet meer in het recept zit, telt niet mee.
+function leesLijntjes(cel, regels) {
+  var tekst = tekstCel_(cel);
+  if (tekst === '') return null;
+  var gekozen = {};
+  tekst.split(';').forEach(function (n) { gekozen[ingredientSleutel_(n)] = true; });
+  return (regels || []).map(function (r) { return r.ingredient; }).filter(function (n, i, alle) { return gekozen[ingredientSleutel_(n)] === true && alle.indexOf(n) === i; });
+}
+
 // rijen: tabblad Recepten; ingredienten: de `lijst` uit leesIngredienten.
 // -> { recepten: [{ id, naam, categorie, dieet, omschrijving, regels, allergenen, actief }], meldingen }
 function leesRecepten(rijen, ingredienten) {
@@ -136,6 +146,7 @@ function leesRecepten(rijen, ingredienten) {
       dieet: tekstCel_(rij.dieet).toLowerCase(),
       omschrijving: tekstCel_(rij.omschrijving),
       regels: geparst.regels,
+      lijntjes: leesLijntjes(rij.lijntjes, geparst.regels),
       allergenen: sorteerAllergenen_(sleutels),
       allergenenOnzeker: onzeker,
       actief: leesJaNee(rij.actief, true)
@@ -157,7 +168,7 @@ function menuUitRecepten(menuRijen, recepten, editieCode) {
     var r = Object.prototype.hasOwnProperty.call(perId, p.id) ? perId[p.id] : null;
     if (!r) {
       meldingen.push('Pizza "' + p.id + '" staat op het menu maar niet in het receptenboek; de eigen tekst wordt gebruikt, zonder allergenen.');
-      pizzas.push({ id: p.id, naam: p.naam || p.id, omschrijving: p.omschrijving, prijsCenten: p.prijsCenten, uitgelicht: p.uitgelicht, categorie: '', dieet: '', dieren: [], pittig: false, allergenen: [], allergenenOnzeker: true });
+      pizzas.push({ id: p.id, naam: p.naam || p.id, omschrijving: p.omschrijving, prijsCenten: p.prijsCenten, uitgelicht: p.uitgelicht, categorie: '', dieet: '', dieren: [], pittig: false, lijntjes: null, allergenen: [], allergenenOnzeker: true });
       return;
     }
     if (!r.actief) {
@@ -174,6 +185,7 @@ function menuUitRecepten(menuRijen, recepten, editieCode) {
       dieet: r.dieet,
       dieren: (r.dieren || []).slice(),
       pittig: !!r.pittig,
+      lijntjes: r.lijntjes || null,
       allergenen: r.allergenen.slice(),
       allergenenOnzeker: !!r.allergenenOnzeker
     });

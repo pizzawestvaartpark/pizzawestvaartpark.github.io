@@ -114,7 +114,7 @@ const recs = () => leesRecepten([
 
 test('menuUitRecepten: vult naam, omschrijving, categorie, dieet en allergenen uit het recept', () => {
   const { pizzas, meldingen } = menuUitRecepten([menurij({ prijs: '9,50', uitgelicht: true })], recs(), '2027-01');
-  assert.deepEqual(pizzas, [{ id: 'margherita', naam: 'Margherita', omschrijving: 'tomaat', prijsCenten: 950, uitgelicht: true, categorie: 'Klassiek', dieet: 'vega', dieren: [], pittig: false, allergenen: ['gluten', 'melk'], allergenenOnzeker: false }]);
+  assert.deepEqual(pizzas, [{ id: 'margherita', naam: 'Margherita', omschrijving: 'tomaat', prijsCenten: 950, uitgelicht: true, categorie: 'Klassiek', dieet: 'vega', dieren: [], pittig: false, lijntjes: null, allergenen: ['gluten', 'melk'], allergenenOnzeker: false }]);
   assert.deepEqual(meldingen, []);
 });
 test('menuUitRecepten: bij een bestaand recept gelden naam en omschrijving van het recept, niet die van de menurij (I-1)', () => {

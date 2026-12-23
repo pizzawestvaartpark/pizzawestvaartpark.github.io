@@ -68,7 +68,7 @@ function beheerLees_(deps, lid) {
   recRijen.forEach(function (r) { if (ruw[tekstCel_(r.id)] === undefined) ruw[tekstCel_(r.id)] = tekstCel_(r.ingredienten); });
   var recepten = rec.recepten.map(function (r) {
     return {
-      id: r.id, naam: r.naam, categorie: r.categorie, dieet: r.dieet, dieren: r.dieren, dierenOpgeslagen: r.dierenOpgeslagen, pittig: r.pittig, pittigOpgeslagen: r.pittigOpgeslagen, omschrijving: r.omschrijving, actief: r.actief, allergenen: r.allergenen,
+      id: r.id, naam: r.naam, categorie: r.categorie, dieet: r.dieet, dieren: r.dieren, dierenOpgeslagen: r.dierenOpgeslagen, pittig: r.pittig, pittigOpgeslagen: r.pittigOpgeslagen, omschrijving: r.omschrijving, actief: r.actief, allergenen: r.allergenen, lijntjes: r.lijntjes,
       ingredienten: ruw[r.id] || '',
       regels: r.regels.map(function (x) { return { ingredient: x.ingredient, hoeveelheid: x.hoeveelheid, bekend: !!bekend[ingredientSleutel_(x.ingredient)] }; })
     };
@@ -395,6 +395,8 @@ function beheerGeenActief_(deps, lid) {
 
 // ---- recepten en ingrediënten ----
 
+var BEHEER_LIJNTJES_MAX_ = 4; // gelijk aan LIJNTJES_MAX in site/planken.js
+
 // Ingrediëntenregels uit tekst of lijst -> { tekst, waarschuwingen } of { fout }. De tekst is de vaste opslagvorm "naam hoeveelheid; ...".
 function beheerRegelsTekst_(waarde, bekendeNamen) {
   var tekst = '';
@@ -470,9 +472,19 @@ function beheerReceptOpslaan_(verzoek, deps, lid) {
   if (regels.fout) fouten.ingredienten = regels.fout;
   var dier = beheerDierCel_(inv.dieren);
   if (dier === null) fouten.dieren = 'Onbekende diersoort.';
+  // welke ingrediënten een lijntje op de foto krijgen; niet meegestuurd = de keuze blijft staan
+  var lijntjes = null;
+  if (inv.lijntjes !== undefined && inv.lijntjes !== null) {
+    if (Object.prototype.toString.call(inv.lijntjes) !== '[object Array]' || inv.lijntjes.length > BEHEER_LIJNTJES_MAX_ || inv.lijntjes.some(function (n) { return typeof n !== 'string'; })) {
+      fouten.lijntjes = 'Kies hoogstens ' + BEHEER_LIJNTJES_MAX_ + ' lijntjes.';
+    } else if (!regels.fout) {
+      lijntjes = inv.lijntjes.length ? leesLijntjes(inv.lijntjes.join(';'), parseIngredientRegels(regels.tekst).regels) || [] : [];
+    }
+  }
   if (Object.keys(fouten).length) return beheerOngeldig_(fouten);
   var actief = inv.actief === undefined ? (bestaand ? leesJaNee(bestaand.actief, true) : true) : inv.actief === true;
   var velden = { naam: naam, categorie: categorie, dieet: dieet, omschrijving: omschrijving, ingredienten: regels.tekst, actief: actief };
+  if (lijntjes !== null) velden.lijntjes = lijntjes.join('; ') || 'geen';
   if (dier !== '') {
     // pittig gaat mee in dezelfde cel; een oude keukenpagina stuurt het niet mee en laat de keuze staan
     var pittig = typeof inv.pittig === 'boolean' ? inv.pittig : leesPittig(bestaand ? bestaand.dier : '');

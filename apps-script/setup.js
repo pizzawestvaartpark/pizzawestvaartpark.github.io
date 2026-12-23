@@ -12,7 +12,7 @@ function tabbladDefinities() {
     { naam: 'Keukenleden', kolommen: ['email', 'naam', 'actief'], tekstKolommen: ['email', 'naam'] },
     { naam: 'Instellingen', kolommen: ['sleutel', 'waarde'], tekstKolommen: ['sleutel', 'waarde'] },
     { naam: 'Ingredienten', kolommen: ['ingredient', 'eenheid', 'allergenen', 'opmerking'], tekstKolommen: ['ingredient', 'eenheid', 'allergenen', 'opmerking'] },
-    { naam: 'Recepten', kolommen: ['id', 'naam', 'categorie', 'dieet', 'omschrijving', 'ingredienten', 'actief', 'dier'], tekstKolommen: ['id', 'naam', 'categorie', 'dieet', 'omschrijving', 'ingredienten', 'dier'] },
+    { naam: 'Recepten', kolommen: ['id', 'naam', 'categorie', 'dieet', 'omschrijving', 'ingredienten', 'actief', 'dier', 'lijntjes'], tekstKolommen: ['id', 'naam', 'categorie', 'dieet', 'omschrijving', 'ingredienten', 'dier', 'lijntjes'] },
     { naam: 'Interesse', kolommen: ['email', 'naam', 'sinds', 'sleutelHash', 'actief'], tekstKolommen: ['email', 'naam', 'sinds', 'sleutelHash'] },
     { naam: 'Fotos', kolommen: ['soort', 'id', 'versie', 'deel', 'delen', 'lengte', 'data'], tekstKolommen: ['soort', 'id', 'versie', 'data'] }
   ];

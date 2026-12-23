@@ -238,10 +238,8 @@
     beeld.classList.add('nieuw');
     bord.appendChild(beeld);
     if (window.requestAnimationFrame) window.requestAnimationFrame(function () { window.requestAnimationFrame(function () { beeld.classList.remove('nieuw'); }); }); else beeld.classList.remove('nieuw');
-    var punten = !p.foto && typeof PLANKEN !== 'undefined' && PLANKEN[p.id] || [];
-    var tekst = String(p.omschrijving || '').toLowerCase();
+    var punten = !p.foto && typeof lijntjesVan === 'function' ? lijntjesVan(p.id, p.omschrijving, p.lijntjes) : [];
     punten.forEach(function (punt) {
-      if (!new RegExp(punt[5]).test(tekst)) return;
       var t = maakEl('span', 'vk-punt', punt[0]);
       t.punt = punt;
       t.setAttribute('aria-hidden', 'true'); // dezelfde ingrediënten staan in de omschrijving

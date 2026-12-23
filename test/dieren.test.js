@@ -118,3 +118,21 @@ test('pittig opslaan: aan, uit, en een oude keukenpagina laat de keuze staan', (
   opslaan(deps, { dieren: [], pittig: false });
   assert.equal(deps.tabellen.Recepten[0].dier, 'geen,mild');
 });
+
+test('lijntjes opslaan: gekozen, geen, te veel, en een oude keukenpagina laat de keuze staan', () => {
+  const deps = basis();
+  const naam = app.parseIngredientRegels(deps.tabellen.Recepten[0].ingredienten).regels[0].ingredient;
+  const menu = () => app.behandelGet({ actie: 'config' }, deps).menu[0].lijntjes;
+  assert.equal(menu(), null);
+  opslaan(deps, { lijntjes: [naam, 'zit er niet in'] });
+  assert.equal(deps.tabellen.Recepten[0].lijntjes, naam);
+  assert.deepEqual(menu(), [naam]);
+  opslaan(deps, {});
+  assert.deepEqual(menu(), [naam]);
+  opslaan(deps, { lijntjes: [] });
+  assert.equal(deps.tabellen.Recepten[0].lijntjes, 'geen');
+  assert.deepEqual(menu(), []);
+  const r = opslaan(deps, { lijntjes: ['a', 'b', 'c', 'd', 'e'] });
+  if (r) assert.ok(r.fouten.lijntjes);
+  assert.equal(deps.tabellen.Recepten[0].lijntjes, 'geen');
+});
