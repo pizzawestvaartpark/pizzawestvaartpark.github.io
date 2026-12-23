@@ -156,6 +156,7 @@
       invoer.addEventListener('change', function () { gekozenKwartier = k.kwartier; wisFout('kwartier'); });
       var tekst = maakEl('span', '', k.label.replace('–', ' – '));
       if (!past) tekst.title = 'Te vol voor ' + nodig + (nodig === 1 ? ' pizza' : ' pizza\'s');
+      else if (k.drukte === 'rustig' || k.drukte === 'druk') tekst.appendChild(maakEl('small', 'kwartier-drukte ' + k.drukte, k.drukte));
       label.appendChild(invoer); label.appendChild(tekst);
       rij.appendChild(label);
     });

@@ -127,7 +127,7 @@ function beheerLees_(deps, lid) {
 
 // ---- mailteksten ----
 
-// De zes mails voor het scherm: de geldende tekst (eigen of standaard), de standaard en of er een eigen tekst is.
+// De mails voor het scherm: de geldende tekst (eigen of standaard), de standaard en of er een eigen tekst is.
 function beheerMailteksten_(deps) {
   var eigen = mailTekstenLaden_(deps);
   return MAIL_SOORTEN_.map(function (d) {
@@ -192,6 +192,7 @@ function beheerMailVoorbeeld_(verzoek, deps) {
   else if (inv.soort === 'annulering') mail = sjabloonAnnulering(b, e, opties);
   else if (inv.soort === 'oven') mail = sjabloonOven(b, e, opties);
   else if (inv.soort === 'bedankt') mail = sjabloonBedankt(b, e, opties);
+  else if (inv.soort === 'avond') mail = sjabloonAvond(b, e, pizzas, opties);
   else mail = sjabloonHerinnering(b, e, opties);
   beheerLog_(deps, 'beheerMailtekstVoorbeeld', inv.soort);
   return { ok: true, onderwerp: mail.onderwerp, html: mail.html };

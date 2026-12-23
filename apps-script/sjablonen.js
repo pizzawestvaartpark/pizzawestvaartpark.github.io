@@ -65,20 +65,24 @@ var MAIL_PLAATSHOUDERS_ = ['naam', 'nummer', 'totaal', 'ophalen', 'adres', 'datu
 var MAIL_MAX_ONDERWERP_ = 150;
 var MAIL_MAX_TEKST_ = 2000;
 
-// De zes mails met hun standaardonderwerp en -tekst (de huidige tekst zonder de vaste blokken).
+// De mails met hun standaardonderwerp en -tekst (de huidige tekst zonder de vaste blokken).
 var MAIL_SOORTEN_ = [
   { soort: 'bevestiging', titel: 'Bevestiging van de bestelling', onderwerp: 'Je pizzabestelling {nummer}',
     tekst: 'Hoi {naam}, bedankt voor je bestelling! Je bestelnummer is {nummer}.' },
   { soort: 'wijziging', titel: 'Bestelling gewijzigd', onderwerp: 'Je pizzabestelling {nummer} is gewijzigd',
     tekst: 'Hoi {naam}, je bestelling {nummer} is gewijzigd.' },
   { soort: 'annulering', titel: 'Bestelling geannuleerd', onderwerp: 'Je pizzabestelling {nummer} is geannuleerd',
-    tekst: 'Hoi {naam}, je bestelling {nummer} is geannuleerd.\n\nToch weer zin in pizza? Bestel gerust opnieuw, of mail ons: {contact}.' },
+    tekst: 'Hoi {naam}, je bestelling {nummer} is geannuleerd.\n\nToch weer zin in pizza? Bestel gerust opnieuw, of mail ons: {contact}.',
+    zonderContact: 'Hoi {naam}, je bestelling {nummer} is geannuleerd.\n\nToch weer zin in pizza? Bestel gerust opnieuw.' },
   { soort: 'oven', titel: 'Pizza\'s gaan de oven in', onderwerp: 'Je pizza\'s gaan nu de oven in',
     tekst: 'Hoi {naam}, je pizza\'s gaan nu de oven in.' },
   { soort: 'bedankt', titel: 'Bedankt na het ophalen', onderwerp: 'We hopen dat je het lekker vond',
-    tekst: 'Hoi {naam}, bedankt dat je kwam halen!\n\nWe hopen dat je het lekker vond. Vragen of opmerkingen? Mail ons gerust: {contact}.' },
+    tekst: 'Hoi {naam}, bedankt dat je kwam halen!\n\nWe hopen dat je het lekker vond. Vragen of opmerkingen? Mail ons gerust: {contact}.',
+    zonderContact: 'Hoi {naam}, bedankt dat je kwam halen!\n\nWe hopen dat je het lekker vond. Vragen of opmerkingen? Mail ons gerust.' },
   { soort: 'herinnering', titel: 'Betaalherinnering', onderwerp: 'Herinnering: betaal je pizza\'s {nummer}',
-    tekst: 'Hoi {naam}, we hebben nog geen betaling ontvangen voor je pizza\'s ({nummer}).\n\nAl betaald? Dan kun je deze mail negeren.' }
+    tekst: 'Hoi {naam}, we hebben nog geen betaling ontvangen voor je pizza\'s ({nummer}).\n\nAl betaald? Dan kun je deze mail negeren.' },
+  { soort: 'avond', titel: 'Herinnering voor de avond', onderwerp: 'Binnenkort pizza! Je bestelling {nummer}',
+    tekst: 'Hoi {naam}, nog even en het is zover: {datum} bakken we je pizza\'s. Tot dan!' }
 ];
 
 // De kop in de mail zelf ligt vast.
@@ -88,7 +92,8 @@ var MAIL_KOPPEN_ = {
   annulering: function () { return 'Je bestelling is geannuleerd'; },
   oven: function () { return 'Je pizza\'s gaan de oven in'; },
   bedankt: function () { return 'Smakelijk!'; },
-  herinnering: function () { return 'Herinnering: betaal je pizza\'s'; }
+  herinnering: function () { return 'Herinnering: betaal je pizza\'s'; },
+  avond: function () { return 'Tot snel op de pizza-avond'; }
 };
 
 function mailSoort_(soort) {
@@ -191,6 +196,9 @@ function mailKies_(soort, teksten) {
 function mailBouw_(soort, bestelling, editie, opties, blokken) {
   var gekozen = mailKies_(soort, opties && opties.teksten);
   var waarden = mailWaarden_(bestelling, editie);
+  // zonder contactadres geen standaardzin die op ': .' eindigt
+  var def = mailSoort_(soort);
+  if (!waarden.contact && def.zonderContact && gekozen.tekst === def.tekst) gekozen.tekst = def.zonderContact;
   var onderwerp = mailVul_(gekozen.onderwerp, waarden).replace(/[\r\n]+/g, ' ').trim();
   var inhoud = mailTekstNaarHtml_(gekozen.tekst, waarden) + blokken;
   return { onderwerp: onderwerp, html: mailKader_(MAIL_KOPPEN_[soort](bestelling), inhoud) };
@@ -213,7 +221,7 @@ function mailTekstenLaden_(deps) {
   return uit;
 }
 
-// ---- de zes mails ----
+// ---- de mails ----
 
 function ophalenBlok_(bestelling, editie) {
   return '<p>Ophalen: <strong>' + esc_(kwartierLabel(bestelling.kwartier)) + '</strong> bij ' + esc_(editie.adres) + '</p>';
@@ -263,4 +271,13 @@ function sjabloonHerinnering(bestelling, editie, opties) {
   var totaal = centenNaarTekst(bestelling.totaalCenten);
   var blokken = '<p>Bedrag: <strong>' + esc_(totaal) + '</strong></p>' + betaalBlok_(bestelling, editie, totaal);
   return mailBouw_('herinnering', bestelling, editie, opties, blokken);
+}
+
+// Herinnering voor de avond: tijd, adres, bestelnummer en of er nog betaald moet worden.
+function sjabloonAvond(bestelling, editie, pizzas, opties) {
+  var totaal = centenNaarTekst(bestelling.totaalCenten);
+  var blokken = '<p>Bestelnummer: <strong>' + esc_(bestelling.nummer) + '</strong></p>' + pizzaRegels_(bestelling, pizzas) +
+    ophalenBlok_(bestelling, editie) +
+    (bestelling.betaald ? '<p>Je hebt al betaald. Dank je wel!</p>' : '<p>Nog te betalen: <strong>' + esc_(totaal) + '</strong></p>' + betaalBlok_(bestelling, editie, totaal));
+  return mailBouw_('avond', bestelling, editie, opties, blokken);
 }

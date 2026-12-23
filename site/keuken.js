@@ -54,6 +54,7 @@
     sessieSleutel = ''; sessie('wis');
     overzicht = null; dash = null; vorigScherm = '';
     Beheer.wis(el('scherm-beheer')); menuOpen = false;
+    Extras.wis();
     if (timer) { clearInterval(timer); timer = null; }
     toon('app', false); toon('laad-scherm', false); toon('inlog-scherm', true);
     inloggenTeken(el('inlog-vak'), melding || '', function (a) {
@@ -144,7 +145,7 @@
     toon('cijfers', heeft && scherm === 'avond');
     el('knop-cijfers').setAttribute('aria-expanded', String(cijfersOpen));
     toon('cijfers-inhoud', cijfersOpen);
-    if (cijfersOpen && dash) Beheer.tekenCijfers(el('cijfers-inhoud'), dash);
+    if (cijfersOpen && dash) { Beheer.tekenCijfers(el('cijfers-inhoud'), dash); Extras.verslag(el('cijfers-inhoud'), dash); }
   }
 
   // Compacte strook bovenaan: pizza's (verkocht / maximum), omzet, ontvangen, open.
@@ -200,7 +201,7 @@
   }
 
   function tekenBestelling(b) {
-    var klasse = 'kk-bestelling' + (b.status === 'geannuleerd' ? ' kk-geannuleerd' : (b.status === 'in de oven' || b.status === 'opgehaald' ? ' kk-grijs' : ''));
+    var klasse = 'kk-bestelling' + (b.status === 'geannuleerd' ? ' kk-geannuleerd' : (b.status === 'in de oven' || b.status === 'opgehaald' ? ' kk-grijs' : (b.status === 'klaar' ? ' kk-klaar' : '')));
     var li = maakEl('li', klasse);
     var info = maakEl('div', 'kk-info');
     info.appendChild(maakEl('span', 'kk-nummer', b.nummer));
@@ -213,7 +214,7 @@
     li.appendChild(info);
 
     if (b.status !== 'besteld') {
-      var st = maakEl('div', 'kk-status', b.status);
+      var st = maakEl('div', 'kk-status', b.status === 'klaar' ? 'klaar om op te halen' : b.status);
       st.style.marginTop = '4px';
       li.appendChild(st);
     }
@@ -252,7 +253,17 @@
         actie({ actie: 'keukenOven', nummer: b.nummer });
       }));
     }
-    if (b.status === 'besteld' || b.status === 'in de oven') {
+    var klaarLink = b.whatsappKlaar && /^https:\/\/wa\.me\//.test(b.whatsappKlaar) ? b.whatsappKlaar : '';
+    if (b.status === 'in de oven' && overzicht.extra) {
+      acties.appendChild(knop(klaarLink ? 'Klaar + WhatsApp' : 'Klaar om op te halen', 'kk-geel', function () {
+        if (klaarLink) window.open(klaarLink, '_blank', 'noopener');   // binnen de klik, zie hierboven
+        actie({ actie: 'keukenKlaar', nummer: b.nummer });
+      }));
+    }
+    if (b.status === 'klaar' && klaarLink) {
+      acties.appendChild(knop('WhatsApp opnieuw', '', function () { window.open(klaarLink, '_blank', 'noopener'); }));
+    }
+    if (b.status === 'besteld' || b.status === 'in de oven' || b.status === 'klaar') {
       acties.appendChild(knop('Opgehaald', '', function () { actie({ actie: 'keukenOpgehaald', nummer: b.nummer }); }));
       acties.appendChild(knop('Annuleer', 'kk-stil kk-sluit', function () { annuleerNummer = b.nummer; teken(); }));
     }
@@ -301,7 +312,6 @@
     var geenAvond = overzicht.editie === null || overzicht.editie === undefined;
     tekenStrip();
     toon('geen-avond', geenAvond);
-    toon('kwartieren', !geenAvond);
     toon('balk-avond', !geenAvond && scherm === 'avond');
     tekenCijfers();
     if (geenAvond) { onbetaaldOpen = false; toevoegenOpen = false; bedanktVraag = false; document.title = 'Keuken – Pizza Westvaartpark'; }
@@ -333,6 +343,7 @@
     leeg(wortel);
     overzicht.kwartieren.forEach(function (k) { wortel.appendChild(tekenKaart(k, nu)); });
     if (toevoegenOpen) tekenToevoegenKwartieren();
+    Extras.teken(overzicht, nu, scherm === 'avond');
 
     var opnieuw = new Date();
     toon('kk-voet', !geenAvond);
@@ -604,6 +615,7 @@
   }
 
   Beheer.init({ stuur: stuur, sessieFout: sessieFout });
+  Extras.init({ stuur: stuur, actie: actie, sessieFout: sessieFout, melding: melding, foutTekst: foutTekst, herteken: teken, overzicht: function () { return overzicht; } });
   var negeerHash = false;
   window.addEventListener('hashchange', function () {
     if (negeerHash) { negeerHash = false; return; }

@@ -41,6 +41,7 @@
         <div class="kk-acties">
           <button type="button" class="kk-knop" id="knop-onbetaald" aria-expanded="false">Nog niet betaald</button>
           <button type="button" class="kk-knop" id="knop-toevoegen" aria-expanded="false">Bestelling toevoegen</button>
+          <button type="button" class="kk-knop" id="knop-avond" hidden>Herinnering voor de avond</button>
           <button type="button" class="kk-knop" id="knop-bedankt">Bedankmail naar iedereen</button>
         </div>
       </div>
@@ -72,6 +73,9 @@
           <button type="button" class="kk-knop kk-geel" id="bedankt-ja">Ja, versturen</button>
           <button type="button" class="kk-knop" id="bedankt-nee">Nee</button>
         </div>
+      </section>
+      <section id="paneel-avond" class="kk-paneel kk-bevestig" hidden role="alertdialog" aria-label="Herinnering voor de avond">
+        <div id="avond-inhoud"></div>
       </section>
       <section id="paneel-toevoegen" class="kk-paneel" hidden aria-labelledby="toevoegen-kop">
         <h2 id="toevoegen-kop" class="kk-paneel-kop">Bestelling toevoegen</h2>
@@ -123,21 +127,46 @@
       <p class="kk-geen-tekst">Er staat nu geen pizza-avond op actief.</p>
       <button type="button" class="kk-knop kk-geel" id="knop-naar-instellingen">Naar Instellingen</button>
     </section>
+    <div id="kk-weergave" class="kk-weergave" role="group" aria-label="Weergave" hidden>
+      <button type="button" class="kk-knop" id="weergave-lijst" aria-pressed="true">Bestellingen</button>
+      <button type="button" class="kk-knop" id="weergave-bakken" aria-pressed="false">Bakken</button>
+    </div>
     <section id="cijfers" class="kk-cijfers" hidden>
       <button type="button" class="kk-knop" id="knop-cijfers" aria-expanded="false" aria-controls="cijfers-inhoud">Cijfers en inkooplijst</button>
       <div id="cijfers-inhoud" hidden></div>
     </section>
+    <section id="betalingen" class="kk-cijfers" hidden>
+      <button type="button" class="kk-knop" id="knop-betalingen" aria-expanded="false" aria-controls="betalingen-inhoud">Betalingen nalopen</button>
+      <div id="betalingen-inhoud" class="kk-betalingen" hidden>
+        <div class="veld">
+          <label for="betalingen-tekst">Plak hier de betalingen uit Tikkie</label>
+          <p class="hulp">Naam, bedrag en omschrijving. De tekst blijft op dit apparaat en wordt nergens bewaard.</p>
+          <textarea id="betalingen-tekst" rows="6" autocomplete="off" autocorrect="off" spellcheck="false"></textarea>
+        </div>
+        <div class="kk-rij-knoppen">
+          <button type="button" class="kk-knop kk-geel" id="betalingen-voorstel">Koppelingen voorstellen</button>
+          <button type="button" class="kk-knop" id="betalingen-wis">Wissen</button>
+        </div>
+        <div id="betalingen-uitkomst" aria-live="polite"></div>
+      </div>
+    </section>
+    <div id="bakken" class="kk-bakken" hidden></div>
     <div id="kwartieren" class="kk-kwartieren"></div>
     <p class="kk-voet" id="kk-voet"></p>
     </div>
   </div>
 
+  <div id="afdruk"></div>
+
   <script src="config.js"></script>
   <script src="regels/hulp.js"></script>
   <script src="regels/geld.js"></script>
+  <script src="regels/bakken.js"></script>
+  <script src="regels/betalingen.js"></script>
   <script src="api.js"></script>
   <script src="inloggen.js"></script>
   <script src="beheer.js"></script>
+  <script src="extras.js"></script>
   <script src="keuken.js"></script>
   <script src="https://accounts.google.com/gsi/client" async defer onload="if(window.inloggenGisKlaar)inloggenGisKlaar()" onerror="if(window.inloggenGisFout)inloggenGisFout()"></script>
 </body>

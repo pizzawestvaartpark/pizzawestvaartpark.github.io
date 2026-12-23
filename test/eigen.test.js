@@ -40,7 +40,7 @@ test('bekijken: eigen bestelling met menu, kwartieren zonder de eigen bestelling
   assert.deepEqual(r.bestelling.pizzas, [{ id: 'margherita', naam: 'Margherita', aantal: 2 }]);
   assert.equal(r.bestelling.kwartier, '17:15'); assert.equal(r.bestelling.totaalTekst, '€ 18,00'); assert.equal(r.bestelling.dieetwens, 'notenallergie');
   assert.equal(r.kanWijzigen, true); assert.equal(r.editie.open, true);
-  assert.equal(r.kwartieren.find((x) => x.kwartier === '17:15').vrij, 20); // de eigen 2 pizza's tellen niet mee
+  assert.equal(r.kwartieren.find((x) => x.kwartier === '17:15').vrij, 8); // de eigen 2 pizza's tellen niet mee; hooguit maxPerBestelling
   assert.equal(r.uitverkocht, false); assert.equal('resterend' in r, false);
   assert.deepEqual(r.menu[0].allergenen, ['Gluten']);
   const tekst = JSON.stringify(r);
@@ -108,7 +108,7 @@ test('Review Focus 1: kwartier vol bij wijzigen -> VOL met vers lijstje, oude be
   const mails = deps.verstuurd.length;
   const r = eigen('eigenWijzigen', k, { kwartier: '17:30' }, deps);
   assert.equal(r.code, 'VOL');
-  assert.deepEqual(r.kwartieren.find((x) => x.kwartier === '17:30'), { kwartier: '17:30', label: '17:30–17:45', vrij: 1 });
+  assert.deepEqual(r.kwartieren.find((x) => x.kwartier === '17:30'), { kwartier: '17:30', label: '17:30–17:45', vrij: 1, drukte: 'druk' });
   const b = rij(deps, k.nummer);
   assert.equal(b.kwartier, '17:15'); assert.equal(b.aantal, 2); assert.deepEqual(b.pizzas, { margherita: 2 });
   assert.equal(deps.verstuurd.length, mails);

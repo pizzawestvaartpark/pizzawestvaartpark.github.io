@@ -3,7 +3,8 @@
 // Het e-mailadres van de ingelogde, naam, telefoon, e-mailadres en dieetwens komen nooit in een logregel of foutantwoord;
 // naam, telefoon en dieetwens staan wel in het overzicht (dat is voor de keuken).
 
-var KEUKEN_ACTIES_ = ['keukenOverzicht', 'keukenBetaald', 'keukenOven', 'keukenOpgehaald', 'keukenAnnuleer', 'keukenToevoegen', 'keukenBedankt'];
+var KEUKEN_ACTIES_ = ['keukenOverzicht', 'keukenBetaald', 'keukenOven', 'keukenOpgehaald', 'keukenAnnuleer', 'keukenToevoegen', 'keukenBedankt',
+  'keukenKlaar', 'keukenBetaaldMeerdere', 'keukenAvondherinnering'];
 
 var KEUKEN_MELDING_GEEN_LID_ = 'Dit Google-account heeft geen toegang tot de keuken.';
 var KEUKEN_MELDING_ONGELDIG_ = 'Het inlogbewijs is niet geldig. Log opnieuw in.';
@@ -56,6 +57,11 @@ function keukenWhatsapp_(b, editie) {
   return whatsappLink(b.telefoon, 'Hoi ' + b.naam + '! Je pizza\'s (' + b.nummer + ') gaan nu de oven in 🍕 Over een paar minuten liggen ze klaar bij ' + editie.adres + '.');
 }
 
+// WhatsApp-link met het bericht "je pizza's zijn klaar"; null zonder geldig 06-nummer.
+function keukenWhatsappKlaar_(b, editie) {
+  return whatsappLink(b.telefoon, 'Hoi ' + b.naam + '! Je pizza\'s (' + b.nummer + ') zijn klaar 🍕 Je kunt ze ophalen bij ' + editie.adres + '. Tot zo!');
+}
+
 // -> overzicht voor het keukenscherm; zie het ontwerp. Geannuleerde bestellingen tellen niet mee, maar blijven zichtbaar.
 function keukenOverzicht_(editie, pizzas, bestellingen, recepten) {
   var bezet = bezetting(bestellingen);
@@ -80,11 +86,11 @@ function keukenOverzicht_(editie, pizzas, bestellingen, recepten) {
     k.bestellingen.push({
       nummer: b.nummer, naam: b.naam, telefoon: b.telefoon, aantal: b.aantal, pizzas: regels,
       totaalTekst: centenNaarTekst(b.totaalCenten), dieetwens: b.dieetwens, betaald: b.betaald, status: b.status, bron: b.bron,
-      whatsapp: actief ? keukenWhatsapp_(b, editie) : null, herinnerdOp: b.herinnerdOp || ''
+      whatsapp: actief ? keukenWhatsapp_(b, editie) : null, whatsappKlaar: actief ? keukenWhatsappKlaar_(b, editie) : null, herinnerdOp: b.herinnerdOp || ''
     });
   });
   return {
-    ok: true, editie: editie.editie, titel: editie.titel, datum: editie.datum,
+    ok: true, extra: true, editie: editie.editie, titel: editie.titel, datum: editie.datum,
     kwartieren: lijst.map(function (kw) {
       var k = perKwartier[kw] || { teMaken: {}, bestellingen: [] };
       return {
@@ -142,6 +148,12 @@ function keukenStatus_(invoer, deps, nieuweStatus) {
       var oven = sjabloonOven(b, e, { teksten: mailTekstenLaden_(deps) });
       keukenMail_(deps, { onderwerp: oven.onderwerp, html: oven.html, wachtrij: false, nummer: b.nummer }, b.email, b.nummer);
     }
+  } else if (nieuweStatus === 'klaar') {
+    // geen mail: de keuken stuurt zelf een WhatsApp
+    if (b.status === 'in de oven') {
+      deps.opslag.werkBestellingBij(e.editie, b.nummer, { status: 'klaar' });
+      veiligLog_(deps, 'keuken', b.nummer, 'Klaar om op te halen');
+    }
   } else if (nieuweStatus === 'opgehaald') {
     if (b.status !== 'geannuleerd' && b.status !== 'opgehaald') {
       deps.opslag.werkBestellingBij(e.editie, b.nummer, { status: 'opgehaald' });
@@ -165,6 +177,88 @@ function keukenBetaald_(invoer, deps) {
   deps.opslag.werkBestellingBij(actief.editie.editie, b.nummer, { betaald: invoer.betaald });
   veiligLog_(deps, 'keuken', b.nummer, invoer.betaald ? 'Betaald gezet' : 'Betaald weggehaald');
   return keukenVers_(deps);
+}
+
+// Na "Betalingen nalopen": zet de bevestigde bestellingen op betaald. Alleen bestelnummers komen binnen, nooit de geplakte tekst.
+function keukenBetaaldMeerdere_(invoer, deps) {
+  var nummers = invoer.nummers;
+  if (!Array.isArray(nummers) || nummers.length < 1 || nummers.length > 500 ||
+      !nummers.every(function (n) { return typeof n === 'string' && /^P-\d{1,6}$/.test(n); })) {
+    return { ok: false, code: 'ONGELDIG', fouten: { nummers: 'Geef de bestelnummers die betaald zijn.' } };
+  }
+  var actief = leesActief_(deps);
+  if (!actief) return { ok: false, code: 'GEEN_EDITIE' };
+  var gezet = 0;
+  deps.opslag.bestellingen(actief.editie.editie).forEach(function (b) {
+    if (nummers.indexOf(b.nummer) === -1 || b.betaald || b.status === 'geannuleerd') return;
+    deps.opslag.werkBestellingBij(actief.editie.editie, b.nummer, { betaald: true });
+    veiligLog_(deps, 'keuken', b.nummer, 'Betaald gezet');
+    gezet++;
+  });
+  var antwoord = keukenVers_(deps);
+  if (antwoord.ok) antwoord.gezet = gezet;
+  return antwoord;
+}
+
+// Wie de herinnering voor de avond al kreeg staat als lijst bestelnummers in tabblad Instellingen (geen nieuwe kolom nodig).
+function keukenAvondSleutel_(editie) { return 'avondherinnering.' + editie; }
+
+function keukenAvondGehad_(deps, sleutel) {
+  return leesInstelling_(deps.opslag.rijen('Instellingen'), sleutel).split(',').filter(function (n) { return n !== ''; });
+}
+
+function keukenAvondBewaar_(deps, sleutel, nummers) {
+  var waarde = nummers.join(',');
+  var bestaat = deps.opslag.rijen('Instellingen').some(function (r) { return String(r.sleutel).trim() === sleutel; });
+  if (bestaat) deps.opslag.werkRijBij('Instellingen', { sleutel: sleutel }, { waarde: waarde });
+  else deps.opslag.voegRijToe('Instellingen', { sleutel: sleutel, waarde: waarde });
+}
+
+// Herinnering voor de avond. Zonder versturen === true alleen tellen (voor de vraag "weet je het zeker?").
+// Hooguit een keer per bestelling: onder het slot markeren, buiten het slot versturen, een mislukte mail weer vrijgeven.
+function keukenAvondherinnering_(invoer, deps) {
+  var actief = leesActief_(deps);
+  if (!actief) return { ok: false, code: 'GEEN_EDITIE' };
+  var e = actief.editie;
+  var sleutel = keukenAvondSleutel_(e.editie);
+  function kies() {
+    var gehad = keukenAvondGehad_(deps, sleutel);
+    var uit = { lijst: [], gehad: gehad, zonderEmail: 0, alVerstuurd: 0 };
+    deps.opslag.bestellingen(e.editie).forEach(function (b) {
+      if (b.status !== 'besteld') return;
+      if (gehad.indexOf(b.nummer) !== -1) uit.alVerstuurd++;
+      else if (!b.email) uit.zonderEmail++;
+      else uit.lijst.push(b);
+    });
+    return uit;
+  }
+  if (invoer.versturen !== true) {
+    var telling = kies();
+    return { ok: true, aantal: telling.lijst.length, zonderEmail: telling.zonderEmail, alVerstuurd: telling.alVerstuurd };
+  }
+  var teVersturen = deps.metSlot(function () {
+    var k = kies();
+    if (k.lijst.length) keukenAvondBewaar_(deps, sleutel, k.gehad.concat(k.lijst.map(function (b) { return b.nummer; })));
+    return k.lijst;
+  });
+  var teksten = mailTekstenLaden_(deps);
+  var mislukt = [];
+  teVersturen.forEach(function (b) {
+    try {
+      if (!keukenMail_(deps, sjabloonAvond(b, e, actief.pizzas, { teksten: teksten }), b.email, b.nummer)) mislukt.push(b.nummer);
+    } catch (fout) {
+      meldFout_(deps, 'Herinnering voor de avond voor ' + b.nummer + ' mislukt', fout);
+      mislukt.push(b.nummer);
+    }
+  });
+  if (mislukt.length) {
+    deps.metSlot(function () {
+      keukenAvondBewaar_(deps, sleutel, keukenAvondGehad_(deps, sleutel).filter(function (n) { return mislukt.indexOf(n) === -1; }));
+    });
+  }
+  var verstuurd = teVersturen.length - mislukt.length;
+  veiligLog_(deps, 'keuken', '', 'Herinneringen voor de avond: ' + verstuurd);
+  return { ok: true, verstuurd: verstuurd, mislukt: mislukt.length };
 }
 
 // E-mail en telefoon zijn hier optioneel; de rest van de controle is die van de bestelpagina, met de harde grens en zonder bestellenTot.
@@ -244,9 +338,12 @@ function behandelKeuken(verzoek, deps) {
     if (actie === 'keukenOverzicht') return keukenVers_(deps);
     if (!leesActief_(deps)) return { ok: false, code: 'GEEN_EDITIE' };
     if (actie === 'keukenBedankt') return keukenBedankt_(deps); // neemt zelf het slot, alleen waar nodig
+    if (actie === 'keukenAvondherinnering') return keukenAvondherinnering_(verzoek, deps); // idem
     return deps.metSlot(function () {
       if (actie === 'keukenBetaald') return keukenBetaald_(verzoek, deps);
+      if (actie === 'keukenBetaaldMeerdere') return keukenBetaaldMeerdere_(verzoek, deps);
       if (actie === 'keukenOven') return keukenStatus_(verzoek, deps, 'in de oven');
+      if (actie === 'keukenKlaar') return keukenStatus_(verzoek, deps, 'klaar');
       if (actie === 'keukenOpgehaald') return keukenStatus_(verzoek, deps, 'opgehaald');
       if (actie === 'keukenAnnuleer') return keukenStatus_(verzoek, deps, 'geannuleerd');
       return keukenToevoegen_(verzoek, deps);

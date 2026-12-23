@@ -63,11 +63,13 @@ function siteUrlVan_(deps) {
   try { return deps.opslag.instelling('siteUrl') || ''; } catch (e) { return ''; }
 }
 
-// [{ kwartier, label, vrij }]: vrij = zachte grens min bezet, minimaal 0.
+// [{ kwartier, label, vrij, drukte }]. vrij = ruimte onder de zachte grens, maar nooit meer dan een bestelling groot kan zijn
+// (zo staat er niet in het antwoord hoeveel er besteld is). drukte = 'druk' vanaf de helft van de zachte grens, anders 'rustig'.
 function kwartierLijst_(editie, bestellingen) {
   var bezet = bezetting(bestellingen);
   return kwartieren(editie).map(function (k) {
-    return { kwartier: k, label: kwartierLabel(k), vrij: Math.max(0, editie.zachteGrens - (bezet[k] || 0)) };
+    var vrij = Math.max(0, Math.min(editie.zachteGrens - (bezet[k] || 0), editie.maxPerBestelling));
+    return { kwartier: k, label: kwartierLabel(k), vrij: vrij, drukte: (bezet[k] || 0) * 2 >= editie.zachteGrens ? 'druk' : 'rustig' };
   });
 }
 

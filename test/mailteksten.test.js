@@ -129,10 +129,10 @@ const sessieVan = (deps) => behandelKeuken({ actie: 'keukenInloggen', idToken: '
 const doe = (actie, extra, deps, sessie) => behandelBeheer(Object.assign({ actie, sessie: sessie || sessieVan(deps) }, extra), deps);
 const instelling = (deps, sleutel) => (deps.tabellen.Instellingen.filter((r) => r.sleutel === sleutel)[0] || {}).waarde;
 
-test('beheerLees: zes mails met standaard en aangepast-vlag', () => {
+test('beheerLees: zeven mails met standaard en aangepast-vlag', () => {
   const deps = maak();
   const r = doe('beheerLees', {}, deps);
-  assert.deepEqual(r.mailteksten.map((m) => m.soort), ['bevestiging', 'wijziging', 'annulering', 'oven', 'bedankt', 'herinnering']);
+  assert.deepEqual(r.mailteksten.map((m) => m.soort), ['bevestiging', 'wijziging', 'annulering', 'oven', 'bedankt', 'herinnering', 'avond']);
   const b = r.mailteksten[0];
   assert.equal(b.titel, 'Bevestiging van de bestelling');
   assert.equal(b.aangepast, false);
