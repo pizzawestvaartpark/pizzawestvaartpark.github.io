@@ -104,7 +104,7 @@ test('startvulling: de zes nieuwe recepten met hun ingrediënten, dieet en diers
   for (const [id, naam, dieet, dieren, namen] of NIEUW) {
     const r = rec.recepten.find((x) => x.id === id);
     assert.ok(r, id);
-    assert.deepEqual([r.naam, r.dieet, r.dieren, r.regels.map((x) => x.ingredient)], [naam, dieet, dieren, ['pizzadeeg', ...namen]], id);
+    assert.deepEqual([r.naam, r.dieet, r.dieren, r.regels.map((x) => x.ingredient)], [naam, dieet, dieren, ['pizzadeeg', ...namen, 'olijfolie']], id);
   }
   // diersoort als vinkje; bij de pittige salami alleen een voorstel
   assert.deepEqual(NIEUW.map(([id]) => rec.recepten.find((x) => x.id === id).dierenOpgeslagen), [false, true, false, true, true, false]);
