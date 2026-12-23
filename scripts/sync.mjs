@@ -1,7 +1,14 @@
 // Kopieert regels/*.js naar apps-script/regels_<naam>.js en site/regels/<naam>.js. Beide doelen staan in .gitignore.
-import { copyFileSync, mkdirSync, readdirSync, rmSync } from 'node:fs';
+import { copyFileSync, existsSync, mkdirSync, readdirSync, rmSync, writeFileSync } from 'node:fs';
 import { dirname, join, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
+
+// Lijst van foto's die er echt zijn (pizza-<id>.webp en extra-<naam>.webp); de site toont alleen daarvoor een knop.
+export function schrijfFotoLijst(map) {
+  const namen = readdirSync(map).map((n) => /^((?:pizza|extra)-[a-z0-9-]+)\.webp$/.exec(n)).filter(Boolean).map((m) => m[1]).sort();
+  writeFileSync(join(map, 'lijst.js'), `// Gemaakt door scripts/sync.mjs; niet met de hand wijzigen.\nvar FOTOS = ${JSON.stringify(namen)};\n`);
+  return namen;
+}
 
 export function synchroniseer(wortel) {
   const bron = join(wortel, 'regels');
@@ -21,6 +28,8 @@ export function synchroniseer(wortel) {
     copyFileSync(join(bron, naam), join(scriptMap, 'regels_' + naam));
     copyFileSync(join(bron, naam), join(siteMap, naam));
   }
+  const fotos = join(wortel, 'site', 'afbeeldingen');
+  if (existsSync(fotos)) schrijfFotoLijst(fotos);
   return bestanden.length;
 }
 

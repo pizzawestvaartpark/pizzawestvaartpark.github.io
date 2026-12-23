@@ -90,6 +90,10 @@
       var naamRegel = maakEl('div', 'rij-naam', p.naam);
       var iconen = Iconen.rij(p);
       if (iconen) naamRegel.appendChild(iconen);
+      var foto = { sleutel: 'pizza-' + p.id, naam: p.naam, omschrijving: p.omschrijving };
+      var fotoKnop = Fotos.knop(foto);
+      if (fotoKnop) naamRegel.appendChild(fotoKnop);
+      Fotos.hover(tekst, foto);
       tekst.appendChild(naamRegel);
       if (p.omschrijving) tekst.appendChild(maakEl('div', 'rij-omschrijving', p.omschrijving));
       if (p.allergenenOnzeker === true) tekst.appendChild(maakEl('div', 'rij-allergenen', 'Allergenen: vraag het ons'));
