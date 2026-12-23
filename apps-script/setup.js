@@ -69,10 +69,10 @@ function startIngredienten_() {
     ['salami Milano', 'g', '', etiket],
     ['rode ui', 'g', '', ''],
     ['ricotta', 'g', 'melk', ''],
-    ['pikante salami', 'g', '', etiket],
+    ['salame piccante', 'g', '', etiket],
     ['groene peper', 'g', '', ''],
     ['hot honey', 'g', '', ''],
-    ['Prosciutto Cotto', 'g', '', ''],
+    ['Prosciutto Cotto', 'g', '', etiket],
     ['Prosciutto Crudo', 'g', '', ''],
     ['balsamicostroop', 'g', 'sulfiet', ''],
     ['gekruide kip', 'g', '', etiket],
@@ -92,9 +92,7 @@ function startIngredienten_() {
     ['burrata', 'stuk', 'melk', ''],
     ['tonijn', 'g', 'vis', ''],
     ['mascarpone', 'g', 'melk', ''],
-    ['provolone', 'g', 'melk', ''],
-    ['ham', 'g', '', 'etiket controleren'],
-    ['Italiaanse varkensworst', 'g', '', 'etiket controleren']
+    ['provolone', 'g', 'melk', '']
   ];
 }
 
@@ -112,7 +110,7 @@ function startRecepten_() {
     ['dolce-verde', 'Dolce Verde', 'Klassiek', 'vega', d + saus + mozz + 'gegrilde courgette 40; honing 10; Parmezaanse kaas 15; rucola 15' + olie],
     ['funghi', 'Funghi', 'Klassiek', 'vega', d + saus + mozz + 'kastanjechampignons 40; basilicum 2' + olie],
     ['salami', 'Salame Milano', 'Klassiek', '', d + saus + mozz + 'salami Milano 40; rode ui 20; ricotta 15' + olie],
-    ['diavola', 'Diavola', 'Klassiek', '', d + saus + mozz + 'pikante salami 40; groene peper 15; hot honey 10' + olie],
+    ['diavola', 'Diavola', 'Klassiek', '', d + saus + mozz + 'salame piccante 40; groene peper 15; hot honey 10' + olie],
     ['prosciutto-funghi', 'Prosciutto Cotto e Funghi', 'Klassiek', '', d + saus + mozz + 'Prosciutto Cotto 50; kastanjechampignons 40' + olie],
     ['prosciutto-crudo', 'Prosciutto Crudo', 'Klassiek', '', d + saus + mozz + 'Prosciutto Crudo 50; rucola 15; Parmezaanse kaas 15; balsamicostroop 10' + olie],
     ['pollo', 'Pollo', 'Klassiek', '', d + saus + mozz + 'gekruide kip 50; paprika 30; rode ui 20' + olie],
@@ -125,9 +123,9 @@ function startRecepten_() {
     ['bambini', 'Bambini', 'Kinderen', 'vega', 'klein pizzadeeg 1; San Marzano tomatensaus 50; fior di latte mozzarella 60; olijfolie 4'],
     ['vega', 'Giardino di Napoli', 'Klassiek', 'vega', d + saus + mozz + 'basilicum 2; groene paprika 30; kastanjechampignons 30; rode ui 20' + olie],
     ['tonijn', 'Tonno', 'Klassiek', '', d + saus + mozz + 'basilicum 2; tonijn 50; rode ui 20' + olie, 'vis'],
-    ['pittige-salami', 'Diavola alla Cipolla', 'Klassiek', '', d + saus + mozz + 'basilicum 2; pikante salami 40; rode ui 20' + olie],
-    ['bianca-prosciutto', 'Prosciutto e Funghi', 'Klassiek', '', d + 'mascarpone 50; provolone 50; kastanjechampignons 30; rode ui 20; ham 50' + olie, 'varken'],
-    ['salsiccia', 'Salsiccia', 'Klassiek', '', d + saus + mozz + 'Italiaanse varkensworst 50; rode ui 20; groene paprika 30' + olie, 'varken'],
+    ['pittige-salami', 'Diavola alla Cipolla', 'Klassiek', '', d + saus + mozz + 'basilicum 2; salame piccante 40; rode ui 20' + olie],
+    ['bianca-prosciutto', 'Prosciutto e Funghi', 'Klassiek', '', d + 'mascarpone 50; provolone 50; kastanjechampignons 30; rode ui 20; Prosciutto Cotto 50' + olie, 'varken'],
+    ['salsiccia', 'Salsiccia', 'Klassiek', '', d + saus + mozz + 'Italiaanse salsiccia 50; rode ui 20; groene paprika 30' + olie, 'varken'],
     ['bianca-funghi-burrata', 'Bianca Funghi e Burrata', 'Deluxe special', 'vega', d + 'mascarpone 50; kastanjechampignons 40; burrata 1; rucola 15' + olie]
   ];
 }

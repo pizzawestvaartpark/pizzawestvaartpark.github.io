@@ -9,7 +9,7 @@
 //   Fotos.hover(element, zelfdeInfo);            // optioneel: voorbeeld bij hover op een computer
 // sleutel = bestandsnaam zonder .webp: 'pizza-<id>' of 'extra-<naam>'.
 var Fotos = (function () {
-  var ALT = { 'extra-burrata': 'Witte pizza funghi met burrata en rucola', 'extra-parmaham': 'Pizza met parmaham en rucola' };
+  var ALT = { 'extra-burrata': 'Witte pizza funghi met burrata en rucola', 'extra-parmaham': 'Pizza met prosciutto crudo en rucola' };
   // de foto's bij extra's zijn een hele pizza; het onderschrift zegt dat het een voorbeeld is
   var VOORBEELD = 'Voorbeeld van een pizza met deze aftopping.';
   var ONDERSCHRIFT = { 'extra-burrata': VOORBEELD, 'extra-parmaham': VOORBEELD };

@@ -18,7 +18,7 @@ test('foto\'s: precies de gekoppelde productfoto\'s staan op de site', () => {
 test('foto bij een extra: eigen alt-tekst en het onderschrift "Voorbeeld van een pizza met deze aftopping."', () => {
   const dom = maakNepDom({ globals: { FOTOS: FOTOBESTANDEN } });
   dom.laad(['site/foto.js'], ['Fotos']);
-  const alt = { burrata: 'Witte pizza funghi met burrata en rucola', parmaham: 'Pizza met parmaham en rucola' };
+  const alt = { burrata: 'Witte pizza funghi met burrata en rucola', parmaham: 'Pizza met prosciutto crudo en rucola' };
   Object.keys(alt).forEach((id) => {
     const knop = dom.window.extraInfoKnop(id, id);
     assert.ok(knop, id);

@@ -90,9 +90,9 @@ test('eigen bestelling: per regel dieet en diersoorten inclusief de extra\'s', (
 const NIEUW = [
   ['vega', 'Giardino di Napoli', 'vega', [], ['San Marzano tomatensaus', 'fior di latte mozzarella', 'basilicum', 'groene paprika', 'kastanjechampignons', 'rode ui']],
   ['tonijn', 'Tonno', '', ['vis'], ['San Marzano tomatensaus', 'fior di latte mozzarella', 'basilicum', 'tonijn', 'rode ui']],
-  ['pittige-salami', 'Diavola alla Cipolla', '', ['varken'], ['San Marzano tomatensaus', 'fior di latte mozzarella', 'basilicum', 'pikante salami', 'rode ui']],
-  ['bianca-prosciutto', 'Prosciutto e Funghi', '', ['varken'], ['mascarpone', 'provolone', 'kastanjechampignons', 'rode ui', 'ham']],
-  ['salsiccia', 'Salsiccia', '', ['varken'], ['San Marzano tomatensaus', 'fior di latte mozzarella', 'Italiaanse varkensworst', 'rode ui', 'groene paprika']],
+  ['pittige-salami', 'Diavola alla Cipolla', '', ['varken'], ['San Marzano tomatensaus', 'fior di latte mozzarella', 'basilicum', 'salame piccante', 'rode ui']],
+  ['bianca-prosciutto', 'Prosciutto e Funghi', '', ['varken'], ['mascarpone', 'provolone', 'kastanjechampignons', 'rode ui', 'Prosciutto Cotto']],
+  ['salsiccia', 'Salsiccia', '', ['varken'], ['San Marzano tomatensaus', 'fior di latte mozzarella', 'Italiaanse salsiccia', 'rode ui', 'groene paprika']],
   ['bianca-funghi-burrata', 'Bianca Funghi e Burrata', 'vega', [], ['mascarpone', 'kastanjechampignons', 'burrata', 'rucola']]
 ];
 
@@ -110,14 +110,14 @@ test('startvulling: de zes nieuwe recepten met hun ingrediënten, dieet en diers
   assert.deepEqual(NIEUW.map(([id]) => rec.recepten.find((x) => x.id === id).dierenOpgeslagen), [false, true, false, true, true, false]);
   const van = (n) => v.Ingredienten.find((i) => i.ingredient === n);
   assert.deepEqual(['mascarpone', 'provolone', 'burrata', 'tonijn'].map((n) => van(n).allergenen), ['melk', 'melk', 'melk', 'vis']);
-  for (const n of ['ham', 'Italiaanse varkensworst']) assert.equal(van(n).opmerking, 'etiket controleren');
+  for (const n of ['Prosciutto Cotto', 'Italiaanse salsiccia']) assert.equal(van(n).opmerking, 'etiket controleren');
 });
 
 // een Sheet van vóór deze uitbreiding, met eigen aanpassingen
 function gevuldeSheet() {
   const v = voorbeeldRijen();
   const nieuwIds = NIEUW.map((n) => n[0]);
-  const nieuwIng = ['burrata', 'tonijn', 'mascarpone', 'provolone', 'ham', 'Italiaanse varkensworst'];
+  const nieuwIng = ['burrata', 'tonijn', 'mascarpone', 'provolone'];
   const recepten = v.Recepten.filter((r) => !nieuwIds.includes(r.id));
   recepten[0] = Object.assign({}, recepten[0], { naam: 'Onze Marinara', actief: false });
   recepten.push({ id: 'vega', naam: 'Zelfgemaakte vega', categorie: '', dieet: 'vega', omschrijving: 'eigen', ingredienten: 'pizzadeeg 1', actief: true, dier: '' });
@@ -131,7 +131,7 @@ test('beheerLees noemt wat er uit de startvulling ontbreekt', () => {
   const r = beheer({ actie: 'beheerLees', sessie: sessieVan(deps) }, deps);
   assert.deepEqual(r.startAanvulling, {
     recepten: ['Tonno', 'Diavola alla Cipolla', 'Prosciutto e Funghi', 'Salsiccia', 'Bianca Funghi e Burrata'],
-    ingredienten: ['burrata', 'tonijn', 'provolone', 'ham', 'Italiaanse varkensworst']
+    ingredienten: ['burrata', 'tonijn', 'provolone']
   });
 });
 
@@ -141,7 +141,7 @@ test('nieuwe recepten toevoegen: alleen wat ontbreekt, niets overschreven, niet 
   const voor = JSON.parse(JSON.stringify({ r: deps.tabellen.Recepten, i: deps.tabellen.Ingredienten, m: deps.tabellen.Menu }));
   const r = beheer({ actie: 'beheerStartAanvullen', sessie }, deps);
   assert.equal(r.ok, true);
-  assert.equal(r.toegevoegd.recepten.length, 5); assert.equal(r.toegevoegd.ingredienten.length, 5);
+  assert.equal(r.toegevoegd.recepten.length, 5); assert.equal(r.toegevoegd.ingredienten.length, 3);
   assert.deepEqual(deps.tabellen.Recepten.slice(0, voor.r.length), voor.r);
   assert.deepEqual(deps.tabellen.Ingredienten.slice(0, voor.i.length), voor.i);
   assert.deepEqual(deps.tabellen.Menu, voor.m);
@@ -160,7 +160,7 @@ test('nieuwe recepten toevoegen kan niet zonder inloggen', () => {
   assert.equal(deps.tabellen.Recepten.length, n);
 });
 
-test('ham en varkensworst: allergenen gelden als onzeker tot het etiket gecontroleerd is', () => {
+test('prosciutto cotto en salsiccia: allergenen gelden als onzeker tot het etiket gecontroleerd is', () => {
   const v = voorbeeldRijen();
   const rec = leesRecepten(v.Recepten, leesIngredienten(v.Ingredienten).lijst).recepten;
   for (const id of ['bianca-prosciutto', 'salsiccia']) assert.equal(rec.find((r) => r.id === id).allergenenOnzeker, true, id);

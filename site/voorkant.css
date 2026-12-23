@@ -109,8 +109,8 @@ body[data-scherm=pizza] .vk-pizza { display: flex; flex-direction: column; }
 .vk-extra { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
 .vk-hoeveelste { flex: none; width: 24px; font-weight: 700; color: var(--geel); }
 .vk-chip { display: flex; flex: 1 1 auto; align-items: center; min-height: 46px; border: 2px solid var(--geel); border-radius: 24px; }
-.vk-scherm .vk-chip > button:first-child { flex: 1; min-width: max-content; min-height: 44px; padding: 0 2px 0 12px; font-size: clamp(14px, 1vw + 10px, 16px); font-weight: 600; white-space: nowrap; }
-.vk-chip .foto-knop { flex: none; width: 36px; height: 44px; margin: 0; }
+.vk-scherm .vk-chip > button:first-child { flex: 1; min-width: max-content; min-height: 44px; padding: 0 0 0 10px; font-size: clamp(14px, 1vw + 10px, 16px); font-weight: 600; white-space: nowrap; }
+.vk-chip .foto-knop { flex: none; width: 34px; height: 44px; margin: 0; }
 .vk-chip .foto-i { width: 22px; height: 22px; font-size: 13px; border-width: 1.5px; }
 .vk-chip.aan { background: var(--geel); color: var(--groen); }
 .vk-chip.aan .foto-i { color: var(--groen); }

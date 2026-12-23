@@ -10,7 +10,7 @@ var DIEREN = [
 
 // 'ham\b' vangt ook 'parmaham' maar niet 'champignon'; 'gehakt\b' niet 'gehakte peterselie'.
 var DIER_PATRONEN_ = {
-  varken: /varken|ham\b|salami|prosciutto|nduja|salsiccia|guanciale|pancetta/,
+  varken: /varken|ham\b|salami|salame|prosciutto|nduja|salsiccia|guanciale|pancetta/,
   rund: /rund|bresaola|gehakt\b/,
   kip: /\bkip/,
   vis: /ansjovis|tonijn|zalm/
@@ -57,6 +57,6 @@ function leesPittig(tekst) {
 // regels: [{ ingredient }] -> true als er iets pittigs in zit
 function stelPittigVoor(regels) {
   return (regels || []).some(function (r) {
-    return /pikant|pittig|nduja|chil+i|peperoncin|jalape|hot honey/.test(String((r && r.ingredient) || '').toLowerCase());
+    return /pikant|piccant|pittig|nduja|chil+i|peperoncin|jalape|hot honey/.test(String((r && r.ingredient) || '').toLowerCase());
   });
 }

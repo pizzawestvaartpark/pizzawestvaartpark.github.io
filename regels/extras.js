@@ -10,7 +10,7 @@ function extraDieren_() { return [''].concat(DIEREN.map(function (d) { return d.
 // Beginstand: uit en zonder prijs; de organisator vult de prijs zelf in.
 var STANDAARD_EXTRAS = [
   { id: 'burrata', naam: 'Burrata', vraag: 'Aftoppen met burrata?', prijs: '', allergenen: ['melk'], dier: '', ingredienten: 'burrata 1', aan: false },
-  { id: 'parmaham', naam: 'Italiaanse parmaham', vraag: 'Aftoppen met Italiaanse parmaham?', prijs: '', allergenen: [], dier: 'varken', ingredienten: 'Prosciutto Crudo 40', aan: false }
+  { id: 'parmaham', naam: 'Prosciutto Crudo', vraag: 'Aftoppen met Prosciutto Crudo?', prijs: '', allergenen: [], dier: 'varken', ingredienten: 'Prosciutto Crudo 40', aan: false }
 ];
 
 // JSON uit Instellingen -> [{ id, naam, vraag, prijs, prijsCenten (of null), allergenen, dier, ingredienten, aan }]. Leeg of kapot -> de beginstand.

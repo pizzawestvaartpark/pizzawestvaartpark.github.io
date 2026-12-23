@@ -4,7 +4,7 @@ const app = laadApp();
 const voor = (...namen) => app.stelDierenVoor(namen.map((ingredient) => ({ ingredient, hoeveelheid: 1 })));
 
 test('voorstel: varken, rund, kip en vis uit de ingrediëntnamen', () => {
-  for (const n of ['ham', 'Parmaham', 'salami Milano', 'Prosciutto Cotto', 'nduja', 'Italiaanse salsiccia', 'guanciale', 'pancetta']) assert.deepEqual(voor(n), ['varken'], n);
+  for (const n of ['ham', 'Parmaham', 'salami Milano', 'salame piccante', 'Prosciutto Cotto', 'nduja', 'Italiaanse salsiccia', 'guanciale', 'pancetta']) assert.deepEqual(voor(n), ['varken'], n);
   for (const n of ['bresaola', 'gekruid rundergehakt', 'gehakt']) assert.deepEqual(voor(n), ['rund'], n);
   assert.deepEqual(voor('gekruide kip'), ['kip']);
   for (const n of ['ansjovis', 'tonijn', 'gerookte zalm']) assert.deepEqual(voor(n), ['vis'], n);
@@ -99,7 +99,7 @@ test('Sheet zonder kolom dier: lezen werkt, schrijven zet eerst de kop erbij', (
 
 test('pittig: voorstel uit de ingrediënten, opgeslagen keuze wint, dieren blijven gelijk', () => {
   const p = (...n) => app.stelPittigVoor(n.map((ingredient) => ({ ingredient })));
-  for (const n of ['pikante salami', 'pittige olie', "'nduja", 'hot honey', 'chilivlokken']) assert.equal(p(n), true, n);
+  for (const n of ['pikante salami', 'salame piccante', 'pittige olie', "'nduja", 'hot honey', 'chilivlokken']) assert.equal(p(n), true, n);
   for (const n of ['salami Milano', 'groene paprika', 'groene peper', 'zwarte peper']) assert.equal(p(n), false, n);
   const lees = (dier) => app.leesRecepten([{ id: 'x', naam: 'X', dieet: '', ingredienten: 'pikante salami 50', actief: true, dier }], []).recepten[0];
   assert.deepEqual([lees('').pittig, lees('').pittigOpgeslagen], [true, false]);

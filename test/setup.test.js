@@ -101,7 +101,7 @@ test('startvulling: 22 recepten met de afgesproken id\'s, zonder één melding e
   assert.deepEqual(perId['prosciutto-crudo'].allergenen, ['gluten', 'melk', 'sulfiet']);
   const opm = {}; ing.lijst.forEach((i) => { opm[i.ingredient] = i; });
   assert.ok(rec.recepten.every((r) => r.actief));
-  assert.equal(v.Ingredienten.filter((i) => i.opmerking === 'etiket controleren').length, 7);
+  assert.equal(v.Ingredienten.filter((i) => i.opmerking === 'etiket controleren').length, 6);
   assert.ok(v.Ingredienten.every((i) => ['g', 'ml', 'stuk'].includes(i.eenheid)));
   assert.deepEqual(perId.bambini.regels.map((r) => [r.ingredient, r.hoeveelheid]), [['klein pizzadeeg', 1], ['San Marzano tomatensaus', 50], ['fior di latte mozzarella', 60], ['olijfolie', 4]]);
   assert.deepEqual(perId.bambini.allergenen, ['gluten', 'melk']); assert.equal(perId.marinara.omschrijving, 'San Marzano tomatensaus, knoflook, oregano');

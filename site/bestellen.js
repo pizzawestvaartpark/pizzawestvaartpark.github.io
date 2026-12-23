@@ -255,7 +255,7 @@
     var iconen = window.Iconen && Iconen.legenda([p]);
     if (iconen) naam.appendChild(iconen);
     v.appendChild(naam);
-    if (p.omschrijving) v.appendChild(maakEl('p', '', (p.categorie === 'Kinderen' ? 'Een kleinere pizza met ' + p.omschrijving : p.omschrijving) + '.'));
+    if (p.omschrijving) v.appendChild(maakEl('p', '', (p.categorie === 'Kinderen' ? 'Een kleinere pizza met ' : /tomatensaus/i.test(p.omschrijving) ? '' : 'Pizza bianca met ') + p.omschrijving + '.'));
     var bevat = maakEl('p', 'vk-bevat'); bevat.id = 'pizza-bevat'; v.appendChild(bevat);
     var kies = maakEl('div', 'vk-kies'); kies.id = 'pizza-kies'; v.appendChild(kies);
     tekenKeuze();
@@ -264,7 +264,7 @@
 
   // Knop voor één extra op één losse pizza (`ids` = de extra's van die pizza). hoeveelste: bij meer dezelfde pizza's zonder prijs, dat past beter.
   function maakChip(x, ids, voorvoegsel, hoeveelste) {
-    var aan = ids.indexOf(x.id) !== -1, prijs = ' + ' + centenNaarTekst(x.prijsCenten);
+    var aan = ids.indexOf(x.id) !== -1, prijs = ' ' + centenNaarTekst(x.prijsCenten);
     var chip = maakEl('span', 'vk-chip' + (aan ? ' aan' : ''));
     var k = maakKnop('', x.naam.replace(/^Italiaanse p/, 'P') + (hoeveelste ? '' : prijs), hoeveelste ? x.naam + ' op de ' + hoeveelste + 'e,' + prijs : '', function () {
       var plek = ids.indexOf(x.id);
