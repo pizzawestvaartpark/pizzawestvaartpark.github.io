@@ -4,7 +4,7 @@ const { laad } = require('./laad.js');
 
 const BESTANDEN = [
   'regels/hulp.js', 'regels/geld.js', 'regels/editie.js', 'regels/menu.js', 'regels/capaciteit.js', 'regels/bestelling.js',
-  'regels/recepten.js', 'regels/inkoop.js',
+  'regels/recepten.js', 'regels/inkoop.js', 'regels/dieren.js',
   'apps-script/setup.js', 'apps-script/opslag.js', 'apps-script/mail.js', 'apps-script/sjablonen.js', 'apps-script/publiek.js',
   'apps-script/eigen.js', 'apps-script/sessie.js', 'apps-script/keuken.js', 'apps-script/beheer.js', 'apps-script/opschonen.js'
 ];

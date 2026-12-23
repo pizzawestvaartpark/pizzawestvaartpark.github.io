@@ -1,7 +1,7 @@
 const test = require('node:test'); const assert = require('node:assert/strict');
 const { laad } = require('./hulp/laad.js');
 const { ALLERGENEN, leesIngredienten, parseIngredientRegels, leesRecepten, menuUitRecepten, allergenenTekst } =
-  laad(['regels/hulp.js', 'regels/geld.js', 'regels/menu.js', 'regels/recepten.js']);
+  laad(['regels/hulp.js', 'regels/geld.js', 'regels/menu.js', 'regels/recepten.js', 'regels/dieren.js']);
 
 const ing = (o) => Object.assign({ ingredient: 'Pizzadeeg', eenheid: 'stuk', allergenen: 'gluten', opmerking: '' }, o);
 const basisIng = () => leesIngredienten([
@@ -114,7 +114,7 @@ const recs = () => leesRecepten([
 
 test('menuUitRecepten: vult naam, omschrijving, categorie, dieet en allergenen uit het recept', () => {
   const { pizzas, meldingen } = menuUitRecepten([menurij({ prijs: '9,50', uitgelicht: true })], recs(), '2027-01');
-  assert.deepEqual(pizzas, [{ id: 'margherita', naam: 'Margherita', omschrijving: 'tomaat', prijsCenten: 950, uitgelicht: true, categorie: 'Klassiek', dieet: 'vega', allergenen: ['gluten', 'melk'], allergenenOnzeker: false }]);
+  assert.deepEqual(pizzas, [{ id: 'margherita', naam: 'Margherita', omschrijving: 'tomaat', prijsCenten: 950, uitgelicht: true, categorie: 'Klassiek', dieet: 'vega', dieren: [], allergenen: ['gluten', 'melk'], allergenenOnzeker: false }]);
   assert.deepEqual(meldingen, []);
 });
 test('menuUitRecepten: bij een bestaand recept gelden naam en omschrijving van het recept, niet die van de menurij (I-1)', () => {

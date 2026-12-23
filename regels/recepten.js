@@ -1,5 +1,5 @@
 // Receptenregels: ingrediënten, recepten, allergenen en het menu uit recepten.
-// Verwacht dat hulp.js, geld.js en menu.js ook geladen zijn.
+// Verwacht dat hulp.js, geld.js, menu.js en dieren.js ook geladen zijn.
 
 var ALLERGENEN = [
   { sleutel: 'gluten', label: 'Gluten' },
@@ -123,7 +123,10 @@ function leesRecepten(rijen, ingredienten) {
       if (/etiket controleren/i.test(bekend.opmerking || '')) onzeker = true;
       bekend.allergenen.forEach(function (s) { sleutels.push(s); });
     });
+    var opgeslagen = leesDieren(rij.dier);
     recepten.push({
+      dieren: opgeslagen || stelDierenVoor(geparst.regels),
+      dierenOpgeslagen: opgeslagen !== null,
       id: id,
       naam: naam,
       categorie: tekstCel_(rij.categorie),
@@ -151,7 +154,7 @@ function menuUitRecepten(menuRijen, recepten, editieCode) {
     var r = Object.prototype.hasOwnProperty.call(perId, p.id) ? perId[p.id] : null;
     if (!r) {
       meldingen.push('Pizza "' + p.id + '" staat op het menu maar niet in het receptenboek; de eigen tekst wordt gebruikt, zonder allergenen.');
-      pizzas.push({ id: p.id, naam: p.naam || p.id, omschrijving: p.omschrijving, prijsCenten: p.prijsCenten, uitgelicht: p.uitgelicht, categorie: '', dieet: '', allergenen: [], allergenenOnzeker: true });
+      pizzas.push({ id: p.id, naam: p.naam || p.id, omschrijving: p.omschrijving, prijsCenten: p.prijsCenten, uitgelicht: p.uitgelicht, categorie: '', dieet: '', dieren: [], allergenen: [], allergenenOnzeker: true });
       return;
     }
     if (!r.actief) {
@@ -166,6 +169,7 @@ function menuUitRecepten(menuRijen, recepten, editieCode) {
       uitgelicht: p.uitgelicht,
       categorie: r.categorie,
       dieet: r.dieet,
+      dieren: (r.dieren || []).slice(),
       allergenen: r.allergenen.slice(),
       allergenenOnzeker: !!r.allergenenOnzeker
     });

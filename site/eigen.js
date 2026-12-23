@@ -64,7 +64,13 @@
     B.zetTekst('eigen-naam', b.naam);
     var lijst = el('eigen-pizzas');
     lijst.textContent = '';
-    b.pizzas.forEach(function (p) { lijst.appendChild(B.maakEl('li', '', p.aantal + '× ' + p.naam)); });
+    b.pizzas.forEach(function (p) {
+      var li = B.maakEl('li', '', p.aantal + '× ' + p.naam);
+      var iconen = Iconen.rij(p);
+      if (iconen) li.appendChild(iconen);
+      lijst.appendChild(li);
+    });
+    B.zetLegenda('eigen-legenda', b.pizzas);
     B.zetTekst('eigen-kwartier', b.kwartierLabel.replace('–', ' – ') + ' uur');
     B.zetTekst('eigen-totaal', b.totaalTekst);
     B.zetTekst('eigen-betaald', b.betaald ? 'Ja, bedankt!' : 'Nog niet');

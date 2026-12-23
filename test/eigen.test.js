@@ -37,7 +37,7 @@ test('bekijken: eigen bestelling met menu, kwartieren zonder de eigen bestelling
   const k = bestel(deps);
   const r = eigen('eigenBekijken', k, {}, deps);
   assert.equal(r.ok, true);
-  assert.deepEqual(r.bestelling.pizzas, [{ id: 'margherita', naam: 'Margherita', aantal: 2 }]);
+  assert.deepEqual(r.bestelling.pizzas, [{ id: 'margherita', naam: 'Margherita', aantal: 2, dieet: 'vega', dieren: [] }]);
   assert.equal(r.bestelling.kwartier, '17:15'); assert.equal(r.bestelling.totaalTekst, '€ 18,00'); assert.equal(r.bestelling.dieetwens, 'notenallergie');
   assert.equal(r.kanWijzigen, true); assert.equal(r.editie.open, true);
   assert.equal(r.kwartieren.find((x) => x.kwartier === '17:15').vrij, 20); // de eigen 2 pizza's tellen niet mee
@@ -193,7 +193,7 @@ test('Review Focus 2: recept gedeactiveerd na de bestelling: bekijken blijft lee
   });
   const r = eigen('eigenBekijken', k, {}, nieuw);
   assert.equal(r.ok, true);
-  assert.deepEqual(r.bestelling.pizzas, [{ id: 'margherita', naam: 'Margherita', aantal: 1 }, { id: 'bambini', naam: 'Pizza bambini', aantal: 1 }]);
+  assert.deepEqual(r.bestelling.pizzas, [{ id: 'margherita', naam: 'Margherita', aantal: 1, dieet: 'vega', dieren: [] }, { id: 'bambini', naam: 'Pizza bambini', aantal: 1, dieet: 'vega', dieren: [] }]);
   assert.deepEqual(r.menu.map((p) => p.id), ['margherita']);
   assert.equal(eigen('eigenWijzigen', k, { dieetwens: 'x' }, nieuw).code, 'ONGELDIG');
   assert.equal(rij(nieuw, k.nummer).dieetwens, 'notenallergie');

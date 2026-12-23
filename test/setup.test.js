@@ -13,7 +13,7 @@ test('tabbladkoppen komen exact overeen met het datamodel', () => {
   assert.deepEqual(d.Keukenleden, ['email', 'naam', 'actief']);
   assert.deepEqual(d.Instellingen, ['sleutel', 'waarde']);
   assert.deepEqual(d.Ingredienten, ['ingredient', 'eenheid', 'allergenen', 'opmerking']);
-  assert.deepEqual(d.Recepten, ['id', 'naam', 'categorie', 'dieet', 'omschrijving', 'ingredienten', 'actief']);
+  assert.deepEqual(d.Recepten, ['id', 'naam', 'categorie', 'dieet', 'omschrijving', 'ingredienten', 'actief', 'dier']);
   assert.deepEqual(d.Interesse, ['email', 'naam', 'sinds', 'sleutelHash', 'actief']);
 });
 

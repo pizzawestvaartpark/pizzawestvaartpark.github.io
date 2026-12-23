@@ -496,3 +496,12 @@ input[aria-invalid=true], textarea[aria-invalid=true] { border-color: var(--rood
   .kk-menu-rij .kk-menu-acties .kk-knop[aria-label^=Recept] { padding: 6px 8px; font-size: 15px; }
   .kk-menu-rij .kk-menu-prijs input, .kk-beheer .kk-menu-rij .kk-menu-prijs input { width: 6.5rem; }
 }
+
+/* ---------- icoontjes achter de pizzanaam ---------- */
+.icoonrij { display: inline-flex; gap: 4px; margin-left: 8px; vertical-align: -4px; }
+.icoon { width: 22px; height: 22px; flex: none; }
+.legenda { list-style: none; display: flex; flex-wrap: wrap; gap: 6px 16px; margin: 12px 0 0; padding: 0; font-size: 14px; color: var(--label); }
+.legenda li { display: flex; align-items: center; gap: 6px; }
+.legenda .icoon { width: 20px; height: 20px; }
+.kk-dier-voorstel { margin: 2px 0; font-size: 14px; font-weight: 600; color: var(--geel); }
+.kk-dieren { margin: 0 0 12px; }

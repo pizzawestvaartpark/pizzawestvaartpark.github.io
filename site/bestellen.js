@@ -73,6 +73,14 @@
 
   /* ---------- weergave ---------- */
 
+  // legenda onder de kaart (ook op de persoonlijke pagina)
+  function zetLegenda(id, pizzas) {
+    var vak = el(id);
+    vak.textContent = '';
+    var l = Iconen.legenda(pizzas);
+    if (l) vak.appendChild(l);
+  }
+
   function tekenMenu() {
     var lijst = el('menu');
     lijst.textContent = '';
@@ -80,7 +88,8 @@
       var li = maakEl('li', 'rij' + (p.uitgelicht ? ' uitgelicht' : '') + (bestelbaar(p) ? '' : ' onbestelbaar'));
       var tekst = maakEl('div', 'rij-tekst');
       var naamRegel = maakEl('div', 'rij-naam', p.naam);
-      if (p.dieet === 'vegan' || p.dieet === 'vega') naamRegel.appendChild(maakEl('span', 'dieet-label dieet-' + p.dieet, p.dieet));
+      var iconen = Iconen.rij(p);
+      if (iconen) naamRegel.appendChild(iconen);
       tekst.appendChild(naamRegel);
       if (p.omschrijving) tekst.appendChild(maakEl('div', 'rij-omschrijving', p.omschrijving));
       if (p.allergenenOnzeker === true) tekst.appendChild(maakEl('div', 'rij-allergenen', 'Allergenen: vraag het ons'));
@@ -108,6 +117,7 @@
       li.appendChild(teller);
       lijst.appendChild(li);
     });
+    zetLegenda('menu-legenda', config.menu);
     ververs();
   }
 
@@ -415,7 +425,7 @@
   el('wijzig-terug').addEventListener('click', function () { if (wijzigOpties) wijzigOpties.terug(); });
   window.Bestel = {
     el: el, toon: toon, zetTekst: zetTekst, maakEl: maakEl, toonStatus: toonStatus, toonContactFout: toonContactFout,
-    vulFeiten: vulFeiten, startWijzigen: startWijzigen, stopWijzigen: stopWijzigen
+    vulFeiten: vulFeiten, zetLegenda: zetLegenda, startWijzigen: startWijzigen, stopWijzigen: stopWijzigen
   };
 
   el('formulier').addEventListener('submit', verstuur);

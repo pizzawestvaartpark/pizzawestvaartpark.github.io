@@ -242,6 +242,7 @@ function werkRijBij_(tabblad, sleutel, velden) {
   var kolommen = kolommenVan_(tabblad);
   var i = vindRij_(kolommen, blad.getDataRange().getValues(), sleutel);
   if (i === -1) return false;
+  if (tabblad === 'Recepten') zorgVoorKolommen_(blad, tabblad); // kolom 'dier' bestaat pas na installeer
   Object.keys(velden).forEach(function (k) {
     var kol = kolommen.indexOf(k);
     if (kol !== -1) blad.getRange(i + 1, kol + 1).setValue(celWaarde_(velden[k]));
@@ -264,7 +265,11 @@ function maakSheetOpslag_() {
     werkInteresseBij: function (sleutelHash, velden) { return werkRijBij_('Interesse', { sleutelHash: sleutelHash }, velden); },
     // Generiek per tabblad voor het beheer vanuit de keuken: alles op sleutel ({ kolom: waarde }); de aanroeper houdt het slot vast.
     rijen: function (tabblad) { return maakRijen_(tabblad); },
-    voegRijToe: function (tabblad, rij) { voegRijOnderaan_(opslagBlad_(tabblad), tabblad, sheetRij_(kolommenVan_(tabblad), rij)); },
+    voegRijToe: function (tabblad, rij) {
+      var blad = opslagBlad_(tabblad);
+      if (tabblad === 'Recepten') zorgVoorKolommen_(blad, tabblad);
+      voegRijOnderaan_(blad, tabblad, sheetRij_(kolommenVan_(tabblad), rij));
+    },
     werkRijBij: function (tabblad, sleutel, velden) { return werkRijBij_(tabblad, sleutel, velden); },
     verwijderRij: function (tabblad, sleutel) {
       var blad = opslagBlad_(tabblad);
