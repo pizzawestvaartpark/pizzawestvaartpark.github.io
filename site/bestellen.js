@@ -6,6 +6,7 @@
   var keuzes = {};    // extra's per losse pizza, zie extrakeuze.js
   var gekozenKwartier = '';
   var verstuurt = false;
+  var tevol = {};     // { kwartier: aantal } waarvoor de server 'vol' zei
   var modus = 'nieuw'; // 'nieuw' of 'wijzig' (persoonlijke link)
   var wijzigOpties = null; // { origineel:{aantal,kwartier}, verstuur(data)->Promise, klaar(antwoord), terug() }
 
@@ -60,8 +61,10 @@
   // Hoeveel pizza's mag deze bestelling hoogstens bevatten: alleen de rem per bestelling; de server bewaakt de rest.
   function limiet() { return config.editie.maxPerBestelling; }
 
+  // Een nieuw script geeft een status per kwartier (of het past beslist de server bij bestellen), een ouder script het aantal vrije plekken.
   function kwartierPast(k, nodig) {
-    if (k.vrij >= nodig) return true;
+    var past = k.status ? k.status !== 'vol' && !(tevol[k.kwartier] && nodig >= tevol[k.kwartier]) : k.vrij >= nodig;
+    if (past) return true;
     return modus === 'wijzig' && !!wijzigOpties && !!wijzigOpties.origineel && k.kwartier === wijzigOpties.origineel.kwartier && nodig <= wijzigOpties.origineel.aantal;
   }
 
@@ -127,7 +130,7 @@
       li.appendChild(extraVak);
       lijst.appendChild(li);
     });
-    zetLegenda('menu-legenda', config.menu);
+    zetLegenda('menu-legenda', config.menu.concat((config.extras || []).map(function (x) { return { dieren: x.dier ? [x.dier] : [] }; })));
     ververs();
   }
 
@@ -146,6 +149,8 @@
     wisFout('pizzas');
     if (nieuw === 0) delete aantallen[id]; else aantallen[id] = nieuw;
     ververs();
+    // de korte ovenvideo pas ophalen als iemand echt gaat bestellen
+    if (delta > 0 && modus === 'nieuw' && window.Oven) window.Oven.bereid();
   }
 
   function ververs() {
@@ -333,6 +338,7 @@
     zetTekst('tikkie-uitleg', link.hidden ? 'Betaallink volgt per e-mail.' : 'Zet je naam of ' + a.nummer + ' erbij.');
     toon('bestel', false);
     toon('bedankt', true);
+    if (window.Oven) window.Oven.kaart(el('bedankt-video'));
     var b = el('bedankt');
     b.focus({ preventScroll: true });
     b.scrollIntoView({ block: 'start' });
@@ -369,9 +375,10 @@
     }
     if (code === 'VOL') {
       if (a.kwartieren) config.kwartieren = a.kwartieren;
+      if (gekozenKwartier) tevol[gekozenKwartier] = totaalAantal();
       gekozenKwartier = '';
       var melding = el('melding-vol');
-      melding.textContent = 'Dat kwartier is net vol geraakt. Kies een ander kwartier.';
+      melding.textContent = a.melding || 'In dat kwartier is niet genoeg plek meer. Kies een ander kwartier of minder pizza\'s.';
       melding.hidden = false;
       tekenKwartieren();
       melding.scrollIntoView({ block: 'center' });
@@ -394,7 +401,10 @@
     wisAlleFouten();
     zetVerstuurt(true);
     var belofte = modus === 'wijzig' ? wijzigOpties.verstuur({ pizzas: JSON.parse(JSON.stringify(aantallen)), extras: config.extras ? ExtraKeuze.naarVerzoek(keuzes, aantallen) : undefined, kwartier: gekozenKwartier, dieetwens: el('dieetwens').value }) : Api.stuur(verzoek());
-    belofte.then(function (a) {
+    // wachtscherm met de ovenvideo: alleen bij een nieuwe bestelling; een fout haalt het meteen weg
+    var oven = modus === 'nieuw' && window.Oven ? window.Oven : null;
+    if (oven) oven.toon();
+    function verwerkVeilig(a) {
       try { verwerk(a); } catch (e) {
         if (a && a.ok && a.nummer) {
           toonFout('algemeen', 'Je bestelling is ontvangen als ' + a.nummer + ', maar het scherm kon niet getoond worden. Je krijgt een bevestiging per e-mail.');
@@ -402,9 +412,18 @@
           toonFout('algemeen', 'Er ging iets mis bij het tonen van het antwoord. Probeer het opnieuw.');
         }
       }
+      zetVerstuurt(false);
+    }
+    belofte.then(function (a) {
+      if (!oven) { verwerkVeilig(a); return; }
+      if (a && a.ok) { oven.na(function () { verwerkVeilig(a); }); return; }
+      oven.sluit();
+      verwerkVeilig(a);
     }, function () {
+      if (oven) oven.sluit();
       toonFout('algemeen', modus === 'wijzig' ? 'We weten niet zeker of je wijziging is aangekomen. Open je persoonlijke link opnieuw om te zien hoe je bestelling er nu uitziet.' : 'We weten niet zeker of je bestelling is aangekomen. Kijk in je mail of je een bevestiging hebt gekregen voordat je opnieuw bestelt.');
-    }).then(function () { zetVerstuurt(false); });
+      zetVerstuurt(false);
+    });
   }
 
   // Voor eigen.js: het formulier voorinvullen en gebruiken om een bestaande bestelling te wijzigen.

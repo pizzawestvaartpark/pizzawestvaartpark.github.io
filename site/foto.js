@@ -7,7 +7,10 @@
 //   Fotos.hover(element, zelfdeInfo);            // optioneel: voorbeeld bij hover op een computer
 // sleutel = bestandsnaam zonder .webp: 'pizza-<id>' of 'extra-<naam>'.
 var Fotos = (function () {
-  var ALT = { 'extra-burrata': 'Pizza met burrata', 'extra-parmaham': 'Pizza met parmaham en burrata' };
+  var ALT = { 'extra-burrata': 'Witte pizza funghi met burrata en rucola', 'extra-parmaham': 'Pizza met parmaham en rucola' };
+  // de foto's bij extra's zijn een hele pizza; het onderschrift zegt dat het een voorbeeld is
+  var VOORBEELD = 'Voorbeeld van een pizza met deze aftopping.';
+  var ONDERSCHRIFT = { 'extra-burrata': VOORBEELD, 'extra-parmaham': VOORBEELD };
   var dialoog = null, plaat, kop, tekst;
   var terugNaar = null;
   var voorbeeld = null, voorbeeldTimer = null;
@@ -35,8 +38,9 @@ var Fotos = (function () {
     kaart.img.alt = altVan(info);
     kaart.img.src = bron(info);
     kaart.naam.textContent = info.naam;
-    kaart.omschrijving.textContent = info.omschrijving || '';
-    kaart.omschrijving.hidden = !info.omschrijving;
+    var onder = info.omschrijving || ONDERSCHRIFT[info.sleutel] || '';
+    kaart.omschrijving.textContent = onder;
+    kaart.omschrijving.hidden = !onder;
   }
 
   function sluit() {
@@ -146,3 +150,6 @@ var Fotos = (function () {
 
   return { heeft: heeft, open: open, knop: knop, hover: hover, sluit: sluit };
 })();
+
+// De "i"-knop bij een extra (zie extrakeuze.js); null als er geen foto van is.
+window.extraInfoKnop = function (id, naam) { return Fotos.knop({ sleutel: 'extra-' + id, naam: naam }); };

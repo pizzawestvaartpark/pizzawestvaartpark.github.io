@@ -97,7 +97,10 @@ var ExtraKeuze = (function () {
         });
         label.appendChild(vak);
         var tekst = m('span', 'extra-tekst');
-        tekst.appendChild(m('span', 'extra-vraag', x.vraag));
+        var vraag = m('span', 'extra-vraag', x.vraag);
+        var icoon = window.Iconen && window.Iconen.rij({ dieren: x.dier ? [x.dier] : [] });
+        if (icoon) vraag.appendChild(icoon);
+        tekst.appendChild(vraag);
         if (x.allergenen && x.allergenen.length) tekst.appendChild(m('span', 'extra-allergenen', 'Bevat: ' + x.allergenen.join(', ')));
         label.appendChild(tekst);
         label.appendChild(m('span', 'extra-prijs', '+ ' + centenNaarTekst(x.prijsCenten)));

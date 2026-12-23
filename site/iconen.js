@@ -2,8 +2,10 @@
 var Iconen = (function () {
   var NS = 'http://www.w3.org/2000/svg';
   var GROEN = '#163D2F', ROOD = '#B5271A', GEEL = '#F9C935', LICHT = '#9FCF86', WIT = '#fff';
-  var NAMEN = { vega: 'Vegetarisch', vegan: 'Vegan', varken: 'Varken', rund: 'Rund', kip: 'Kip', vis: 'Vis' };
-  var VOLGORDE = ['vega', 'vegan', 'varken', 'rund', 'kip', 'vis'];
+  // de dieren komen uit de ene lijst in regels/dieren.js (vóór dit bestand laden); hier alleen de tekeningen
+  var NAMEN = { vega: 'Vegetarisch', vegan: 'Vegan' };
+  var VOLGORDE = ['vega', 'vegan'];
+  (typeof DIEREN !== 'undefined' ? DIEREN : []).forEach(function (d) { NAMEN[d.sleutel] = d.label; VOLGORDE.push(d.sleutel); });
 
   // elk icoon: rond plaatje van 24 bij 24; [tag, attributen]
   function vlak(d, kleur) { return ['path', { d: d, fill: kleur }]; }
