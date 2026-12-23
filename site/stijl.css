@@ -301,6 +301,10 @@ input[aria-invalid=true], textarea[aria-invalid=true] { border-color: var(--rood
 .kk-beheer input, .kk-beheer select, .kk-beheer textarea { max-width: 100%; min-width: 0; }
 .kk-beheer input:not([type=checkbox]):not([type=radio]), .kk-beheer select { height: 48px; }
 .kk-beheer select { padding-top: 0; padding-bottom: 0; }
+/* Safari tekent een eigen keuzelijst die zich niets van de hoogte aantrekt en dan onderaan wegvalt: zelf tekenen, met een eigen pijltje. */
+.kk-beheer select { -webkit-appearance: none; appearance: none; line-height: 44px; padding-right: 40px; text-overflow: ellipsis;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='14' height='9'%3E%3Cpath d='M1 1l6 6 6-6' fill='none' stroke='%23163D2F' stroke-width='2.5'/%3E%3C/svg%3E");
+  background-repeat: no-repeat; background-position: right 14px center; }
 .kk-beheer input[type=date], .kk-beheer input[type=time], .kk-beheer input[type=datetime-local] {
   -webkit-appearance: none; appearance: none; display: block; height: 48px; line-height: 24px; text-align: left;
 }
@@ -664,3 +668,15 @@ body.oven-open { overflow: hidden; }
 .oven-speel-rond { position: absolute; top: 50%; left: 50%; width: 84px; height: 84px; margin: -42px 0 0 -42px; border-radius: 50%; background: var(--geel); box-shadow: 0 4px 18px rgba(0,0,0,.5); }
 .oven-speel-rond::after { content: ''; position: absolute; top: 22px; left: 32px; border-style: solid; border-width: 20px 0 20px 30px; border-color: transparent transparent transparent var(--groen); }
 .oven-klein { margin: 8px 0 0; font-size: 13px; color: var(--label); }
+
+/* ---------- telefoon: tikdoelen van minstens 48 px in Menu en bij de tellers ---------- */
+@media (max-width: 700px) {
+  .teller-knop { width: 48px; height: 48px; }
+  .kk-menu-rij .kk-menu-acties .kk-knop, .kk-menu-rij .kk-pijl { min-height: 48px; min-width: 48px; }
+  .kk-menu-rij .vink-label { min-height: 48px; }
+}
+
+/* ---------- nieuwe recepten uit de startvulling ---------- */
+.kk-aanvulling { margin: 14px 0; padding: 14px 16px; border: 2px dashed var(--label); border-radius: 14px; }
+.kk-aanvulling p { margin: 0 0 10px; }
+.kk-aanvulling ul { margin: 0 0 12px; padding-left: 22px; overflow-wrap: anywhere; }

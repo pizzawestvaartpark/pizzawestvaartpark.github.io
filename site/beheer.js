@@ -207,7 +207,7 @@ var Beheer = (function () {
 
   function tekenMenu(root) {
     leeg(root);
-    var st = { editie: '', rijen: [], vormOpen: false, focus: '', vuil: false, bezig: false };
+    var st = { editie: '', rijen: [], vormOpen: false, focus: '', vuil: false, bezig: false, aanvullen: false };
     var kop = m('h2', 'kk-beheer-kop', 'Menu');
     root.appendChild(kop);
     var bericht = maakBericht();
@@ -309,6 +309,8 @@ var Beheer = (function () {
         inhoud.appendChild(m('p', 'kk-menu-uitleg', 'Kies welke pizza’s uit het receptenboek buren deze avond kunnen bestellen.'));
       }
       (data.meldingen || []).forEach(function (t) { inhoud.appendChild(m('p', 'melding melding-waarschuwing', t)); });
+      var aanvulling = tekenAanvulling();
+      if (aanvulling) inhoud.appendChild(aanvulling);
 
       var lijst = m('ul', 'kk-menu-lijst');
       st.rijen.forEach(function (r, i) { lijst.appendChild(tekenRij(r, i)); });
@@ -326,6 +328,47 @@ var Beheer = (function () {
         inhoud.appendChild(voet);
       }
       if (st.focus) { var f = document.getElementById(st.focus); if (f) f.focus(); st.focus = ''; }
+    }
+
+    // Recepten uit de startvulling die nog niet in de Sheet staan (een oud script stuurt dit niet mee: dan geen knop).
+    function tekenAanvulling() {
+      var mist = data.startAanvulling;
+      if (!mist || (!mist.recepten.length && !mist.ingredienten.length)) return null;
+      var vak = m('div', 'kk-aanvulling');
+      if (!st.aanvullen) {
+        vak.appendChild(knop('Nieuwe recepten toevoegen', '', function () { st.aanvullen = true; st.focus = 'aanvullen-ja'; bericht.wis(); teken(); }));
+        return vak;
+      }
+      function groep(titel, namen) {
+        if (!namen.length) return;
+        vak.appendChild(m('p', '', titel));
+        var ul = m('ul');
+        namen.forEach(function (n) { ul.appendChild(m('li', '', n)); });
+        vak.appendChild(ul);
+      }
+      groep('Deze recepten komen erbij:', mist.recepten);
+      groep('Deze ingrediënten komen erbij:', mist.ingredienten);
+      vak.appendChild(m('p', 'hulp', 'Ze staan uit en hebben nog geen prijs. Wat je al hebt, blijft zoals het is. Controleer daarna de allergenen op de etiketten.'));
+      var rij = m('div', 'kk-rij-knoppen');
+      var ja = knop('Ja, toevoegen', 'kk-geel', function () {
+        ja.disabled = true;
+        vraag({ actie: 'beheerStartAanvullen' }).then(function (a) {
+          ja.disabled = false;
+          if (!a) return;
+          if (!a.ok) { bericht.zet(foutTekst(a), 'fout'); window.scrollTo(0, 0); return; }
+          data = a; st.aanvullen = false;
+          bouwRijen(st.rijen); // niet-opgeslagen keuzes blijven staan
+          teken();
+          var n = a.toegevoegd.recepten.length;
+          bericht.zet(n + (n === 1 ? ' recept' : ' recepten') + ' toegevoegd. Zet aan wat je wilt verkopen, vul een prijs in en kies Opslaan.', 'succes');
+          window.scrollTo(0, 0);
+        });
+      });
+      ja.id = 'aanvullen-ja';
+      rij.appendChild(ja);
+      rij.appendChild(knop('Annuleren', '', function () { st.aanvullen = false; teken(); }));
+      vak.appendChild(rij);
+      return vak;
     }
 
     function tekenRij(r, i) {
@@ -489,8 +532,10 @@ var Beheer = (function () {
         var t = m('div', 'kk-instel-tekst');
         var naam = m('div', 'kk-menu-naam', e.naam);
         naam.appendChild(m('span', 'kk-badge ' + (aan ? 'kk-badge-actief' : 'kk-badge-uit'), aan ? 'Aan' : 'Uit'));
+        var icoon = Iconen.rij({ dieren: e.dier ? [e.dier] : [] });
+        if (icoon) naam.insertBefore(icoon, naam.lastChild);
         t.appendChild(naam);
-        t.appendChild(m('div', 'kk-menu-allergenen', (e.prijs ? '€ ' + e.prijs : 'Nog geen prijs') + (e.dier ? ' · ' + e.dier : '') +
+        t.appendChild(m('div', 'kk-menu-allergenen', (e.prijs ? '€ ' + e.prijs : 'Nog geen prijs') +
           (e.allergenen.length ? ' · ' + allergeenLabels(e.allergenen).join(', ') : '')));
         li.appendChild(t);
         var acties = m('div', 'kk-menu-acties');
