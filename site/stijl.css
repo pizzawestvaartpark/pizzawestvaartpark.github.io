@@ -63,7 +63,8 @@ main > *:not(.band):not(form):not(.bedankt), #formulier, .bedankt-inhoud { max-w
 .rij.uitgelicht :focus-visible { outline-color: var(--groen); }
 .rij.onbestelbaar { opacity: .55; }
 .allergie { color: var(--label); font-weight: 500; margin: 16px 0 6px; }
-.allergie-vraag { margin-top: 0; }
+.allergie-gluten { margin: 18px 0 0; padding: 12px 14px; background: var(--wit); color: var(--groen); border-left: 6px solid var(--rood); border-radius: 10px; }
+.allergie-gluten strong { color: var(--rood); }
 
 .dieet-label { display: inline-block; margin-left: 8px; padding: 1px 9px; border-radius: 99px; background: var(--label); color: var(--groen); font-size: 12px; font-weight: 700; letter-spacing: .04em; text-transform: uppercase; vertical-align: .2em; }
 .rij-allergenen { margin-top: 2px; font-size: 13px; font-weight: 500; color: var(--label); }
