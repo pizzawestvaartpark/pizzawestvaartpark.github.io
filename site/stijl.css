@@ -542,3 +542,14 @@ input[aria-invalid=true], textarea[aria-invalid=true] { border-color: var(--rood
 .foto-voorbeeld { position: fixed; z-index: 20; width: 300px; padding-bottom: 12px; overflow: hidden; border-radius: 16px; background: var(--wit); color: var(--groen); box-shadow: 0 10px 30px rgba(0,0,0,.45); pointer-events: none; }
 .foto-voorbeeld .foto-naam { font-size: 18px; margin: 10px 14px 0; }
 .foto-voorbeeld .foto-omschrijving { font-size: 14px; margin: 4px 14px 0; }
+
+/* ---------- privacy ---------- */
+.voet p { margin: 0; }
+.voet-link { display: inline-block; min-height: 44px; min-width: 88px; padding: 12px 10px; color: var(--label); }
+main.privacy-pagina { max-width: 640px; margin: 0 auto; padding: 24px 22px 40px; font-size: 16px; }
+.privacy-pagina > * { max-width: none; margin-left: 0; margin-right: 0; }
+.privacy-kop { font-size: 44px; }
+.privacy-pagina h2 { margin: 18px 0 4px; font-family: var(--kop); font-weight: 400; font-size: 20px; color: var(--geel); }
+.privacy-pagina p { margin: 0 0 8px; }
+.privacy-pagina a { color: var(--wit); }
+.privacy-terug { margin-top: 16px; }

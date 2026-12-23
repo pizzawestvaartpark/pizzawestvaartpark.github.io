@@ -194,3 +194,23 @@ De keuken kan onder Instellingen → Mails van elk van de zes mails (bevestiging
 - **Backend.** `beheerLees` geeft `mailteksten` (soort, titel, onderwerp, tekst, standaardOnderwerp, standaardTekst, aangepast). Nieuwe acties `beheerMailtekstOpslaan` en `beheerMailtekstVoorbeeld` (voorbeeld met een vaste bestelling van "Mieke", P-012; het scherm toont het in een `iframe` met `sandbox=""`). Beide vragen een keukensessie. De sjablonen krijgen de aanpassingen via `opties.teksten` (zie `mailTekstenLaden_(deps)`, eenmaal per aanroep); lukt lezen niet, dan gelden de standaardteksten en gaat de mail gewoon weg.
 - **Verschillen met de oude mails.** Met de standaardteksten is de uitvoer gelijk aan die van voor deze wijziging, behalve: het bestelnummer in de tekst staat niet meer vet, en in de betaalherinnering staat "Al betaald? Dan kun je deze mail negeren." boven het bedrag en de betaalregel.
 - **Uitrollen.** Eerst het Apps Script deployen, daarna pas Pages (het scherm gebruikt de nieuwe acties).
+
+## Kaart: icoontjes, foto's, privacy, e-mailadressen (23 december)
+
+### Icoontjes
+- Achter de pizzanaam (bestelpagina, persoonlijke link, keuken → Menu): vega, vegan, varken, rund, kip, vis. Eigen SVG's (`site/iconen.js`), met legenda van alleen de iconen die voorkomen.
+- Recepten krijgt achteraan de kolom `dier` (`varken,rund` / `geen` / leeg). Leeg = voorstel uit de ingrediëntnamen (`regels/dieren.js`); de keuken ziet dan "voorgesteld, controleer even", de bestelpagina toont het voorstel.
+- Staat er een dier op, dan verschijnt geen blaadje, ook niet als het recept vega of vegan zegt; de keuken krijgt een waarschuwing.
+
+### Foto's
+- `site/afbeeldingen/pizza-<id>.webp` en `extra-<naam>.webp` (800×800). Omzetten: `python3 scripts/fotos.py <map>` (EXIF-draaiing, vierkant, alle metadata weg).
+- `lijst.js` wordt door `npm run sync` uit de aanwezige bestanden gemaakt (niet in git); zonder foto geen knop.
+- Knop "i" (44 px) opent een dialoog; op een computer ook een voorbeeld bij hover en toetsenbordfocus. Sluiten met Escape, kruis of tik ernaast; focus gaat terug.
+- Voor extra's: `Fotos.knop({ sleutel: 'extra-burrata', naam: 'Burrata' })` geeft een knop of `null`.
+
+### Privacy
+- `site/privacy.html`, linkje onderaan de bestelpagina. Bij wijzigingen in wat we bewaren of wissen: tekst meeveranderen.
+
+### E-mailadressen
+- Keuken → Instellingen → Interesse, pas geladen na "Toon e-mailadressen" (actie `beheerAdressen`, sessie verplicht). Bestellingen van alle avonden plus actieve interesselijst, per adres samengevoegd (`regels/adressen.js`).
+- Zoeken, "alleen wie mail wil", kopiëren (alleen de getoonde) en CSV met formulebescherming. "Wil mail" = nu actief op de interesselijst.
