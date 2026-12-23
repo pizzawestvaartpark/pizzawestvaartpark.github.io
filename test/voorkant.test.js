@@ -18,7 +18,7 @@ test('elke plank heeft een foto en elk punt hoort bij een ingrediënt van het re
 
 test('elk element dat de scripts van de bestelpagina zoeken, staat in de pagina', () => {
   const html = lees('index.html');
-  const gemaakt = /^(pizza-kies|pizza-bevat|s-|fout-|kaart-)/;
+  const gemaakt = /^(pizza-kies|pizza-bevat|s-|fout-|kaart-)|-$/;
   for (const n of ['bestellen.js', 'eigen.js', 'scherm.js']) {
     for (const m of lees(n).matchAll(/(?:\bel|toon|zetTekst|zetLegenda|meld)\('([a-z-]+)'/g)) {
       if (!gemaakt.test(m[1])) assert.ok(html.includes('id="' + m[1] + '"'), n + ': ' + m[1]);
