@@ -62,7 +62,7 @@ var Scherm = (function () {
     var namen = v.querySelectorAll('.vk-punt'), kaal = !namen.length;
     var ruimte = m.clientHeight - (naast ? 12 : el('verhaal').offsetHeight + 26);
     var u = tussen((W - 370) / 230, 0, 1), rand = kaal ? 12 : 74;
-    var D = Math.min(meng(.83, .64, u) * W, Math.max(170, meng(ruimte - rand, ruimte / 1.06, u))), H = meng(D + rand, D * 1.06, u);
+    var D = Math.min(meng(.83, .64, u) * W, Math.max(window.innerHeight < 660 ? 136 : 170, meng(ruimte - rand, ruimte / 1.06, u))), H = meng(D + rand, D * 1.06, u);
     v.style.height = H + 'px';
     var cx = W / 2, cy = H / 2, b = el('bord');
     b.style.width = D + 'px'; b.style.height = D + 'px'; b.style.left = (cx - D / 2) + 'px'; b.style.top = (cy - D / 2) + 'px';

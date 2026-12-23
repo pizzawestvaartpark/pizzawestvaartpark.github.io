@@ -12,7 +12,7 @@ test('elke plank heeft een foto en elk punt hoort bij een ingrediënt van het re
     assert.ok(fs.existsSync(path.join(wortel, 'site', 'afbeeldingen', 'plank-' + id + '.webp')), id);
     const r = recepten.find((x) => x.id === id);
     assert.ok(r, id);
-    for (const p of punten) assert.ok(r.ingredienten.toLowerCase().includes(p[5]), id + ': ' + p[0]);
+    for (const p of punten) assert.ok(new RegExp(p[5]).test(r.ingredienten.toLowerCase()), id + ': ' + p[0]);
   }
 });
 

@@ -241,7 +241,7 @@
     var punten = !p.foto && typeof PLANKEN !== 'undefined' && PLANKEN[p.id] || [];
     var tekst = String(p.omschrijving || '').toLowerCase();
     punten.forEach(function (punt) {
-      if (tekst.indexOf(punt[5]) === -1) return;
+      if (!new RegExp(punt[5]).test(tekst)) return;
       var t = maakEl('span', 'vk-punt', punt[0]);
       t.punt = punt;
       t.setAttribute('aria-hidden', 'true'); // dezelfde ingrediënten staan in de omschrijving

@@ -20,6 +20,12 @@ test('bouw-pages: prod en test krijgen eigen config.js, zonder scripts en apps-s
       assert.ok(fs.existsSync(path.join(m, 'regels')));
     }
     assert.doesNotMatch(prod + tst, /LOKAAL/);
+    // elk script en elke stijl heeft een versie uit de inhoud, zodat een telefoon geen oude en nieuwe bestanden mengt
+    for (const naam of ['index.html', 'keuken.html', 'privacy.html', 'test/index.html']) {
+      const eigen = [...fs.readFileSync(path.join(uit, naam), 'utf8').matchAll(/(?:src|href)="([^":]+\.(?:js|css)[^"]*)"/g)].map((m) => m[1]);
+      assert.ok(eigen.length > 0, naam);
+      for (const v of eigen) assert.match(v, /\?v=[0-9a-f]{10}$/, naam);
+    }
     assert.ok(fs.existsSync(path.join(uit, '.nojekyll')));
     for (const naam of ['index.html', 'keuken.html']) {
       const h = fs.readFileSync(path.join(uit, 'test', naam), 'utf8');
