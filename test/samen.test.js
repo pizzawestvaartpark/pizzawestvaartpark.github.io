@@ -88,11 +88,11 @@ test('eigen bestelling: per regel dieet en diersoorten inclusief de extra\'s', (
 /* ---------- nieuwe recepten uit de startvulling ---------- */
 
 const NIEUW = [
-  ['vega', 'Giardino di Napoli', 'vega', [], ['San Marzano tomatensaus', 'fior di latte mozzarella', 'basilicum', 'groene paprika', 'kastanjechampignons', 'rode ui']],
-  ['tonijn', 'Tonno', '', ['vis'], ['San Marzano tomatensaus', 'fior di latte mozzarella', 'basilicum', 'tonijn', 'rode ui']],
-  ['pittige-salami', 'Diavola alla Cipolla', '', ['varken'], ['San Marzano tomatensaus', 'fior di latte mozzarella', 'basilicum', 'salame piccante', 'rode ui']],
-  ['bianca-prosciutto', 'Prosciutto e Funghi', '', ['varken'], ['mascarpone', 'provolone', 'kastanjechampignons', 'rode ui', 'Prosciutto Cotto']],
-  ['salsiccia', 'Salsiccia', '', ['varken'], ['San Marzano tomatensaus', 'fior di latte mozzarella', 'Italiaanse salsiccia', 'rode ui', 'groene paprika']],
+  ['vega', 'Giardino di Napoli', 'vega', [], ['San Marzano tomatensaus', 'fior di latte mozzarella', 'basilicum', 'groene paprika', 'kastanjechampignons', 'rode ui', 'Parmezaanse kaas']],
+  ['tonijn', 'Tonno', '', ['vis'], ['San Marzano tomatensaus', 'fior di latte mozzarella', 'basilicum', 'tonijn', 'rode ui', 'Parmezaanse kaas']],
+  ['pittige-salami', 'Diavola alla Cipolla', '', ['varken'], ['San Marzano tomatensaus', 'fior di latte mozzarella', 'basilicum', 'salame piccante', 'rode ui', 'Parmezaanse kaas']],
+  ['bianca-prosciutto', 'Prosciutto e Funghi', '', ['varken'], ['mascarpone', 'provolone', 'kastanjechampignons', 'rode ui', 'Prosciutto Cotto', 'Parmezaanse kaas']],
+  ['salsiccia', 'Salsiccia', '', ['varken'], ['San Marzano tomatensaus', 'fior di latte mozzarella', 'Italiaanse salsiccia', 'rode ui', 'groene paprika', 'Parmezaanse kaas']],
   ['bianca-funghi-burrata', 'Bianca Funghi e Burrata', 'vega', [], ['mascarpone', 'kastanjechampignons', 'burrata', 'rucola']]
 ];
 

@@ -105,7 +105,7 @@ test('startvulling: 22 recepten met de afgesproken id\'s, zonder één melding e
   assert.ok(v.Ingredienten.every((i) => ['g', 'ml', 'stuk'].includes(i.eenheid)));
   assert.deepEqual(perId.bambini.regels.map((r) => [r.ingredient, r.hoeveelheid]), [['klein pizzadeeg', 1], ['San Marzano tomatensaus', 50], ['fior di latte mozzarella', 60], ['olijfolie', 4]]);
   assert.deepEqual(perId.bambini.allergenen, ['gluten', 'melk']); assert.equal(perId.marinara.omschrijving, 'San Marzano tomatensaus, knoflook, oregano');
-  assert.deepEqual(perId.margherita.regels, [{ ingredient: 'pizzadeeg', hoeveelheid: 1 }, { ingredient: 'San Marzano tomatensaus', hoeveelheid: 70 }, { ingredient: 'fior di latte mozzarella', hoeveelheid: 90 }, { ingredient: 'basilicum', hoeveelheid: 2 }, { ingredient: 'olijfolie', hoeveelheid: 6 }]);
+  assert.deepEqual(perId.margherita.regels, [{ ingredient: 'pizzadeeg', hoeveelheid: 1 }, { ingredient: 'San Marzano tomatensaus', hoeveelheid: 70 }, { ingredient: 'fior di latte mozzarella', hoeveelheid: 90 }, { ingredient: 'basilicum', hoeveelheid: 2 }, { ingredient: 'Parmezaanse kaas', hoeveelheid: 15 }, { ingredient: 'olijfolie', hoeveelheid: 6 }]);
 });
 
 test('startvulling: menu en recepten sluiten aan; quattro-formaggi houdt zijn eigen tekst', () => {
