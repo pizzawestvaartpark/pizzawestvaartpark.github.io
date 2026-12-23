@@ -2,6 +2,7 @@ node_modules/
 .clasp.json
 apps-script/regels_*.js
 site/regels/
+site/afbeeldingen/lijst.js
 site/config.js
 .superpowers/
 _site/

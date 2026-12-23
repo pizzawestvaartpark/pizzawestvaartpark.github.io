@@ -314,6 +314,8 @@ var Beheer = (function () {
       st.rijen.forEach(function (r, i) { lijst.appendChild(tekenRij(r, i)); });
       if (!st.rijen.length) lijst.appendChild(m('li', 'kk-leeg', 'Het receptenboek is leeg. Voeg een recept toe.'));
       inhoud.appendChild(lijst);
+      var legenda = Iconen.legenda(data.recepten);
+      if (legenda) inhoud.appendChild(legenda);
 
       if (data.edities && data.edities.length) {
         var voet = m('div', 'kk-opslaanbalk');
@@ -332,7 +334,8 @@ var Beheer = (function () {
       var li = m('li', 'kk-menu-rij' + (r.aan ? ' kk-aan' : '') + (inactief ? ' kk-inactief' : ''));
       var tekst = m('div', 'kk-menu-tekst');
       var naam = m('div', 'kk-menu-naam', r.naam);
-      if (rec && rec.dieet) naam.appendChild(m('span', 'dieet-label', rec.dieet));
+      var iconen = rec ? Iconen.rij(rec) : null;
+      if (iconen) naam.appendChild(iconen);
       if (inactief) naam.appendChild(m('span', 'kk-badge kk-badge-uit', 'Niet actief'));
       if (!r.bekend) naam.appendChild(m('span', 'kk-badge kk-badge-uit', 'Niet in receptenboek'));
       tekst.appendChild(naam);
@@ -340,6 +343,10 @@ var Beheer = (function () {
         var al = allergeenLabels(rec.allergenen);
         tekst.appendChild(m('div', 'kk-menu-allergenen', al.length ? 'Allergenen: ' + al.join(', ') : 'Geen allergenen ingevuld'));
       }
+      if (rec && !rec.dierenOpgeslagen && rec.dieren && (rec.dieren.length || !rec.dieet)) {
+        tekst.appendChild(m('div', 'kk-dier-voorstel', 'Diersoort voorgesteld, controleer even (Bewerken → Opslaan).'));
+      }
+      if (rec && rec.dieet && rec.dieren && rec.dieren.length) tekst.appendChild(m('div', 'kk-instel-melding', dierWaarschuwing(rec.dieet, rec.dieren)));
       li.appendChild(tekst);
 
       var aan = vink('Op het menu', r.aan, function (w) {
@@ -546,6 +553,10 @@ var Beheer = (function () {
     teken();
   }
 
+  function dierWaarschuwing(dieet, dieren) {
+    return '⚠ Dit recept staat op ' + dieet + ' maar ook op ' + dieren.map(function (d) { return Iconen.namen[d].toLowerCase(); }).join(', ') + '. Klopt dat?';
+  }
+
   // Het receptformulier. klaar(waarschuwingen, tekst) na opslaan; annuleer() bij Annuleren.
   function receptFormulier(recept, klaar, annuleer) {
     var nieuw = !recept;
@@ -666,6 +677,37 @@ var Beheer = (function () {
     vorm.addEventListener('change', toonAllergenen);
     vorm.appendChild(alTekst);
 
+    // diersoort (voor de icoontjes): vinkjes; tot het opslaan een voorstel op basis van de ingrediënten
+    var dierFs = m('fieldset', 'veld kk-dieren');
+    dierFs.appendChild(m('legend', '', 'Vlees of vis op deze pizza'));
+    var dierHint = m('p', 'kk-dier-voorstel', 'Voorgesteld, controleer even (sommige salami is rund).');
+    dierFs.appendChild(dierHint);
+    var dierRaster = m('div', 'kk-allergenen-raster');
+    var dierAangepast = !!(recept && recept.dierenOpgeslagen);
+    var dierVakjes = DIEREN.map(function (d) {
+      var v = vink(d.label, !!recept && (recept.dieren || []).indexOf(d.sleutel) !== -1, function () { dierAangepast = true; });
+      v.invoer.value = d.sleutel;
+      dierRaster.appendChild(v.label);
+      return v.invoer;
+    });
+    dierFs.appendChild(dierRaster);
+    var dierLet = m('p', 'veldfout'); dierLet.setAttribute('role', 'alert');
+    dierFs.appendChild(dierLet);
+    vorm.appendChild(dierFs);
+    function gekozenDieren() { return dierVakjes.filter(function (i) { return i.checked; }).map(function (i) { return i.value; }); }
+    function toonDieren() {
+      if (!dierAangepast) {
+        var voorstel = stelDierenVoor(rijen.map(function (r) { return { ingredient: r.sel.value }; }));
+        dierVakjes.forEach(function (i) { i.checked = voorstel.indexOf(i.value) !== -1; });
+      }
+      dierHint.hidden = !!(recept && recept.dierenOpgeslagen);
+      var botst = dieet.value && gekozenDieren().length;
+      dierLet.textContent = botst ? dierWaarschuwing(dieet.value, gekozenDieren()) : '';
+      dierLet.hidden = !botst;
+    }
+    toonDieren();
+    vorm.addEventListener('change', toonDieren);
+
     var actief = vink('Recept is actief (kan op het menu gezet worden)', recept ? recept.actief : true);
     vorm.appendChild(actief.label);
 
@@ -691,7 +733,7 @@ var Beheer = (function () {
       var r = {
         id: nieuw ? idVeld.invoer.value : recept.id, naam: naam.invoer.value,
         categorie: recept && recept.categorie ? recept.categorie : 'Klassiek', // categorieën worden nergens getoond; de kolom blijft ongewijzigd
-        dieet: dieet.value, omschrijving: omschr.value, ingredienten: regels, actief: actief.invoer.checked
+        dieet: dieet.value, dieren: gekozenDieren(), omschrijving: omschr.value, ingredienten: regels, actief: actief.invoer.checked
       };
       var verzoek = { actie: 'beheerReceptOpslaan', recept: r };
       if (nieuw) verzoek.nieuw = true;
@@ -959,6 +1001,7 @@ var Beheer = (function () {
       });
       interesse.appendChild(kopieer);
       interesse.appendChild(vak);
+      interesse.appendChild(Adressen.blok({ vraag: vraag, foutTekst: foutTekst, kopieer: kopieerTekst }));
     }
 
     /* ----- mails ----- */

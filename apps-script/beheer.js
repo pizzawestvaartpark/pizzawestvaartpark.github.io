@@ -6,7 +6,7 @@
 
 var BEHEER_ACTIES_ = ['beheerLees', 'beheerEditieOpslaan', 'beheerEditieActief', 'beheerGeenActief', 'beheerReceptOpslaan', 'beheerReceptActief',
   'beheerIngredientOpslaan', 'beheerIngredientVerwijderen', 'beheerMenuOpslaan', 'beheerLidOpslaan', 'beheerLidActief',
-  'beheerInteresseLijst', 'beheerMailtekstOpslaan', 'beheerMailtekstVoorbeeld', 'beheerExtraOpslaan', 'keukenDashboard', 'keukenHerinner'];
+  'beheerInteresseLijst', 'beheerAdressen', 'beheerMailtekstOpslaan', 'beheerMailtekstVoorbeeld', 'beheerExtraOpslaan', 'keukenDashboard', 'keukenHerinner'];
 
 var BEHEER_ID_PATROON_ = /^[a-z0-9-]{2,40}$/;
 var BEHEER_CATEGORIEEN_ = ['Klassiek', 'Deluxe special', 'Kinderen'];
@@ -68,7 +68,7 @@ function beheerLees_(deps, lid) {
   recRijen.forEach(function (r) { if (ruw[tekstCel_(r.id)] === undefined) ruw[tekstCel_(r.id)] = tekstCel_(r.ingredienten); });
   var recepten = rec.recepten.map(function (r) {
     return {
-      id: r.id, naam: r.naam, categorie: r.categorie, dieet: r.dieet, omschrijving: r.omschrijving, actief: r.actief, allergenen: r.allergenen,
+      id: r.id, naam: r.naam, categorie: r.categorie, dieet: r.dieet, dieren: r.dieren, dierenOpgeslagen: r.dierenOpgeslagen, omschrijving: r.omschrijving, actief: r.actief, allergenen: r.allergenen,
       ingredienten: ruw[r.id] || '',
       regels: r.regels.map(function (x) { return { ingredient: x.ingredient, hoeveelheid: x.hoeveelheid, bekend: !!bekend[ingredientSleutel_(x.ingredient)] }; })
     };
@@ -400,6 +400,15 @@ function beheerBekendeNamen_(deps) {
   return namen;
 }
 
+// Aangevinkte diersoorten -> celwaarde: '' = niet meegestuurd, 'geen' = niets aangevinkt, null = ongeldig.
+function beheerDierCel_(waarde) {
+  if (waarde === undefined || waarde === null) return '';
+  if (Object.prototype.toString.call(waarde) !== '[object Array]') return null;
+  var alle = DIEREN.map(function (d) { return d.sleutel; });
+  if (waarde.some(function (s) { return alle.indexOf(s) === -1; })) return null;
+  return sorteerDieren_(waarde).join(',') || 'geen';
+}
+
 function beheerReceptOpslaan_(verzoek, deps, lid) {
   var inv = verzoek.recept && typeof verzoek.recept === 'object' ? verzoek.recept : {};
   var fouten = {};
@@ -425,9 +434,15 @@ function beheerReceptOpslaan_(verzoek, deps, lid) {
   if (omschrijving.length > 300) fouten.omschrijving = 'De omschrijving is te lang (hoogstens 300 tekens).';
   var regels = beheerRegelsTekst_(inv.ingredienten, beheerBekendeNamen_(deps));
   if (regels.fout) fouten.ingredienten = regels.fout;
+  var dier = beheerDierCel_(inv.dieren);
+  if (dier === null) fouten.dieren = 'Onbekende diersoort.';
   if (Object.keys(fouten).length) return beheerOngeldig_(fouten);
   var actief = inv.actief === undefined ? (bestaand ? leesJaNee(bestaand.actief, true) : true) : inv.actief === true;
   var velden = { naam: naam, categorie: categorie, dieet: dieet, omschrijving: omschrijving, ingredienten: regels.tekst, actief: actief };
+  if (dier !== '') velden.dier = dier; // niet meegestuurd (oude keukenpagina): bestaande waarde blijft staan
+  var waarschuwingen = regels.waarschuwingen;
+  var dieren = leesDieren(dier !== '' ? dier : (bestaand ? bestaand.dier : '')) || [];
+  if (dieet !== '' && dieren.length) waarschuwingen.push('Let op: dit recept staat op ' + dieet + ' maar ook op ' + dieren.join(', ') + '.');
   if (bestaand) {
     deps.opslag.werkRijBij('Recepten', { id: tekstCel_(bestaand.id) }, velden);
   } else {
@@ -435,7 +450,7 @@ function beheerReceptOpslaan_(verzoek, deps, lid) {
     deps.opslag.voegRijToe('Recepten', velden);
   }
   beheerLog_(deps, 'beheerReceptOpslaan', id);
-  return beheerVers_(deps, lid, { opgeslagen: id, waarschuwingen: regels.waarschuwingen });
+  return beheerVers_(deps, lid, { opgeslagen: id, waarschuwingen: waarschuwingen });
 }
 
 function beheerReceptActief_(verzoek, deps, lid) {
@@ -590,6 +605,20 @@ function beheerInteresseLijst_(deps) {
   return { ok: true, emails: lijst, aantal: lijst.length };
 }
 
+// Alle bekende e-mailadressen (bestellingen van alle avonden + interesselijst), dubbele samengevoegd.
+function beheerAdressen_(deps) {
+  var bestellingen = [];
+  var gezien = {};
+  deps.opslag.edities().map(leesEditie).forEach(function (e) {
+    if (e.editie === '' || gezien[e.editie]) return;
+    gezien[e.editie] = true;
+    bestellingen = bestellingen.concat(deps.opslag.bestellingen(e.editie));
+  });
+  var adressen = voegAdressenSamen(bestellingen, leesRijenVeilig_(deps, 'interesse', 'Interesse'));
+  beheerLog_(deps, 'beheerAdressen', '');
+  return { ok: true, adressen: adressen };
+}
+
 // ---- dashboard ----
 
 function beheerPizzaNaam_(actief, id) {
@@ -708,6 +737,7 @@ function behandelBeheer(verzoek, deps) {
     // alleen lezen: geen slot nodig (zoals keukenOverzicht)
     if (actie === 'beheerLees') return beheerLees_(deps, lid);
     if (actie === 'beheerInteresseLijst') return beheerInteresseLijst_(deps);
+    if (actie === 'beheerAdressen') return beheerAdressen_(deps);
     if (actie === 'beheerMailtekstVoorbeeld') return beheerMailVoorbeeld_(verzoek, deps);
     if (actie === 'keukenDashboard') return keukenDashboard_(deps);
     if (actie === 'keukenHerinner') return keukenHerinner_(verzoek, deps); // neemt zelf het slot, alleen waar nodig

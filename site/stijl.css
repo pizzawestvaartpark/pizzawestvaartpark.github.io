@@ -588,3 +588,58 @@ input[aria-invalid=true], textarea[aria-invalid=true] { border-color: var(--rood
 .kk-bak-soort.kk-met { background: rgba(249,201,53,.14); border-left: 8px solid var(--geel); }
 .kk-bak-extra { display: inline-block; margin-left: 12px; padding: 3px 12px; line-height: 1.25; border-radius: 10px; background: var(--geel); color: var(--groen); font-size: .82em; font-weight: 700; }
 .kk-extra-kop { margin-top: 14px; }
+/* ---------- icoontjes achter de pizzanaam ---------- */
+.icoonrij { display: inline-flex; gap: 4px; margin-left: 8px; vertical-align: -4px; }
+.icoon { width: 22px; height: 22px; flex: none; }
+.legenda { list-style: none; display: flex; flex-wrap: wrap; gap: 6px 16px; margin: 12px 0 0; padding: 0; font-size: 14px; color: var(--label); }
+.legenda li { display: flex; align-items: center; gap: 6px; }
+.legenda .icoon { width: 20px; height: 20px; }
+.kk-dier-voorstel { margin: 2px 0; font-size: 14px; font-weight: 600; color: var(--geel); }
+.kk-dieren { margin: 0 0 12px; }
+
+/* ---------- E-mailadressen (Instellingen → Interesse) ---------- */
+.kk-adressen { margin-top: 18px; padding-top: 14px; border-top: 1px solid rgba(255,255,255,.15); }
+.kk-adres-balk { display: flex; flex-wrap: wrap; gap: 10px 18px; align-items: center; margin: 12px 0; }
+.kk-zoek { flex: 1 1 260px; min-width: 0; height: 48px; padding: 8px 12px; font: inherit; font-size: 17px; color: var(--groen); background: var(--wit); border: 2px solid transparent; border-radius: 12px; }
+.kk-adres-aantal { margin: 10px 0 6px; color: var(--label); font-size: 14px; }
+.kk-adres-vak { max-width: 100%; overflow-x: auto; }
+.kk-adres-tabel { width: 100%; border-collapse: collapse; font-size: 16px; }
+.kk-adres-tabel th { text-align: left; color: var(--label); font-size: 14px; font-weight: 500; padding: 4px 10px 4px 0; }
+.kk-adres-tabel td { padding: 7px 10px 7px 0; border-bottom: 1px solid rgba(255,255,255,.12); vertical-align: top; overflow-wrap: anywhere; }
+@media (max-width: 700px) {
+  .kk-adres-balk > * { flex: 1 1 100%; }
+  .kk-adres-tabel, .kk-adres-tabel tbody, .kk-adres-tabel tr, .kk-adres-tabel td { display: block; width: 100%; }
+  .kk-adres-tabel thead { position: absolute; left: -9999px; }
+  .kk-adres-tabel tr { background: var(--groen-licht); border-radius: 12px; padding: 8px 12px; margin-bottom: 8px; }
+  .kk-adres-tabel td { display: flex; justify-content: space-between; gap: 12px; padding: 3px 0; border-bottom: 0; text-align: right; }
+  .kk-adres-tabel td::before { content: attr(data-kop); color: var(--label); text-align: left; flex: none; }
+}
+
+/* ---------- foto's van pizza's en extra's ---------- */
+.foto-knop { width: 44px; height: 44px; margin: -10px 0 -10px 2px; padding: 0; border: 0; background: transparent; cursor: pointer; vertical-align: middle; display: inline-flex; align-items: center; justify-content: center; }
+.foto-i { display: flex; align-items: center; justify-content: center; width: 26px; height: 26px; border-radius: 50%; border: 2px solid currentColor; color: var(--geel); font-family: var(--kop); font-size: 15px; line-height: 1; }
+.rij.uitgelicht .foto-i { color: var(--groen); }
+.foto-dialoog { padding: 0; border: 0; border-radius: 18px; background: var(--wit); color: var(--groen); width: min(92vw, 460px, calc(100vh - 140px)); min-width: 280px; max-height: 96vh; }
+.foto-dialoog:not([open]) { display: none; }
+.foto-dialoog[open] { position: fixed; inset: 0; margin: auto; height: fit-content; z-index: 30; }
+.foto-dialoog::backdrop { background: rgba(0,0,0,.65); }
+.foto-kaart { position: relative; padding: 0 0 14px; }
+.foto-plaat { display: block; width: 100%; height: auto; aspect-ratio: 1 / 1; object-fit: cover; background: #e6efe9; }
+.foto-naam { margin: 12px 16px 0; font-size: 22px; font-weight: 700; line-height: 1.2; }
+.foto-omschrijving { margin: 4px 16px 0; font-size: 15px; }
+.foto-sluit { position: absolute; top: 8px; right: 8px; width: 46px; height: 46px; border-radius: 50%; border: 2px solid var(--groen); background: var(--wit); color: var(--groen); font: 700 28px/1 var(--tekst); cursor: pointer; padding: 0 0 4px; }
+.foto-sluit:focus-visible { outline-color: var(--geel); }
+.foto-voorbeeld { position: fixed; z-index: 20; width: 300px; padding-bottom: 12px; overflow: hidden; border-radius: 16px; background: var(--wit); color: var(--groen); box-shadow: 0 10px 30px rgba(0,0,0,.45); pointer-events: none; }
+.foto-voorbeeld .foto-naam { font-size: 18px; margin: 10px 14px 0; }
+.foto-voorbeeld .foto-omschrijving { font-size: 14px; margin: 4px 14px 0; }
+
+/* ---------- privacy ---------- */
+.voet p { margin: 0; }
+.voet-link { display: inline-block; min-height: 44px; min-width: 88px; padding: 12px 10px; color: var(--label); }
+main.privacy-pagina { max-width: 640px; margin: 0 auto; padding: 24px 22px 40px; font-size: 16px; }
+.privacy-pagina > * { max-width: none; margin-left: 0; margin-right: 0; }
+.privacy-kop { font-size: 44px; }
+.privacy-pagina h2 { margin: 18px 0 4px; font-family: var(--kop); font-weight: 400; font-size: 20px; color: var(--geel); }
+.privacy-pagina p { margin: 0 0 8px; }
+.privacy-pagina a { color: var(--wit); }
+.privacy-terug { margin-top: 16px; }

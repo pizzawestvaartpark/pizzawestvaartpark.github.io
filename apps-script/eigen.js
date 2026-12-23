@@ -53,6 +53,13 @@ function eigenPizzaNaam_(t, id) {
   return naam;
 }
 
+// dieet en diersoorten van een pizza, ook als die inmiddels van het menu is (voor de icoontjes)
+function eigenKenmerk_(t, id) {
+  var uit = { dieet: '', dieren: [] };
+  t.actief.recepten.forEach(function (r) { if (r.id === id) uit = { dieet: r.dieet, dieren: r.dieren }; });
+  return uit;
+}
+
 function eigenMail_(deps, mail, aan, nummer) {
   try {
     deps.mailer.stuur({ aan: aan, onderwerp: mail.onderwerp, html: mail.html });
@@ -70,7 +77,7 @@ function eigenBekijken_(invoer, deps) {
     ok: true,
     bestelling: {
       nummer: b.nummer, naam: b.naam, kwartier: b.kwartier, kwartierLabel: kwartierLabel(b.kwartier),
-      pizzas: Object.keys(b.pizzas || {}).map(function (id) { return { id: id, naam: eigenPizzaNaam_(t, id), aantal: b.pizzas[id] }; }),
+      pizzas: Object.keys(b.pizzas || {}).map(function (id) { var k = eigenKenmerk_(t, id); return { id: id, naam: eigenPizzaNaam_(t, id), aantal: b.pizzas[id], dieet: k.dieet, dieren: k.dieren }; }),
       aantal: b.aantal, totaalCenten: b.totaalCenten, totaalTekst: centenNaarTekst(b.totaalCenten),
       dieetwens: b.dieetwens, betaald: b.betaald, status: b.status,
       extras: (b.extras || []).map(function (r) { return { pizza: r.pizza, aantal: r.aantal, extras: r.extras.map(function (x) { return x.id; }) }; }),

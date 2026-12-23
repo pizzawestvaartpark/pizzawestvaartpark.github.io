@@ -38,6 +38,7 @@
         <section class="menu" aria-labelledby="menu-kop">
           <h3 id="menu-kop" class="verborgen">Kies je pizza's</h3>
           <ul id="menu" class="menu-lijst"></ul>
+          <div id="menu-legenda"></div>
           <p class="allergie-gluten"><strong>Coeliakie of glutenallergie? Bestel dan niet bij ons.</strong> We maken alles op hetzelfde aanrechtblad en kunnen geen glutenvrije pizza's maken.</p>
           <p class="allergie">Andere allergie? Geef het hieronder door. Twijfel je? Mail ons voordat je bestelt.</p>
           <p id="fout-pizzas" class="veldfout" role="alert" hidden></p>
@@ -86,7 +87,7 @@
           <button id="bestelknop" class="knop knop-geel" type="submit">Bestellen</button>
           <button id="wijzig-terug" class="knop knop-licht" type="button" hidden>Terug naar mijn bestelling</button>
           <p id="fout-algemeen" class="veldfout" role="alert" hidden></p>
-          <p class="privacy alleen-nieuw">Je gegevens gebruiken alleen Rienk en Edwin, voor deze pizza-avond. Een dieetwens gebruiken we alleen in de keuken. We verwijderen alles 31 dagen na de avond. Wil je bericht over een volgende avond, dan bewaren we je e-mailadres tot je je afmeldt.</p>
+          <p class="privacy alleen-nieuw">Je gegevens gebruiken alleen Rienk en Edwin, voor deze pizza-avond. Een dieetwens gebruiken we alleen in de keuken. We verwijderen je bestelling ongeveer 31 dagen na de avond. Wil je bericht over een volgende avond, dan bewaren we je e-mailadres tot je je afmeldt.</p>
         </section>
       </form>
     </div>
@@ -107,6 +108,7 @@
           <div><dt>Totaal</dt><dd id="eigen-totaal"></dd></div>
           <div><dt>Betaald</dt><dd id="eigen-betaald"></dd></div>
         </dl>
+        <div id="eigen-legenda"></div>
         <a id="eigen-tikkie" class="knop knop-geel knop-groot" href="#" target="_blank" rel="noopener" hidden></a>
         <p id="eigen-gesloten" class="hulp" hidden></p>
         <div id="eigen-acties" class="eigen-acties">
@@ -149,7 +151,7 @@
     </section>
   </main>
 
-  <footer class="voet"><p>Met een knipoog van je buren aan de Palmkool.</p></footer>
+  <footer class="voet"><p>Met een knipoog van je buren aan de Palmkool.</p><p><a class="voet-link" href="privacy.html" target="_blank" rel="noopener">Privacy</a></p></footer>
 
   <script src="config.js"></script>
   <script src="regels/hulp.js"></script>
@@ -157,6 +159,9 @@
   <script src="regels/extras.js"></script>
   <script src="extrakeuze.js"></script>
   <script src="api.js"></script>
+  <script src="iconen.js"></script>
+  <script src="afbeeldingen/lijst.js"></script>
+  <script src="foto.js"></script>
   <script src="bestellen.js"></script>
   <script src="eigen.js"></script>
 </body>

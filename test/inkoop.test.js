@@ -1,7 +1,7 @@
 const test = require('node:test'); const assert = require('node:assert/strict');
 const { laad } = require('./hulp/laad.js');
 const { inkooplijst, deegballen, resterendePizzas, whatsappLink, leesEditie, leesIngredienten, leesRecepten } =
-  laad(['regels/hulp.js', 'regels/geld.js', 'regels/editie.js', 'regels/menu.js', 'regels/bestelling.js', 'regels/capaciteit.js', 'regels/recepten.js', 'regels/inkoop.js']);
+  laad(['regels/hulp.js', 'regels/geld.js', 'regels/editie.js', 'regels/menu.js', 'regels/bestelling.js', 'regels/capaciteit.js', 'regels/recepten.js', 'regels/dieren.js', 'regels/inkoop.js']);
 
 const ingredienten = leesIngredienten([
   { ingredient: 'pizzadeeg', eenheid: 'stuk', allergenen: 'gluten' },

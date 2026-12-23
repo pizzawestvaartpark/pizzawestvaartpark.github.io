@@ -64,9 +64,14 @@
     B.zetTekst('eigen-naam', b.naam);
     var lijst = el('eigen-pizzas');
     lijst.textContent = '';
-    (b.regels || b.pizzas).forEach(function (p) {
-      lijst.appendChild(B.maakEl('li', '', p.aantal + '× ' + p.naam + (p.extras && p.extras.length ? ' met ' + p.extras.join(' en ') : '')));
+    var regels = b.regels || b.pizzas;
+    regels.forEach(function (p) {
+      var li = B.maakEl('li', '', p.aantal + '× ' + p.naam + (p.extras && p.extras.length ? ' met ' + p.extras.join(' en ') : ''));
+      var iconen = window.Iconen && Iconen.rij(p);
+      if (iconen) li.appendChild(iconen);
+      lijst.appendChild(li);
     });
+    B.zetLegenda('eigen-legenda', regels);
     B.zetTekst('eigen-kwartier', b.kwartierLabel.replace('–', ' – ') + ' uur');
     B.zetTekst('eigen-totaal', b.totaalTekst);
     B.zetTekst('eigen-betaald', b.betaald ? 'Ja, bedankt!' : 'Nog niet');

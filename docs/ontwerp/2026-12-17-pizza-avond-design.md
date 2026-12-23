@@ -208,3 +208,22 @@ De drie keukenschermen en de regels hierboven blijven gelden. Er zijn geen nieuw
 - **Avondverslag**: onderdeel van Cijfers en inkooplijst, zonder namen.
 - **Aftoppen** (`regels/extras.js`): definities als JSON in Instellingen `extras` (vaste id's `burrata`, `parmaham`; standaard uit, zonder prijs). Per bestelling staat de keuze met de toen geldende prijs in de cel `pizzas` onder `_extras`. De server rekent de prijs uit. Extra's tellen niet mee voor grenzen en deegballen, wel voor inkooplijst, allergenen en het vega-label. In `site/extrakeuze.js` is per extra een plek voor een "i"-knop (`window.extraInfoKnop(id, naam)`).
 
+## Kaart: icoontjes, foto's, privacy, e-mailadressen (23 december)
+
+### Icoontjes
+- Achter de pizzanaam (bestelpagina, persoonlijke link, keuken → Menu): vega, vegan, varken, rund, kip, vis. Eigen SVG's (`site/iconen.js`), met legenda van alleen de iconen die voorkomen.
+- Recepten krijgt achteraan de kolom `dier` (`varken,rund` / `geen` / leeg). Leeg = voorstel uit de ingrediëntnamen (`regels/dieren.js`); de keuken ziet dan "voorgesteld, controleer even", de bestelpagina toont het voorstel.
+- Staat er een dier op, dan verschijnt geen blaadje, ook niet als het recept vega of vegan zegt; de keuken krijgt een waarschuwing.
+
+### Foto's
+- `site/afbeeldingen/pizza-<id>.webp` en `extra-<naam>.webp` (800×800). Omzetten: `python3 scripts/fotos.py <map>` (EXIF-draaiing, vierkant, alle metadata weg).
+- `lijst.js` wordt door `npm run sync` uit de aanwezige bestanden gemaakt (niet in git); zonder foto geen knop.
+- Knop "i" (44 px) opent een dialoog; op een computer ook een voorbeeld bij hover en toetsenbordfocus. Sluiten met Escape, kruis of tik ernaast; focus gaat terug.
+- Voor extra's: `Fotos.knop({ sleutel: 'extra-burrata', naam: 'Burrata' })` geeft een knop of `null`.
+
+### Privacy
+- `site/privacy.html`, linkje onderaan de bestelpagina. Bij wijzigingen in wat we bewaren of wissen: tekst meeveranderen.
+
+### E-mailadressen
+- Keuken → Instellingen → Interesse, pas geladen na "Toon e-mailadressen" (actie `beheerAdressen`, sessie verplicht). Bestellingen van alle avonden plus actieve interesselijst, per adres samengevoegd (`regels/adressen.js`).
+- Zoeken, "alleen wie mail wil", kopiëren (alleen de getoonde) en CSV met formulebescherming. "Wil mail" = nu actief op de interesselijst.

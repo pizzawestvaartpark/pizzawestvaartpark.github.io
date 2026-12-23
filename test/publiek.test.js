@@ -249,7 +249,7 @@ const sleutelUitMail = (mail) => /sleutel=([A-Za-z0-9_-]+)/.exec(mail.html)[1];
 
 test('config met receptenboek: categorie, dieet en allergenen (labels) per pizza; uitverkocht false zonder maximum', () => {
   const r = behandelGet({ actie: 'config' }, maakR());
-  assert.deepEqual(r.menu[0], { id: 'margherita', naam: 'Margherita', omschrijving: 'Tomaat, mozzarella', prijsCenten: 900, uitgelicht: false, categorie: 'Klassiek', dieet: 'vega', allergenen: ['Gluten', 'Melk'], allergenenOnzeker: false });
+  assert.deepEqual(r.menu[0], { id: 'margherita', naam: 'Margherita', omschrijving: 'Tomaat, mozzarella', prijsCenten: 900, uitgelicht: false, categorie: 'Klassiek', dieet: 'vega', dieren: [], allergenen: ['Gluten', 'Melk'], allergenenOnzeker: false });
   assert.equal(r.menu[1].categorie, 'Kinderen');
   assert.equal(r.uitverkocht, false);
   assert.equal('resterend' in r, false);
