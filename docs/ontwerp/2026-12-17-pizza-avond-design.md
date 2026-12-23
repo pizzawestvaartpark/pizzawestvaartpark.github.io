@@ -203,7 +203,7 @@ De drie keukenschermen en de regels hierboven blijven gelden. Er zijn geen nieuw
 - **Klaar**: status `klaar` tussen `in de oven` en `opgehaald` (actie `keukenKlaar`), met wa.me-link.
 - **Stap terug en verwijderen** (`keukenTerug`, `keukenVerwijder`): het hoogste verwijderde nummer staat in Instellingen `nummer.<editie>`, zodat nummers niet terugkomen.
 - **Betalingen** (`regels/betalingen.js`): ontleden en koppelen gebeurt in de browser; alleen de bevestigde bestelnummers gaan naar de server (`keukenBetaaldMeerdere`).
-- **Drukte**: de server stuurt `rustig` of `druk` (bezet x 2 >= zachte grens). `vrij` is begrensd op het maximum per bestelling; het is alleen lager als een kwartier bijna vol is.
+- **Drukte**: zie "Kwartierstatus" hieronder.
 - **Herinnering** (`keukenAvondherinnering`): voorbeeld met aantal, versturen alleen met `versturen: true`; verzonden nummers in Instellingen `avondherinnering.<editie>`.
 - **Avondverslag**: onderdeel van Cijfers en inkooplijst, zonder namen.
 - **Aftoppen** (`regels/extras.js`): definities als JSON in Instellingen `extras` (vaste id's `burrata`, `parmaham`; standaard uit, zonder prijs). Per bestelling staat de keuze met de toen geldende prijs in de cel `pizzas` onder `_extras`. De server rekent de prijs uit. Extra's tellen niet mee voor grenzen en deegballen, wel voor inkooplijst, allergenen en het vega-label. In `site/extrakeuze.js` is per extra een plek voor een "i"-knop (`window.extraInfoKnop(id, naam)`).
@@ -227,3 +227,29 @@ De drie keukenschermen en de regels hierboven blijven gelden. Er zijn geen nieuw
 ### E-mailadressen
 - Keuken → Instellingen → Interesse, pas geladen na "Toon e-mailadressen" (actie `beheerAdressen`, sessie verplicht). Bestellingen van alle avonden plus actieve interesselijst, per adres samengevoegd (`regels/adressen.js`).
 - Zoeken, "alleen wie mail wil", kopiëren (alleen de getoonde) en CSV met formulebescherming. "Wil mail" = nu actief op de interesselijst.
+
+## Samenvoegen en ovenvideo (23 december)
+
+### Kwartierstatus
+- `config` en `eigenBekijken` geven per kwartier `status`: `rustig`, `druk` (vanaf de helft van de zachte grens) of `vol`. Niet hoeveel er nog past. Of een bestelling past beslist de server bij bestellen of wijzigen: `VOL` met een `melding`.
+- Voor pagina's uit de cache blijven `drukte` en `vrij` bestaan; `vrij` is alleen nog 0 of het maximum per bestelling. Een nieuwe pagina werkt ook met een oud script (zonder `status`, dan `vrij`).
+
+### Ovenmail
+- Wie de ovenmail kreeg staat in Instellingen `ovenmail.<editie>`; na "stap terug" gaat hij niet nog eens. Een mislukte mail wordt wel opnieuw geprobeerd.
+
+### Ovenvideo (`site/oven.js`)
+- Wachtscherm na "Bestellen" (alleen nieuwe bestellingen): korte video zonder geluid in een lus, als ovenmond, met wisselende regels. Minstens 2,5 seconden; een fout haalt het meteen weg. Schermlezers horen alleen "Je bestelling wordt verstuurd".
+- De korte video laadt pas na de eerste gekozen pizza. Bij verminderde beweging of databesparing alleen de poster. Lukt iets niet: poster of kleur.
+- Bevestiging: nummer, bedrag en betaalknop bovenaan; daaronder de kaart met de lange video (laadt pas na een tik, gewone bediening van de browser).
+- Bestanden in `site/video/`, gewoon via GitHub Pages; geen externe bron. Wordt de lange video vervangen, pas dan `LANG_MB` aan (een test bewaakt dat).
+
+### Foto's
+- Gekoppeld op recept-id: margherita, bambini, vega, tonijn, pittige-salami, bianca-prosciutto, salsiccia, bianca-funghi-burrata. Extra's burrata en parmaham met het onderschrift "Voorbeeld van een pizza met deze aftopping."
+- `extraInfoKnop` (in `foto.js`) zet de "i" bij een extra. Een extra met een diersoort krijgt hetzelfde icoon; de diersoorten staan alleen in `regels/dieren.js`.
+
+### Recepten uit de startvulling
+- Actie `beheerStartAanvullen` (sessie, in het lock): voegt recepten (op code en naam) en ingrediënten (op naam) toe die ontbreken. Overschrijft niets en zet niets op het menu.
+
+### Uitrollen
+- `npm run bundel` maakt `dist/pizza-bundel.js` (niet in git) en toont de SHA-1.
+- Eerst het Apps Script, daarna `installeer` (kolom `dier` in Recepten), dan de pagina's.

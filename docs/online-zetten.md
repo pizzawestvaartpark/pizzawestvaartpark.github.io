@@ -80,12 +80,10 @@ Voor Claude en wie het beheert. Doe dit na elke wijziging in `regels/` of `apps-
 3. `deploy` werkt de bestaande implementatie bij naar een nieuwe versie. Het deployment-ID uit `omgeving/*.json` blijft gelijk, dus de webapp-URL ook.
 
 **Handmatig in de Apps Script-editor** (alleen als clasp niet werkt)
-1. Draai eerst `npm run sync`, zodat de `regels_*.js`-bestanden in `apps-script/` bestaan.
-2. Zet de bestanden in deze volgorde in de editor, elk als eigen bestand (of samengevoegd in één `Code.gs` in dezelfde volgorde):
-   - regels: `regels_hulp`, `regels_geld`, `regels_editie`, `regels_menu`, `regels_capaciteit`, `regels_bestelling`, `regels_recepten`, `regels_inkoop`
-   - apps-script: `opslag`, `sjablonen`, `mail`, `publiek`, `sessie`, `eigen`, `keuken`, `beheer`, `opschonen`, `setup`, `webapp`
+1. Draai `npm run bundel`. Dat maakt `dist/pizza-bundel.js` met alle regels- en apps-script-bestanden in de goede volgorde en toont de SHA-1 (zo weet je welke versie erin staat).
+2. Vervang in de editor alle codebestanden door één `Code.gs` met de inhoud van de bundel. Laat geen oude bestanden staan, anders bestaan functies dubbel.
 
-   Het manifest `appsscript.json` hoort ook bij het project. Wijzig het alleen als de tijdzone of de webapp-instellingen veranderen.
+   Het manifest `appsscript.json` hoort ook bij het project en zit niet in de bundel. Wijzig het alleen als de tijdzone of de webapp-instellingen veranderen.
 3. Sla op.
 4. Ga naar **Implementeren**, dan **Implementaties beheren**. Kies de bestaande implementatie, tik op het potlood (**Bewerken**), zet **Versie** op **Nieuwe versie** en druk op **Implementeren**. De URL (eindigt op `/exec`) blijft gelijk.
 

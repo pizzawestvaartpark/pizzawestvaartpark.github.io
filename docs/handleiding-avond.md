@@ -26,9 +26,11 @@ Het hamburgermenu (☰) heeft drie schermen: **Avond**, **Menu** en **Instelling
 - Met de volgorde bepaal je de volgorde op de bestelpagina.
 - Wil je een recept wijzigen? Tik op **Bewerken**. Daar staan de ingrediënten en de allergenen. Een ingrediënt dat nog niet bestaat, voeg je toe met **+ Nieuw ingrediënt…**.
 
+- **Nieuwe recepten toevoegen** (knop in Menu, alleen zichtbaar als er iets ontbreekt): zet de recepten en ingrediënten uit de startvulling die je nog niet hebt in het receptenboek. Je ziet eerst de namen en bevestigt. Ze staan uit en zonder prijs; wat je al had verandert niet.
+
 ### 3. Allergenen controleren
 - De allergenen per pizza komen uit de ingrediënten. Dat is een eerste opzet en nog niet gecontroleerd.
-- Controleer ze met de etiketten van je producten, voordat de avond begint. Let vooral op salami, salsiccia, pesto en truffelsalsa.
+- Controleer ze met de etiketten van je producten, voordat de avond begint. Let vooral op salami, salsiccia, varkensworst, ham, pesto en truffelsalsa. Zolang bij een ingrediënt de opmerking "etiket controleren" staat, toont de bestelpagina bij die pizza "Allergenen: vraag het ons". Zet na het controleren de allergenen goed en wis de opmerking.
 - Open de bestelpagina en kijk of de pizza's, prijzen en allergenen kloppen.
 
 ### 4. Aftoppen (Menu → Aftoppen (extra's))
@@ -47,13 +49,13 @@ Het hamburgermenu (☰) heeft drie schermen: **Avond**, **Menu** en **Instelling
 - Per kwartier staan de bestellingen. Dieetwensen staan in het rood.
 - Klap **Cijfers en inkooplijst** open om de totalen per pizza en de inkooplijst te zien.
 - Met **Bestellingen | Bakken** wissel je van weergave. **Bakken** telt per kwartier de pizza's per soort op, met de bestelnummers eronder. Pizza's met een extra staan apart in geel. Dieetwensen staan in het rood. Wat al in de oven of klaar is, telt niet meer mee.
-- Op de bestelpagina zien buren bij een kwartier "rustig" of "druk" (vanaf de helft van de zachte grens), zonder aantallen.
+- Op de bestelpagina zien buren bij een kwartier "rustig" of "druk" (vanaf de helft van de zachte grens), zonder aantallen. Een vol kwartier is niet te kiezen. Past een bestelling er net niet meer bij, dan hoort de buur dat bij het bestellen en kiest een ander kwartier.
 
 Knoppen per bestelling:
 - **Gaat de oven in**: de buur krijgt een mail. Op de iPad opent ook WhatsApp met een klaar bericht. Jij tikt op verzenden. Zonder 06-nummer gaat alleen de mail.
 - **Klaar om op te halen**: na de oven. Op de iPad opent WhatsApp met een klaar bericht; jij tikt op verzenden. Zonder 06-nummer gaat er niets uit.
 - **Opgehaald**: de buur heeft de pizza's meegenomen. Er gaat geen mail uit.
-- **Stap terug**: per ongeluk gedrukt? Dit zet de bestelling een status terug. Zet je hem terug naar besteld en weer in de oven, dan gaat de ovenmail opnieuw.
+- **Stap terug**: per ongeluk gedrukt? Dit zet de bestelling een status terug. Zet je hem terug naar besteld en weer in de oven, dan gaat de ovenmail niet nog een keer (alleen als hij de eerste keer mislukte). WhatsApp opent wel weer; sluit het gewoon als je niets wilt sturen.
 - **Verwijderen**: haalt de bestelling helemaal weg, in elke status, ook als hij al is opgehaald. Je bevestigt eerst; er gaat geen mail uit en het bestelnummer wordt niet opnieuw gebruikt. Heeft de buur al betaald, dan waarschuwt de keuken: regel het terugbetalen zelf.
 - **Betaald**: zet het vinkje aan. Doe dat pas na controle in het Tikkie-overzicht. Klopt het toch niet? Tik op **Toch niet betaald**.
 - **Annuleer**: de bestelling vervalt. Je moet bevestigen.
@@ -80,6 +82,11 @@ Staat er geen avond op actief? Dan zegt het Avond-scherm dat, met een knop naar 
 - **Bedankmail naar iedereen**: de dag erna. Dit mailt alle buren die hun pizza's hebben opgehaald en een e-mailadres hebben. Niemand krijgt hem twee keer.
 - Bestellingen verdwijnen **31 dagen na de avond** vanzelf uit de Sheet. Je hoeft niets te doen.
 - De interesselijst blijft staan (zie hieronder).
+
+## Foto's en de ovenvideo (bestelpagina)
+- Bij een pizza of extra met een foto staat een **i**-knop. De foto's horen bij de code van het recept (bijvoorbeeld `salsiccia`); een zelfgemaakt recept met een andere code heeft geen foto.
+- Na **Bestellen** ziet de buur even de oven, met een paar regels tekst. Gaat er iets mis, dan verschijnt de melding meteen en blijft alles ingevuld.
+- Op de bevestiging kan de buur de video van 2 minuten met geluid starten. Dat gebeurt nooit vanzelf.
 
 ## Interesselijst (Instellingen → Interesse)
 - Buren die bij het bestellen hebben aangevinkt "Mail me als er weer een pizza-avond is", staan hier.

@@ -110,7 +110,7 @@ test('startvulling: de zes nieuwe recepten met hun ingrediënten, dieet en diers
   assert.deepEqual(NIEUW.map(([id]) => rec.recepten.find((x) => x.id === id).dierenOpgeslagen), [false, true, false, true, true, false]);
   const van = (n) => v.Ingredienten.find((i) => i.ingredient === n);
   assert.deepEqual(['mascarpone', 'provolone', 'burrata', 'tonijn'].map((n) => van(n).allergenen), ['melk', 'melk', 'melk', 'vis']);
-  for (const n of ['ham', 'Italiaanse varkensworst']) assert.equal(van(n).opmerking, 'controleer het etiket');
+  for (const n of ['ham', 'Italiaanse varkensworst']) assert.equal(van(n).opmerking, 'etiket controleren');
 });
 
 // een Sheet van vóór deze uitbreiding, met eigen aanpassingen
@@ -158,4 +158,11 @@ test('nieuwe recepten toevoegen kan niet zonder inloggen', () => {
   const n = deps.tabellen.Recepten.length;
   assert.equal(beheer({ actie: 'beheerStartAanvullen' }, deps).code, 'SESSIE');
   assert.equal(deps.tabellen.Recepten.length, n);
+});
+
+test('ham en varkensworst: allergenen gelden als onzeker tot het etiket gecontroleerd is', () => {
+  const v = voorbeeldRijen();
+  const rec = leesRecepten(v.Recepten, leesIngredienten(v.Ingredienten).lijst).recepten;
+  for (const id of ['bianca-prosciutto', 'salsiccia']) assert.equal(rec.find((r) => r.id === id).allergenenOnzeker, true, id);
+  assert.equal(rec.find((r) => r.id === 'bianca-funghi-burrata').allergenenOnzeker, false);
 });

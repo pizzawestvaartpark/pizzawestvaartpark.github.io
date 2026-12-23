@@ -64,7 +64,7 @@ deps.nu = () => new Date();
 deps.clientId = 'lokaal';
 deps.mailer.stuur = (mail) => { console.log(`[mail] aan ${mail.aan}: ${mail.onderwerp}`); };
 
-const types = { '.html': 'text/html; charset=utf-8', '.css': 'text/css; charset=utf-8', '.js': 'text/javascript; charset=utf-8', '.svg': 'image/svg+xml', '.png': 'image/png', '.json': 'application/json' };
+const types = { '.html': 'text/html; charset=utf-8', '.css': 'text/css; charset=utf-8', '.js': 'text/javascript; charset=utf-8', '.svg': 'image/svg+xml', '.png': 'image/png', '.webp': 'image/webp', '.mp4': 'video/mp4', '.json': 'application/json' };
 
 fs.writeFileSync(path.join(siteMap, 'config.js'), "var API_URL = '/api'; var OAUTH_CLIENT_ID = 'lokaal'; var LOKAAL = true;\n");
 
@@ -92,7 +92,18 @@ const server = http.createServer((req, res) => {
     res.writeHead(404, { 'Content-Type': 'text/plain; charset=utf-8' });
     return res.end('Niet gevonden');
   }
-  res.writeHead(200, { 'Content-Type': types[path.extname(bestand)] || 'application/octet-stream', 'Cache-Control': 'no-store' });
+  const kop = { 'Content-Type': types[path.extname(bestand)] || 'application/octet-stream', 'Cache-Control': 'no-store', 'Accept-Ranges': 'bytes' };
+  // Safari speelt video alleen af als de server deelverzoeken (Range) beantwoordt, zoals GitHub Pages doet
+  const grootte = fs.statSync(bestand).size;
+  const deel = /^bytes=(\d*)-(\d*)$/.exec(req.headers.range || '');
+  if (deel && (deel[1] || deel[2])) {
+    const van = deel[1] ? Number(deel[1]) : Math.max(0, grootte - Number(deel[2]));
+    const tot = deel[1] && deel[2] ? Math.min(Number(deel[2]), grootte - 1) : grootte - 1;
+    if (van > tot) { res.writeHead(416, { 'Content-Range': `bytes */${grootte}` }); return res.end(); }
+    res.writeHead(206, Object.assign(kop, { 'Content-Range': `bytes ${van}-${tot}/${grootte}`, 'Content-Length': tot - van + 1 }));
+    return fs.createReadStream(bestand, { start: van, end: tot }).pipe(res);
+  }
+  res.writeHead(200, Object.assign(kop, { 'Content-Length': grootte }));
   fs.createReadStream(bestand).pipe(res);
 });
 

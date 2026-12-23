@@ -101,7 +101,7 @@ test('startvulling: 22 recepten met de afgesproken id\'s, zonder één melding e
   assert.deepEqual(perId['prosciutto-crudo'].allergenen, ['gluten', 'melk', 'sulfiet']);
   const opm = {}; ing.lijst.forEach((i) => { opm[i.ingredient] = i; });
   assert.ok(rec.recepten.every((r) => r.actief));
-  assert.equal(v.Ingredienten.filter((i) => i.opmerking === 'etiket controleren').length, 5);
+  assert.equal(v.Ingredienten.filter((i) => i.opmerking === 'etiket controleren').length, 7);
   assert.ok(v.Ingredienten.every((i) => ['g', 'ml', 'stuk'].includes(i.eenheid)));
   assert.deepEqual(perId.margherita.regels, [{ ingredient: 'pizzadeeg', hoeveelheid: 1 }, { ingredient: 'San Marzano tomatensaus', hoeveelheid: 80 }, { ingredient: 'fior di latte mozzarella', hoeveelheid: 100 }, { ingredient: 'basilicum', hoeveelheid: 2 }]);
 });

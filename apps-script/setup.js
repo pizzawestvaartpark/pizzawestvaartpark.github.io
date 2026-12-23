@@ -90,8 +90,8 @@ function startIngredienten_() {
     ['tonijn', 'g', 'vis', ''],
     ['mascarpone', 'g', 'melk', ''],
     ['provolone', 'g', 'melk', ''],
-    ['ham', 'g', '', 'controleer het etiket'],
-    ['Italiaanse varkensworst', 'g', '', 'controleer het etiket']
+    ['ham', 'g', '', 'etiket controleren'],
+    ['Italiaanse varkensworst', 'g', '', 'etiket controleren']
   ];
 }
 
