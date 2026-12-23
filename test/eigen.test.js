@@ -108,7 +108,7 @@ test('Review Focus 1: kwartier vol bij wijzigen -> VOL met vers lijstje, oude be
   const mails = deps.verstuurd.length;
   const r = eigen('eigenWijzigen', k, { kwartier: '17:30' }, deps);
   assert.equal(r.code, 'VOL');
-  assert.deepEqual(r.kwartieren.find((x) => x.kwartier === '17:30'), { kwartier: '17:30', label: '17:30–17:45', vrij: 1, drukte: 'druk' });
+  assert.deepEqual(r.kwartieren.find((x) => x.kwartier === '17:30'), { kwartier: '17:30', label: '17:30–17:45', status: 'druk', vrij: 8, drukte: 'druk' });
   const b = rij(deps, k.nummer);
   assert.equal(b.kwartier, '17:15'); assert.equal(b.aantal, 2); assert.deepEqual(b.pizzas, { margherita: 2 });
   assert.equal(deps.verstuurd.length, mails);

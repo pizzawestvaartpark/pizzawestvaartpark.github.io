@@ -83,14 +83,24 @@ function siteUrlVan_(deps) {
   try { return deps.opslag.instelling('siteUrl') || ''; } catch (e) { return ''; }
 }
 
-// [{ kwartier, label, vrij, drukte }]. vrij = ruimte onder de zachte grens, maar nooit meer dan een bestelling groot kan zijn
-// (zo staat er niet in het antwoord hoeveel er besteld is). drukte = 'druk' vanaf de helft van de zachte grens, anders 'rustig'.
+// [{ kwartier, label, status, vrij, drukte }]. status = 'rustig', 'druk' (vanaf de helft van de zachte grens) of 'vol'.
+// Er staat niet in hoeveel er nog past; of een bestelling past beslist de server bij het bestellen.
+// vrij en drukte zijn er voor pagina's uit de cache: vrij is alleen nog 0 (vol) of het maximum per bestelling.
 function kwartierLijst_(editie, bestellingen) {
   var bezet = bezetting(bestellingen);
   return kwartieren(editie).map(function (k) {
-    var vrij = Math.max(0, Math.min(editie.zachteGrens - (bezet[k] || 0), editie.maxPerBestelling));
-    return { kwartier: k, label: kwartierLabel(k), vrij: vrij, drukte: (bezet[k] || 0) * 2 >= editie.zachteGrens ? 'druk' : 'rustig' };
+    var n = bezet[k] || 0;
+    var drukte = n * 2 >= editie.zachteGrens ? 'druk' : 'rustig';
+    var vol = n >= editie.zachteGrens;
+    return { kwartier: k, label: kwartierLabel(k), status: vol ? 'vol' : drukte, vrij: vol ? 0 : editie.maxPerBestelling, drukte: drukte };
   });
+}
+
+function volAntwoord_(editie, aantal, bestellingen) {
+  return {
+    ok: false, code: 'VOL', kwartieren: kwartierLijst_(editie, bestellingen),
+    melding: 'In dat kwartier is niet genoeg plek meer voor ' + aantal + (aantal === 1 ? ' pizza' : ' pizza\'s') + '. Kies een ander kwartier of minder pizza\'s.'
+  };
 }
 
 function contactVan_(deps) {
@@ -213,7 +223,7 @@ function bestel_(invoer, deps) {
   var bezet = bezetting(bestaand);
   if (!pastInKwartier(e, bezet, b.kwartier, b.aantal, 'zacht')) {
     veiligLog_(deps, 'vol', '', 'Kwartier ' + b.kwartier + ' is vol voor ' + b.aantal + ' pizza\'s');
-    return { ok: false, code: 'VOL', kwartieren: kwartierLijst_(e, bestaand) };
+    return volAntwoord_(e, b.aantal, bestaand);
   }
   var nummer = volgendNummer_(deps, e.editie, bestaand);
   // persoonlijke sleutel: alleen de hash wordt bewaard; de sleutel zelf staat alleen in de bevestigingsmail

@@ -39,7 +39,7 @@ test('config toont adres, menu en vrije kwartieren, nooit de Tikkie-link', () =>
   assert.equal(r.editie.maxPerBestelling, 8);
   assert.equal(r.editie.bestellenTot, '2027-01-21T22:59:00.000Z');
   assert.deepEqual(r.menu.map((p) => [p.id, p.prijsCenten]), [['margherita', 900], ['bambini', 650]]);
-  assert.deepEqual(r.kwartieren[0], { kwartier: '17:00', label: '17:00–17:15', vrij: 8, drukte: 'rustig' });
+  assert.deepEqual(r.kwartieren[0], { kwartier: '17:00', label: '17:00–17:15', status: 'rustig', vrij: 8, drukte: 'rustig' });
   assert.equal(r.kwartieren.length, 4);
   const tekst = JSON.stringify(r);
   assert.ok(!tekst.includes('geheim') && !tekst.includes('tikkieUrl'));
@@ -110,7 +110,7 @@ test('VOL als bezet 19 en bestelling van 2, met vers lijstje', () => {
   const deps = maak({ bestellingen: [{ editie: '2027-01', nummer: 'P-001', kwartier: '17:15', aantal: 19, status: 'besteld' }] });
   const r = post(invoer(), deps);
   assert.equal(r.ok, false); assert.equal(r.code, 'VOL');
-  assert.deepEqual(r.kwartieren.find((k) => k.kwartier === '17:15'), { kwartier: '17:15', label: '17:15–17:30', vrij: 1, drukte: 'druk' });
+  assert.deepEqual(r.kwartieren.find((k) => k.kwartier === '17:15'), { kwartier: '17:15', label: '17:15–17:30', status: 'druk', vrij: 8, drukte: 'druk' });
   assert.equal(deps.opgeslagen.length, 1);
 });
 

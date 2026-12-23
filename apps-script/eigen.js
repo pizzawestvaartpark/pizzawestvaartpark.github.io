@@ -83,7 +83,11 @@ function eigenBekijken_(invoer, deps) {
       extras: (b.extras || []).map(function (r) { return { pizza: r.pizza, aantal: r.aantal, extras: r.extras.map(function (x) { return x.id; }) }; }),
       // per pizza uitgesplitst, voor op het scherm
       regels: pizzaUitsplitsing(b).map(function (r) {
-        return { naam: eigenPizzaNaam_(t, r.id), aantal: r.aantal, extras: r.extras.map(function (x) { return x.naam; }) };
+        var k = eigenKenmerk_(t, r.id);
+        return {
+          naam: eigenPizzaNaam_(t, r.id), aantal: r.aantal, extras: r.extras.map(function (x) { return x.naam; }),
+          dieet: dieetMetExtras(k.dieet, r.extras), dieren: sorteerDieren_((k.dieren || []).concat(r.extras.map(function (x) { return x.dier; })))
+        };
       })
     },
     editie: {
@@ -160,7 +164,7 @@ function eigenWijzigen_(invoer, deps) {
   }
   if (!(kleiner && n.kwartier === b.kwartier) && !pastInKwartier(e, bezetting(t.anderen), n.kwartier, n.aantal, 'zacht')) {
     veiligLog_(deps, 'vol', b.nummer, 'Wijziging geweigerd: kwartier ' + n.kwartier + ' is vol voor ' + n.aantal + ' pizza\'s');
-    return { ok: false, code: 'VOL', kwartieren: kwartierLijst_(e, t.anderen) };
+    return volAntwoord_(e, n.aantal, t.anderen);
   }
   if (b.betaald && n.totaalCenten !== b.totaalCenten) {
     veiligLog_(deps, 'eigen', b.nummer, 'Wijziging geweigerd: bestelling is al betaald');

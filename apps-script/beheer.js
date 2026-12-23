@@ -6,7 +6,7 @@
 
 var BEHEER_ACTIES_ = ['beheerLees', 'beheerEditieOpslaan', 'beheerEditieActief', 'beheerGeenActief', 'beheerReceptOpslaan', 'beheerReceptActief',
   'beheerIngredientOpslaan', 'beheerIngredientVerwijderen', 'beheerMenuOpslaan', 'beheerLidOpslaan', 'beheerLidActief',
-  'beheerInteresseLijst', 'beheerAdressen', 'beheerMailtekstOpslaan', 'beheerMailtekstVoorbeeld', 'beheerExtraOpslaan', 'keukenDashboard', 'keukenHerinner'];
+  'beheerInteresseLijst', 'beheerAdressen', 'beheerMailtekstOpslaan', 'beheerMailtekstVoorbeeld', 'beheerExtraOpslaan', 'beheerStartAanvullen', 'keukenDashboard', 'keukenHerinner'];
 
 var BEHEER_ID_PATROON_ = /^[a-z0-9-]{2,40}$/;
 var BEHEER_CATEGORIEEN_ = ['Klassiek', 'Deluxe special', 'Kinderen'];
@@ -121,8 +121,42 @@ function beheerLees_(deps, lid) {
     categorieen: BEHEER_CATEGORIEEN_.slice(), dieten: ['vegan', 'vega'], eenheden: BEHEER_EENHEDEN_.slice(),
     actieveEditie: keuze.editie ? keuze.editie.editie : null,
     edities: edities, ingredienten: ingredienten, recepten: recepten, menu: menu, keukenleden: leden,
-    interesseAantal: interesseAantal, mailteksten: beheerMailteksten_(deps), extras: leesExtrasVeilig_(deps), dieren: EXTRA_DIEREN.slice(), meldingen: meldingen
+    interesseAantal: interesseAantal, mailteksten: beheerMailteksten_(deps), extras: leesExtrasVeilig_(deps), dieren: extraDieren_(), startAanvulling: beheerStartNamen_(beheerStartOntbreekt_(deps)), meldingen: meldingen
   };
+}
+
+// ---- recepten uit de startvulling ----
+
+// Wat uit de startvulling nog niet in de Sheet staat. Een recept telt als aanwezig bij dezelfde code of dezelfde naam,
+// een ingrediënt bij dezelfde naam (hoofdletters maken niet uit).
+function beheerStartOntbreekt_(deps) {
+  var start = voorbeeldRijen();
+  var ids = {}, namen = {}, ingredienten = {};
+  leesRijenVeilig_(deps, 'recepten', 'Recepten').forEach(function (r) {
+    ids[tekstCel_(r.id)] = true;
+    namen[tekstCel_(r.naam).toLowerCase()] = true;
+  });
+  leesRijenVeilig_(deps, 'ingredienten', 'Ingredienten').forEach(function (r) { ingredienten[ingredientSleutel_(r.ingredient)] = true; });
+  return {
+    recepten: start.Recepten.filter(function (r) { return !ids[r.id] && !namen[r.naam.toLowerCase()]; }),
+    ingredienten: start.Ingredienten.filter(function (i) { return !ingredienten[ingredientSleutel_(i.ingredient)]; })
+  };
+}
+
+function beheerStartNamen_(ontbreekt) {
+  return {
+    recepten: ontbreekt.recepten.map(function (r) { return r.naam; }),
+    ingredienten: ontbreekt.ingredienten.map(function (i) { return i.ingredient; })
+  };
+}
+
+// Voegt alleen toe: bestaande rijen blijven zoals ze zijn en er komt niets op het menu (dus uit en zonder prijs).
+function beheerStartAanvullen_(deps, lid) {
+  var ontbreekt = beheerStartOntbreekt_(deps);
+  ontbreekt.ingredienten.forEach(function (i) { deps.opslag.voegRijToe('Ingredienten', i); });
+  ontbreekt.recepten.forEach(function (r) { deps.opslag.voegRijToe('Recepten', r); });
+  beheerLog_(deps, 'beheerStartAanvullen', ontbreekt.recepten.length + ' recepten, ' + ontbreekt.ingredienten.length + ' ingredienten');
+  return beheerVers_(deps, lid, { toegevoegd: beheerStartNamen_(ontbreekt) });
 }
 
 // ---- extra's ----
@@ -151,7 +185,7 @@ function beheerExtraOpslaan_(verzoek, deps, lid) {
   if (prijsTekst !== '' && (centen === null || centen <= 0 || centen > 10000)) fouten.prijs = 'Vul een prijs in, zoals 2,50.';
   else if (aan && centen === null) fouten.prijs = 'Vul eerst een prijs in; zonder prijs kan de extra niet aan.';
   var dier = beheerTekst_(inv.dier);
-  if (EXTRA_DIEREN.indexOf(dier) === -1) fouten.dier = 'Kies een diersoort uit de lijst.';
+  if (extraDieren_().indexOf(dier) === -1) fouten.dier = 'Kies een diersoort uit de lijst.';
   var allergenen = Array.isArray(inv.allergenen) ? inv.allergenen : [];
   var onbekend = [];
   allergenen = sorteerAllergenen_(allergenen.map(String), onbekend);
@@ -751,6 +785,7 @@ function behandelBeheer(verzoek, deps) {
       if (actie === 'beheerIngredientVerwijderen') return beheerIngredientVerwijderen_(verzoek, deps, lid);
       if (actie === 'beheerMenuOpslaan') return beheerMenuOpslaan_(verzoek, deps, lid);
       if (actie === 'beheerLidOpslaan') return beheerLidOpslaan_(verzoek, deps, lid);
+      if (actie === 'beheerStartAanvullen') return beheerStartAanvullen_(deps, lid);
       if (actie === 'beheerExtraOpslaan') return beheerExtraOpslaan_(verzoek, deps, lid);
       if (actie === 'beheerMailtekstOpslaan') return beheerMailtekstOpslaan_(verzoek, deps, lid);
       return beheerLidActief_(verzoek, deps, lid);

@@ -85,11 +85,18 @@ function startIngredienten_() {
     ['gekookt ei', 'stuk', 'ei', ''],
     ['Italiaanse salsiccia', 'g', '', etiket],
     ['friarielli', 'g', '', ''],
-    ['pittige olie', 'ml', '', '']
+    ['pittige olie', 'ml', '', ''],
+    ['burrata', 'stuk', 'melk', ''],
+    ['tonijn', 'g', 'vis', ''],
+    ['mascarpone', 'g', 'melk', ''],
+    ['provolone', 'g', 'melk', ''],
+    ['ham', 'g', '', 'controleer het etiket'],
+    ['Italiaanse varkensworst', 'g', '', 'controleer het etiket']
   ];
 }
 
-// Recepten van de startvulling: [id, naam, categorie, dieet, ingrediëntenregel]. De omschrijving is de lijst met toppings.
+// Recepten van de startvulling: [id, naam, categorie, dieet, ingrediëntenregel, dier]. De omschrijving is de lijst met toppings.
+// dier leeg = voorstel uit de ingrediëntnamen (dieren.js).
 function startRecepten_() {
   var d = 'pizzadeeg 1; ';
   var saus = 'San Marzano tomatensaus 80; ';
@@ -110,7 +117,13 @@ function startRecepten_() {
     ['asperge-deluxe', 'Asperge Deluxe', 'Deluxe special', '', d + 'crème fraîche met citroenrasp 60; ' + mozz + 'groene asperges 40; pancetta 50; gekookt ei 1; Parmezaanse kaas 15'],
     ['salsiccia-friarielli', 'Salsiccia e Friarielli', 'Deluxe special', '', d + mozz + 'Italiaanse salsiccia 50; friarielli 40; Parmezaanse kaas 15; pittige olie 10'],
     ['salsiccia-funghi-truffel', 'Salsiccia e Funghi Truffel', 'Deluxe special', '', d + mozz + 'Italiaanse salsiccia 50; kastanjechampignons 40; truffelsalsa 10'],
-    ['bambini', 'Pizza bambini', 'Kinderen', 'vega', d + 'San Marzano tomatensaus 40; fior di latte mozzarella 60']
+    ['bambini', 'Pizza bambini', 'Kinderen', 'vega', d + 'San Marzano tomatensaus 40; fior di latte mozzarella 60'],
+    ['vega', 'Vega', 'Klassiek', 'vega', d + saus + mozz + 'basilicum 2; groene paprika 40; kastanjechampignons 40; rode ui 40'],
+    ['tonijn', 'Tonijn', 'Klassiek', '', d + saus + mozz + 'basilicum 2; tonijn 50; rode ui 40', 'vis'],
+    ['pittige-salami', 'Pittige salami', 'Klassiek', '', d + saus + mozz + 'basilicum 2; pikante salami 50; rode ui 40'],
+    ['bianca-prosciutto', 'Bianca Prosciutto e Funghi', 'Klassiek', '', d + 'mascarpone 60; provolone 50; kastanjechampignons 40; rode ui 40; ham 50', 'varken'],
+    ['salsiccia', 'Salsiccia', 'Klassiek', '', d + saus + mozz + 'Italiaanse varkensworst 50; rode ui 40; groene paprika 40', 'varken'],
+    ['bianca-funghi-burrata', 'Bianca Funghi e Burrata', 'Deluxe special', 'vega', d + 'mascarpone 60; kastanjechampignons 40; burrata 1; rucola 15']
   ];
 }
 
@@ -135,7 +148,7 @@ function voorbeeldRijen() {
     Instellingen: standaardInstellingen(),
     Ingredienten: startIngredienten_().map(function (i) { return { ingredient: i[0], eenheid: i[1], allergenen: i[2], opmerking: i[3] }; }),
     Recepten: startRecepten_().map(function (r) {
-      return { id: r[0], naam: r[1], categorie: r[2], dieet: r[3], omschrijving: omschrijvingUitRegel_(r[4]), ingredienten: r[4], actief: true };
+      return { id: r[0], naam: r[1], categorie: r[2], dieet: r[3], omschrijving: omschrijvingUitRegel_(r[4]), ingredienten: r[4], actief: true, dier: r[5] || '' };
     }),
     Menu: [
       pizza('margherita', 'Margherita', 'Tomaat, mozzarella, basilicum', false, 1),

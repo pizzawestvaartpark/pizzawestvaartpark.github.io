@@ -133,10 +133,10 @@ test('standaardteksten zonder contactadres lopen netjes af', () => {
 });
 
 /* drukte */
-test('config: rustig of druk per kwartier, vol blijft vol, en nooit meer ruimte dan een bestelling groot kan zijn', () => {
+test('config: rustig, druk of vol per kwartier, zonder te zeggen hoeveel er nog past', () => {
   const deps = maak({ bestellingen: [best({ aantal: 9, kwartier: '17:15' }), best({ nummer: 'P-002', aantal: 10, kwartier: '17:30' }), best({ nummer: 'P-003', aantal: 20, kwartier: '17:45' })] });
   const k = behandelGet({ actie: 'config' }, deps).kwartieren;
   assert.deepEqual(k.map((x) => x.drukte), ['rustig', 'rustig', 'druk', 'druk']);
   assert.deepEqual(k.map((x) => x.vrij), [8, 8, 8, 0]);
-  assert.deepEqual(Object.keys(k[0]).sort(), ['drukte', 'kwartier', 'label', 'vrij']);
+  assert.deepEqual(Object.keys(k[0]).sort(), ['drukte', 'kwartier', 'label', 'status', 'vrij']);
 });

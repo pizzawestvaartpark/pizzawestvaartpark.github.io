@@ -81,10 +81,11 @@ test('ontbrekendeInstellingen: voegt siteUrl toe als die ontbreekt en laat besta
   assert.equal(ontbrekendeInstellingen([], standaardInstellingen()).length, 2);
 });
 
-test('startvulling: 16 recepten met de afgesproken id\'s, zonder één melding en met de afgesproken allergenen', () => {
+test('startvulling: 22 recepten met de afgesproken id\'s, zonder één melding en met de afgesproken allergenen', () => {
   const v = voorbeeldRijen();
   assert.deepEqual(v.Recepten.map((r) => r.id), ['marinara', 'margherita', 'dolce-verde', 'funghi', 'salami', 'diavola', 'prosciutto-funghi', 'prosciutto-crudo', 'pollo', 'gehakt',
-    'bianca-tartufo', 'pesto-pomodori', 'asperge-deluxe', 'salsiccia-friarielli', 'salsiccia-funghi-truffel', 'bambini']);
+    'bianca-tartufo', 'pesto-pomodori', 'asperge-deluxe', 'salsiccia-friarielli', 'salsiccia-funghi-truffel', 'bambini',
+    'vega', 'tonijn', 'pittige-salami', 'bianca-prosciutto', 'salsiccia', 'bianca-funghi-burrata']);
   const ing = leesIngredienten(v.Ingredienten);
   assert.deepEqual(ing.meldingen, []);
   const rec = leesRecepten(v.Recepten, ing.lijst);

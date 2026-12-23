@@ -150,9 +150,16 @@ function keukenStatus_(invoer, deps, nieuweStatus) {
     if (b.status === 'besteld') {
       deps.opslag.werkBestellingBij(e.editie, b.nummer, { status: 'in de oven' });
       veiligLog_(deps, 'keuken', b.nummer, 'Gaat de oven in');
-      // een oven-mail is alleen nu nuttig: bij een fout niet in de wachtrij, alleen een logregel
-      var oven = sjabloonOven(b, e, { teksten: mailTekstenLaden_(deps) });
-      keukenMail_(deps, { onderwerp: oven.onderwerp, html: oven.html, wachtrij: false, nummer: b.nummer }, b.email, b.nummer);
+      // een oven-mail is alleen nu nuttig: bij een fout niet in de wachtrij, alleen een logregel.
+      // Na 'stap terug' niet nog een keer: wie de mail al kreeg staat in tabblad Instellingen.
+      var sleutel = keukenOvenmailSleutel_(e.editie);
+      var gehad = keukenNummers_(deps, sleutel);
+      if (gehad.indexOf(b.nummer) === -1) {
+        var oven = sjabloonOven(b, e, { teksten: mailTekstenLaden_(deps) });
+        if (keukenMail_(deps, { onderwerp: oven.onderwerp, html: oven.html, wachtrij: false, nummer: b.nummer }, b.email, b.nummer)) {
+          keukenBewaarNummers_(deps, sleutel, gehad.concat([b.nummer]));
+        }
+      }
     }
   } else if (nieuweStatus === 'klaar') {
     // geen mail: de keuken stuurt zelf een WhatsApp
@@ -244,14 +251,15 @@ function keukenBetaaldMeerdere_(invoer, deps) {
   return antwoord;
 }
 
-// Wie de herinnering voor de avond al kreeg staat als lijst bestelnummers in tabblad Instellingen (geen nieuwe kolom nodig).
+// Wie de herinnering voor de avond of de ovenmail al kreeg staat als lijst bestelnummers in tabblad Instellingen (geen nieuwe kolom nodig).
+function keukenOvenmailSleutel_(editie) { return 'ovenmail.' + editie; }
 function keukenAvondSleutel_(editie) { return 'avondherinnering.' + editie; }
 
-function keukenAvondGehad_(deps, sleutel) {
+function keukenNummers_(deps, sleutel) {
   return leesInstelling_(deps.opslag.rijen('Instellingen'), sleutel).split(',').filter(function (n) { return n !== ''; });
 }
 
-function keukenAvondBewaar_(deps, sleutel, nummers) {
+function keukenBewaarNummers_(deps, sleutel, nummers) {
   var waarde = nummers.join(',');
   var bestaat = deps.opslag.rijen('Instellingen').some(function (r) { return String(r.sleutel).trim() === sleutel; });
   if (bestaat) deps.opslag.werkRijBij('Instellingen', { sleutel: sleutel }, { waarde: waarde });
@@ -266,7 +274,7 @@ function keukenAvondherinnering_(invoer, deps) {
   var e = actief.editie;
   var sleutel = keukenAvondSleutel_(e.editie);
   function kies() {
-    var gehad = keukenAvondGehad_(deps, sleutel);
+    var gehad = keukenNummers_(deps, sleutel);
     var uit = { lijst: [], gehad: gehad, zonderEmail: 0, alVerstuurd: 0 };
     deps.opslag.bestellingen(e.editie).forEach(function (b) {
       if (b.status !== 'besteld') return;
@@ -282,7 +290,7 @@ function keukenAvondherinnering_(invoer, deps) {
   }
   var teVersturen = deps.metSlot(function () {
     var k = kies();
-    if (k.lijst.length) keukenAvondBewaar_(deps, sleutel, k.gehad.concat(k.lijst.map(function (b) { return b.nummer; })));
+    if (k.lijst.length) keukenBewaarNummers_(deps, sleutel, k.gehad.concat(k.lijst.map(function (b) { return b.nummer; })));
     return k.lijst;
   });
   var teksten = mailTekstenLaden_(deps);
@@ -297,7 +305,7 @@ function keukenAvondherinnering_(invoer, deps) {
   });
   if (mislukt.length) {
     deps.metSlot(function () {
-      keukenAvondBewaar_(deps, sleutel, keukenAvondGehad_(deps, sleutel).filter(function (n) { return mislukt.indexOf(n) === -1; }));
+      keukenBewaarNummers_(deps, sleutel, keukenNummers_(deps, sleutel).filter(function (n) { return mislukt.indexOf(n) === -1; }));
     });
   }
   var verstuurd = teVersturen.length - mislukt.length;

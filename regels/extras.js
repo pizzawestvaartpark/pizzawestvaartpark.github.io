@@ -1,10 +1,11 @@
-// Extra's ("aftoppen"): per losse pizza, tegen meerprijs. Verwacht dat geld.js, hulp.js en recepten.js ook geladen zijn.
+// Extra's ("aftoppen"): per losse pizza, tegen meerprijs. Verwacht dat geld.js, hulp.js, recepten.js en dieren.js ook geladen zijn.
 // De instellingen staan als JSON in tabblad Instellingen (sleutel 'extras'). Een bestelling bewaart per groep gelijke pizza's
 // welke extra's erop gaan, met naam en prijs zoals die toen golden:
 //   extras: [{ pizza: 'margherita', aantal: 1, extras: [{ id, naam, prijsCenten, dier }] }]
 // Extra's tellen niet als pizza (grenzen, deegballen); de aantallen in `pizzas` blijven het totaal per pizza.
 
-var EXTRA_DIEREN = ['', 'varken', 'rund', 'kip', 'vis'];
+// De keuzes voor de diersoort van een extra: niets, of een dier uit de ene lijst in dieren.js.
+function extraDieren_() { return [''].concat(DIEREN.map(function (d) { return d.sleutel; })); }
 
 // Beginstand: uit en zonder prijs; de organisator vult de prijs zelf in.
 var STANDAARD_EXTRAS = [
@@ -26,7 +27,7 @@ function leesExtras(json) {
       id: String(x.id), naam: String(x.naam), vraag: String(x.vraag || ''), prijs: prijs,
       prijsCenten: centen !== null && centen > 0 ? centen : null,
       allergenen: sorteerAllergenen_(Array.isArray(x.allergenen) ? x.allergenen : []),
-      dier: EXTRA_DIEREN.indexOf(x.dier) !== -1 ? x.dier : '',
+      dier: extraDieren_().indexOf(x.dier) !== -1 ? x.dier : '',
       ingredienten: String(x.ingredienten || ''), aan: x.aan === true
     });
   });

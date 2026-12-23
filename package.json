@@ -14,7 +14,8 @@
     "deploy:test": "npm run sync && node scripts/omgeving.mjs test deploy",
     "push:prod": "npm run sync && node scripts/omgeving.mjs prod push",
     "deploy:prod": "npm run sync && node scripts/omgeving.mjs prod deploy",
-    "bouw:pages": "node scripts/bouw-pages.mjs"
+    "bouw:pages": "node scripts/bouw-pages.mjs",
+    "bundel": "node scripts/bundel.mjs"
   },
   "devDependencies": {
     "@google/clasp": "^2.4.2"
