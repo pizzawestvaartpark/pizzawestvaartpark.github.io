@@ -593,11 +593,13 @@ input[aria-invalid=true], textarea[aria-invalid=true] { border-color: var(--rood
 .kk-bak-extra { display: inline-block; margin-left: 12px; padding: 3px 12px; line-height: 1.25; border-radius: 10px; background: var(--geel); color: var(--groen); font-size: .82em; font-weight: 700; }
 .kk-extra-kop { margin-top: 14px; }
 /* ---------- icoontjes achter de pizzanaam ---------- */
-.icoonrij { display: inline-flex; gap: 4px; margin-left: 8px; vertical-align: -4px; }
-.icoon { width: 22px; height: 22px; flex: none; }
+.icoonrij { display: inline-flex; gap: 6px; margin-left: 8px; vertical-align: -5px; }
+.icoon { width: 25px; height: 25px; flex: none; color: var(--geel); }
+.icoon-vega, .icoon-vegan { color: var(--label); }
+.rij.uitgelicht .icoon { color: var(--groen); }
 .legenda { list-style: none; display: flex; flex-wrap: wrap; gap: 6px 16px; margin: 12px 0 0; padding: 0; font-size: 14px; color: var(--label); }
 .legenda li { display: flex; align-items: center; gap: 6px; }
-.legenda .icoon { width: 20px; height: 20px; }
+.legenda .icoon { width: 22px; height: 22px; }
 .kk-dier-voorstel { margin: 2px 0; font-size: 14px; font-weight: 600; color: var(--geel); }
 .kk-dieren { margin: 0 0 12px; }
 
@@ -620,7 +622,7 @@ input[aria-invalid=true], textarea[aria-invalid=true] { border-color: var(--rood
 }
 
 /* ---------- foto's van pizza's en extra's ---------- */
-.foto-knop { width: 44px; height: 44px; margin: -10px 0 -10px 2px; padding: 0; border: 0; background: transparent; cursor: pointer; vertical-align: middle; display: inline-flex; align-items: center; justify-content: center; }
+.foto-knop { width: 44px; height: 44px; margin: -10px -9px -10px -4px; padding: 0; border: 0; background: transparent; cursor: pointer; vertical-align: middle; display: inline-flex; align-items: center; justify-content: center; }
 .foto-i { display: flex; align-items: center; justify-content: center; width: 26px; height: 26px; border-radius: 50%; border: 2px solid currentColor; color: var(--geel); font-family: var(--kop); font-size: 15px; line-height: 1; }
 .rij.uitgelicht .foto-i { color: var(--groen); }
 .foto-dialoog { padding: 0; border: 0; border-radius: 18px; background: var(--wit); color: var(--groen); width: min(92vw, 460px, calc(100vh - 140px)); min-width: 280px; max-height: 96vh; }
