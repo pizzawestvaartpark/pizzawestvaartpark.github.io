@@ -563,3 +563,6 @@ input[aria-invalid=true], textarea[aria-invalid=true] { border-color: var(--rood
   .kk-betaal-tekst { flex-basis: calc(100% - 44px); }
   .kk-verslag .kk-knop { width: 100%; }
 }
+
+.kk-herstel { display: flex; flex-wrap: wrap; gap: 8px; margin-left: auto; justify-content: flex-end; }
+.kk-bevestig-rij p.kk-let-betaald { flex-basis: 100%; padding: 8px 12px; background: var(--rood); border: 2px solid #fff; border-radius: 10px; }

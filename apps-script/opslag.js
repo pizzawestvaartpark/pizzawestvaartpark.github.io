@@ -298,6 +298,14 @@ function maakSheetOpslag_() {
       }
       return false;
     },
+    // Verwijdert een bestelling (keuken, "Verwijderen"). -> gelukt
+    verwijderBestelling: function (editie, nummer) {
+      var blad = opslagBlad_('Bestellingen');
+      var i = vindRij_(kolommenVan_('Bestellingen'), blad.getDataRange().getValues(), { editie: editie, nummer: nummer });
+      if (i === -1) return false;
+      blad.deleteRow(i + 1);
+      return true;
+    },
     // Verwijdert alle bestellingen van een editie (opschonen); -> aantal rijen.
     verwijderBestellingen: function (editie) {
       var blad = opslagBlad_('Bestellingen');

@@ -7,6 +7,7 @@
   var config = null;            // publieke config: menu en maximum per bestelling (voor "toevoegen")
   var bezig = false;            // een actie is onderweg
   var annuleerNummer = '';      // bestelling waarvoor de annuleer-bevestiging open staat
+  var verwijderNummer = '';     // idem voor verwijderen
   var bedanktVraag = false;
   var onbetaaldOpen = false;
   var toevoegenOpen = false;
@@ -226,7 +227,36 @@
       li.appendChild(d);
     }
 
-    if (b.status === 'geannuleerd') return li;
+    if (verwijderNummer === b.nummer) {
+      var w = maakEl('div', 'kk-bevestig-rij');
+      w.setAttribute('role', 'alertdialog');
+      w.appendChild(maakEl('p', '', 'Bestelling ' + b.nummer + ' van ' + b.naam + ' helemaal verwijderen? Er gaat geen mail uit en dit kan niet terug.'));
+      if (b.betaald) w.appendChild(maakEl('p', 'kk-let-betaald', '⚠ Er is al betaald (' + b.totaalTekst + '). Betaal dat zelf terug.'));
+      w.appendChild(knop('Ja, verwijder', 'kk-rood', function () {
+        verwijderNummer = '';
+        actie({ actie: 'keukenVerwijder', nummer: b.nummer }, function () { melding('Bestelling ' + b.nummer + ' is verwijderd.', 'info'); });
+      }));
+      w.appendChild(knop('Nee, laat staan', '', function () { verwijderNummer = ''; teken(); }));
+      li.appendChild(w);
+      return li;
+    }
+
+    // stap terug en verwijderen kunnen in elke status (alleen als het script ze kent)
+    function voegHerstelToe(doel) {
+      if (!overzicht.extra) return;
+      var herstel = maakEl('div', 'kk-herstel');
+      if (b.status !== 'besteld') herstel.appendChild(knop('Stap terug', 'kk-stil', function () { actie({ actie: 'keukenTerug', nummer: b.nummer }); }));
+      if (b.status !== 'geannuleerd' && b.status !== 'opgehaald') herstel.appendChild(knop('Annuleer', 'kk-stil', function () { annuleerNummer = b.nummer; verwijderNummer = ''; teken(); }));
+      herstel.appendChild(knop('Verwijderen', 'kk-stil', function () { verwijderNummer = b.nummer; annuleerNummer = ''; teken(); }));
+      doel.appendChild(herstel);
+    }
+
+    if (b.status === 'geannuleerd') {
+      var alleen = maakEl('div', 'kk-bestelling-acties');
+      voegHerstelToe(alleen);
+      li.appendChild(alleen);
+      return li;
+    }
 
     if (annuleerNummer === b.nummer) {
       var v = maakEl('div', 'kk-bevestig-rij');
@@ -265,8 +295,9 @@
     }
     if (b.status === 'besteld' || b.status === 'in de oven' || b.status === 'klaar') {
       acties.appendChild(knop('Opgehaald', '', function () { actie({ actie: 'keukenOpgehaald', nummer: b.nummer }); }));
-      acties.appendChild(knop('Annuleer', 'kk-stil kk-sluit', function () { annuleerNummer = b.nummer; teken(); }));
+      if (!overzicht.extra) acties.appendChild(knop('Annuleer', 'kk-stil kk-sluit', function () { annuleerNummer = b.nummer; teken(); }));
     }
+    voegHerstelToe(acties);
     li.appendChild(acties);
     return li;
   }

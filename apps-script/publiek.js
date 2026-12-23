@@ -194,7 +194,7 @@ function bestel_(invoer, deps) {
     veiligLog_(deps, 'vol', '', 'Kwartier ' + b.kwartier + ' is vol voor ' + b.aantal + ' pizza\'s');
     return { ok: false, code: 'VOL', kwartieren: kwartierLijst_(e, bestaand) };
   }
-  var nummer = volgendBestelnummer(bestaand.map(function (x) { return x.nummer; }));
+  var nummer = volgendNummer_(deps, e.editie, bestaand);
   // persoonlijke sleutel: alleen de hash wordt bewaard; de sleutel zelf staat alleen in de bevestigingsmail
   var sleutel = deps.willekeurig(24);
   var rij = {

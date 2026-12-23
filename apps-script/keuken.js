@@ -4,7 +4,8 @@
 // naam, telefoon en dieetwens staan wel in het overzicht (dat is voor de keuken).
 
 var KEUKEN_ACTIES_ = ['keukenOverzicht', 'keukenBetaald', 'keukenOven', 'keukenOpgehaald', 'keukenAnnuleer', 'keukenToevoegen', 'keukenBedankt',
-  'keukenKlaar', 'keukenBetaaldMeerdere', 'keukenAvondherinnering'];
+  'keukenKlaar', 'keukenBetaaldMeerdere', 'keukenAvondherinnering',
+  'keukenTerug', 'keukenVerwijder'];
 
 var KEUKEN_MELDING_GEEN_LID_ = 'Dit Google-account heeft geen toegang tot de keuken.';
 var KEUKEN_MELDING_ONGELDIG_ = 'Het inlogbewijs is niet geldig. Log opnieuw in.';
@@ -154,6 +155,12 @@ function keukenStatus_(invoer, deps, nieuweStatus) {
       deps.opslag.werkBestellingBij(e.editie, b.nummer, { status: 'klaar' });
       veiligLog_(deps, 'keuken', b.nummer, 'Klaar om op te halen');
     }
+  } else if (nieuweStatus === 'terug') {
+    var vorige = KEUKEN_VORIGE_STATUS_[b.status];
+    if (vorige) {
+      deps.opslag.werkBestellingBij(e.editie, b.nummer, { status: vorige });
+      veiligLog_(deps, 'keuken', b.nummer, 'Stap terug naar ' + vorige);
+    }
   } else if (nieuweStatus === 'opgehaald') {
     if (b.status !== 'geannuleerd' && b.status !== 'opgehaald') {
       deps.opslag.werkBestellingBij(e.editie, b.nummer, { status: 'opgehaald' });
@@ -165,6 +172,38 @@ function keukenStatus_(invoer, deps, nieuweStatus) {
       veiligLog_(deps, 'keuken', b.nummer, 'Geannuleerd');
     }
   }
+  return keukenVers_(deps);
+}
+
+// Stap terug na per ongeluk drukken. Geen mail.
+var KEUKEN_VORIGE_STATUS_ = { 'opgehaald': 'klaar', 'klaar': 'in de oven', 'in de oven': 'besteld', 'geannuleerd': 'besteld' };
+
+// Het hoogste nummer dat ooit verwijderd is staat in tabblad Instellingen, zodat een nummer nooit terugkomt.
+function keukenNummerSleutel_(editie) { return 'nummer.' + editie; }
+
+// Volgende bestelnummer van een editie, ook rekening houdend met verwijderde bestellingen.
+function volgendNummer_(deps, editie, bestaand) {
+  var gehad = '';
+  try { gehad = leesInstelling_(deps.opslag.rijen('Instellingen'), keukenNummerSleutel_(editie)); } catch (e) { gehad = ''; }
+  return volgendBestelnummer(bestaand.map(function (x) { return x.nummer; }).concat([gehad]));
+}
+
+function keukenVerwijder_(invoer, deps) {
+  var actief = leesActief_(deps);
+  if (!actief) return { ok: false, code: 'GEEN_EDITIE' };
+  var editie = actief.editie.editie;
+  var alle = deps.opslag.bestellingen(editie);
+  var b = keukenZoek_(alle, invoer.nummer);
+  if (!b) return { ok: false, code: 'ONBEKEND' };
+  // eerst het nummer vastleggen, dan pas verwijderen
+  var sleutel = keukenNummerSleutel_(editie);
+  var n = String(Number(volgendNummer_(deps, editie, alle).slice(2)) - 1);
+  var hoogste = 'P-' + ('00' + n).slice(-Math.max(3, n.length));
+  var bestaat = deps.opslag.rijen('Instellingen').some(function (r) { return String(r.sleutel).trim() === sleutel; });
+  if (bestaat) deps.opslag.werkRijBij('Instellingen', { sleutel: sleutel }, { waarde: hoogste });
+  else deps.opslag.voegRijToe('Instellingen', { sleutel: sleutel, waarde: hoogste });
+  deps.opslag.verwijderBestelling(editie, b.nummer);
+  veiligLog_(deps, 'keuken', b.nummer, 'Verwijderd');
   return keukenVers_(deps);
 }
 
@@ -284,7 +323,7 @@ function keukenToevoegen_(invoer, deps) {
     var vrij = kwartieren(e).map(function (k) { return { kwartier: k, label: kwartierLabel(k), vrij: Math.max(0, e.hardeGrens - (bezet[k] || 0)) }; });
     return { ok: false, code: 'VOL', kwartieren: vrij };
   }
-  var nummer = volgendBestelnummer(bestaand.map(function (x) { return x.nummer; }));
+  var nummer = volgendNummer_(deps, e.editie, bestaand);
   var rij = {
     editie: e.editie, nummer: nummer, moment: deps.nu().toISOString(), naam: b.naam, email: b.email, telefoon: b.telefoon,
     kwartier: b.kwartier, pizzas: b.pizzas, aantal: b.aantal, totaalCenten: b.totaalCenten, dieetwens: b.dieetwens,
@@ -344,6 +383,8 @@ function behandelKeuken(verzoek, deps) {
       if (actie === 'keukenBetaaldMeerdere') return keukenBetaaldMeerdere_(verzoek, deps);
       if (actie === 'keukenOven') return keukenStatus_(verzoek, deps, 'in de oven');
       if (actie === 'keukenKlaar') return keukenStatus_(verzoek, deps, 'klaar');
+      if (actie === 'keukenTerug') return keukenStatus_(verzoek, deps, 'terug');
+      if (actie === 'keukenVerwijder') return keukenVerwijder_(verzoek, deps);
       if (actie === 'keukenOpgehaald') return keukenStatus_(verzoek, deps, 'opgehaald');
       if (actie === 'keukenAnnuleer') return keukenStatus_(verzoek, deps, 'geannuleerd');
       return keukenToevoegen_(verzoek, deps);

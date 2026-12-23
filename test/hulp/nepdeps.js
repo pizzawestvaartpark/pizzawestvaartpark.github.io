@@ -90,6 +90,12 @@ function maakNepDeps(opties) {
       werkBestellingBij: (editie, nummer, velden) => {
         rijen.forEach((b) => { if (b.editie === editie && b.nummer === nummer) Object.assign(b, velden); });
       },
+      verwijderBestelling: (editie, nummer) => {
+        const i = rijen.findIndex((b) => b.editie === editie && b.nummer === nummer);
+        if (i === -1) return false;
+        rijen.splice(i, 1);
+        return true;
+      },
       verwijderBestellingen: (editie) => {
         let n = 0;
         for (let i = rijen.length - 1; i >= 0; i--) if (rijen[i].editie === editie) { rijen.splice(i, 1); n++; }
