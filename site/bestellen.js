@@ -76,6 +76,7 @@
   // legenda onder de kaart (ook op de persoonlijke pagina)
   function zetLegenda(id, pizzas) {
     var vak = el(id);
+    if (!vak || !window.Iconen) return;
     vak.textContent = '';
     var l = Iconen.legenda(pizzas);
     if (l) vak.appendChild(l);
@@ -88,12 +89,12 @@
       var li = maakEl('li', 'rij' + (p.uitgelicht ? ' uitgelicht' : '') + (bestelbaar(p) ? '' : ' onbestelbaar'));
       var tekst = maakEl('div', 'rij-tekst');
       var naamRegel = maakEl('div', 'rij-naam', p.naam);
-      var iconen = Iconen.rij(p);
+      var iconen = window.Iconen && Iconen.rij(p);
       if (iconen) naamRegel.appendChild(iconen);
       var foto = { sleutel: 'pizza-' + p.id, naam: p.naam, omschrijving: p.omschrijving };
-      var fotoKnop = Fotos.knop(foto);
+      var fotoKnop = window.Fotos && Fotos.knop(foto);
       if (fotoKnop) naamRegel.appendChild(fotoKnop);
-      Fotos.hover(tekst, foto);
+      if (window.Fotos) Fotos.hover(tekst, foto);
       tekst.appendChild(naamRegel);
       if (p.omschrijving) tekst.appendChild(maakEl('div', 'rij-omschrijving', p.omschrijving));
       if (p.allergenenOnzeker === true) tekst.appendChild(maakEl('div', 'rij-allergenen', 'Allergenen: vraag het ons'));

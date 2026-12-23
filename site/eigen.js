@@ -66,7 +66,7 @@
     lijst.textContent = '';
     b.pizzas.forEach(function (p) {
       var li = B.maakEl('li', '', p.aantal + '× ' + p.naam);
-      var iconen = Iconen.rij(p);
+      var iconen = window.Iconen && Iconen.rij(p);
       if (iconen) li.appendChild(iconen);
       lijst.appendChild(li);
     });

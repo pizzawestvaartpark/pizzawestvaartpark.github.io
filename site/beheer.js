@@ -341,10 +341,10 @@ var Beheer = (function () {
         var al = allergeenLabels(rec.allergenen);
         tekst.appendChild(m('div', 'kk-menu-allergenen', al.length ? 'Allergenen: ' + al.join(', ') : 'Geen allergenen ingevuld'));
       }
-      if (rec && !rec.dierenOpgeslagen && (rec.dieren.length || !rec.dieet)) {
+      if (rec && !rec.dierenOpgeslagen && rec.dieren && (rec.dieren.length || !rec.dieet)) {
         tekst.appendChild(m('div', 'kk-dier-voorstel', 'Diersoort voorgesteld, controleer even (Bewerken → Opslaan).'));
       }
-      if (rec && rec.dieet && rec.dieren.length) tekst.appendChild(m('div', 'kk-instel-melding', dierWaarschuwing(rec.dieet, rec.dieren)));
+      if (rec && rec.dieet && rec.dieren && rec.dieren.length) tekst.appendChild(m('div', 'kk-instel-melding', dierWaarschuwing(rec.dieet, rec.dieren)));
       li.appendChild(tekst);
 
       var aan = vink('Op het menu', r.aan, function (w) {
@@ -592,7 +592,7 @@ var Beheer = (function () {
     var dierRaster = m('div', 'kk-allergenen-raster');
     var dierAangepast = !!(recept && recept.dierenOpgeslagen);
     var dierVakjes = DIEREN.map(function (d) {
-      var v = vink(d.label, !!recept && recept.dieren.indexOf(d.sleutel) !== -1, function () { dierAangepast = true; });
+      var v = vink(d.label, !!recept && (recept.dieren || []).indexOf(d.sleutel) !== -1, function () { dierAangepast = true; });
       v.invoer.value = d.sleutel;
       dierRaster.appendChild(v.label);
       return v.invoer;
