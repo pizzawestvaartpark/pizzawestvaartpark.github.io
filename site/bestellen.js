@@ -9,6 +9,7 @@
   var tevol = {};     // { kwartier: aantal } waarvoor de server 'vol' zei
   var modus = 'nieuw'; // 'nieuw' of 'wijzig' (persoonlijke link)
   var huidig = '';    // de pizza op het grote scherm
+  var laatste = '';   // de pizza die in het overzicht het laatst is toegevoegd: die kun je daar meteen aftoppen
   var proef = {};     // { pizzaId: [extraId, ...] } aangetikt voordat de pizza besteld is
   var wijzigOpties = null; // { origineel:{aantal,kwartier}, verstuur(data)->Promise, klaar(antwoord), terug() }
 
@@ -142,6 +143,8 @@
       var iconen = window.Iconen && Iconen.rij(p);
       if (iconen) onder.appendChild(iconen);
       tegel.appendChild(onder);
+      var met = maakEl('span', 'vk-met'); met.id = 'met-' + p.id; met.hidden = true;
+      tegel.appendChild(met);
       li.appendChild(tegel);
       if (bestelbaar(p)) {
         var teller = maakEl('div', 'vk-erbij');
@@ -150,7 +153,7 @@
         var aantal = maakEl('span', '', '0');
         aantal.id = 'aantal-' + p.id;
         aantal.setAttribute('role', 'status');
-        var plus = maakKnop('', '+', p.naam + ' op je bestelling zetten', function () { delete proef[p.id]; wijzig(p.id, 1); });
+        var plus = maakKnop('', '+', p.naam + ' op je bestelling zetten', function () { delete proef[p.id]; laatste = p.id; wijzig(p.id, 1); });
         plus.id = 'plus-' + p.id;
         teller.appendChild(min); teller.appendChild(aantal); teller.appendChild(plus);
         li.appendChild(teller);
@@ -259,6 +262,48 @@
     plaatsPizza();
   }
 
+  // Knop voor één extra op één losse pizza (`ids` = de extra's van die pizza). hoeveelste: bij meer dezelfde pizza's zonder prijs, dat past beter.
+  function maakChip(x, ids, voorvoegsel, hoeveelste) {
+    var aan = ids.indexOf(x.id) !== -1, prijs = ' + ' + centenNaarTekst(x.prijsCenten);
+    var chip = maakEl('span', 'vk-chip' + (aan ? ' aan' : ''));
+    var k = maakKnop('', x.naam.replace(/^Italiaanse p/, 'P') + (hoeveelste ? '' : prijs), hoeveelste ? x.naam + ' op de ' + hoeveelste + 'e,' + prijs : '', function () {
+      var plek = ids.indexOf(x.id);
+      if (plek === -1) ids.push(x.id); else ids.splice(plek, 1);
+      wisFout('pizzas');
+      ververs();
+      var weer = el(k.id);
+      if (weer && weer.focus) weer.focus({ preventScroll: true });
+    });
+    k.id = voorvoegsel + '-' + x.id;
+    k.setAttribute('aria-pressed', String(aan));
+    chip.appendChild(k);
+    var info = typeof window.extraInfoKnop === 'function' && window.extraInfoKnop(x.id, x.naam, x.foto);
+    if (info) chip.appendChild(info);
+    return chip;
+  }
+
+  // In het overzicht: aftoppen van de pizza die je net met + hebt toegevoegd, en bij elke tegel wat erop komt.
+  function tekenAftoppen() {
+    config.menu.forEach(function (p) {
+      var namen = [];
+      (aantallen[p.id] ? ExtraKeuze.pas(keuzes, p.id, aantallen[p.id]) : []).forEach(function (ids) {
+        ids.forEach(function (id) { var x = extraVan(id), nm = x && x.naam.replace(/^Italiaanse /, '').toLowerCase(); if (nm && namen.indexOf(nm) === -1) namen.push(nm); });
+      });
+      zetTekst('met-' + p.id, namen.length ? 'met ' + namen.join(' en ') : '');
+      el('met-' + p.id).hidden = !namen.length;
+    });
+    var vak = el('aftoppen'), p = pizzaVan(laatste), n = p ? aantallen[p.id] || 0 : 0;
+    vak.textContent = '';
+    vak.hidden = !n || !(config.extras || []).length;
+    if (vak.hidden) return;
+    var titel = maakEl('p', '', (n > 1 ? n + 'e ' : '') + p.naam + ' aftoppen?');
+    titel.id = 'aftoppen-naam';
+    vak.appendChild(titel);
+    var rij = maakEl('div', 'vk-extra'), ids = ExtraKeuze.pas(keuzes, p.id, n)[n - 1];
+    config.extras.forEach(function (x) { rij.appendChild(maakChip(x, ids, 'top', 0)); });
+    vak.appendChild(rij);
+  }
+
   // extra's, prijs en teller van de grote pizza; elke losse pizza heeft zijn eigen extra's
   function tekenKeuze() {
     var p = pizzaVan(huidig);
@@ -287,23 +332,7 @@
         rij.setAttribute('role', 'group');
         rij.setAttribute('aria-label', 'Extra\'s voor ' + (n > 1 ? 'pizza ' + (i + 1) : p.naam));
         if (n > 1) rij.appendChild(maakEl('span', 'vk-hoeveelste', (i + 1) + 'e'));
-        config.extras.forEach(function (x) {
-          var chip = maakEl('span', 'vk-chip' + (ids.indexOf(x.id) !== -1 ? ' aan' : ''));
-          var k = maakKnop('', x.naam.replace(/^Italiaanse p/, 'P') + (n > 1 ? '' : ' + ' + centenNaarTekst(x.prijsCenten)), n > 1 ? x.naam + ' op de ' + (i + 1) + 'e, + ' + centenNaarTekst(x.prijsCenten) : '', function () {
-            var plek = ids.indexOf(x.id);
-            if (plek === -1) ids.push(x.id); else ids.splice(plek, 1);
-            wisFout('pizzas');
-            ververs();
-            var weer = el(k.id);
-            if (weer && weer.focus) weer.focus({ preventScroll: true });
-          });
-          k.id = 'extra-' + i + '-' + x.id;
-          k.setAttribute('aria-pressed', String(ids.indexOf(x.id) !== -1));
-          chip.appendChild(k);
-          var info = typeof window.extraInfoKnop === 'function' && window.extraInfoKnop(x.id, x.naam, x.foto);
-          if (info) chip.appendChild(info);
-          rij.appendChild(chip);
-        });
+        config.extras.forEach(function (x) { rij.appendChild(maakChip(x, ids, 'extra-' + i, n > 1 ? i + 1 : 0)); });
         extras.appendChild(rij);
       });
       vak.appendChild(extras);
@@ -365,6 +394,7 @@
     el('voet-verder').hidden = !totaal;
     if (document.body.classList) document.body.classList[totaal ? 'add' : 'remove']('vk-gevuld');
     tekenKeuze();
+    tekenAftoppen();
     tekenBon();
     tekenKwartieren();
     zetBestelknop();

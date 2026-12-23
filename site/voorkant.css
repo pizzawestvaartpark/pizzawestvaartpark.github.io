@@ -137,6 +137,10 @@ body[data-scherm=pizza] .vk-pizza { display: flex; flex-direction: column; }
 .vk .vk-voet .veldfout { margin: 0 0 4px; max-width: 520px; }
 body[data-scherm=alle] #voet-verder, body[data-scherm=af] #voet-af { display: flex; }
 
+.vk-aftoppen { width: 100%; max-width: 520px; margin-bottom: 6px; }
+.vk .vk-aftoppen p { margin: 0 0 6px; font-weight: 700; color: var(--geel); }
+.vk-tegel .vk-met { display: block; margin-top: 1px; font-size: 15px; line-height: 1.2; color: var(--licht); }
+
 /* ophalen en gegevens */
 .vk-tijden { margin: 0; padding: 0; border: 0; }
 .vk-boog { position: relative; height: 124px; margin: 14px calc(var(--rand) * -1) 0; overflow: hidden; }
@@ -222,5 +226,10 @@ body[data-scherm=alle] #voet-verder, body[data-scherm=af] #voet-af { display: fl
 .vk .veldfout { margin: 6px 0 0; }
 /* telefoon op zijn kant: ruimte voor de pizza in plaats van de balk */
 @media (max-height: 480px) { .vk .vk-balk { display: none !important; } .naast .vk-titel b:first-child { font-size: 52px; } .naast .vk-titel b:last-child { font-size: 26px; } .vk-start .vk-feiten { margin-top: 10px; } .vk-start .vk-geel { margin-top: 12px; } .vk-voet { padding: 6px var(--rand); } }
+.naast[data-scherm=alle] #voet-verder { flex-direction: row; justify-content: center; gap: 28px; }
+.naast .vk-aftoppen { display: flex; align-items: center; gap: 16px; width: auto; max-width: none; margin: 0; }
+.naast .vk .vk-aftoppen p, .naast.vk .vk-aftoppen p { margin: 0; white-space: nowrap; }
+.naast .vk-aftoppen .vk-extra { flex-wrap: nowrap; }
+.naast #voet-verder .vk-geel { max-width: 400px; }
 @media (hover: hover) { .vk-sleep { cursor: grab; } .vk-sleep:active { cursor: grabbing; } }
 @media (prefers-reduced-motion: reduce) { .vk *, .vk *::before, .vk *::after { animation: none !important; transition: none !important; } }
