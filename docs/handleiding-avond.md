@@ -59,7 +59,7 @@ Knoppen per bestelling:
 - **Annuleer**: de bestelling vervalt. Je moet bevestigen.
 
 Betalingen nalopen (ingeklapt op het Avond-scherm):
-- Plak de lijst met Tikkie-betalingen (naam, bedrag, omschrijving) en tik op nalopen.
+- Plak de lijst met Tikkie-betalingen (naam, bedrag, omschrijving) en tik op **Koppelingen voorstellen**.
 - De keuken stelt koppelingen voor op bestelnummer, en anders op naam en bedrag, met **zeker** of **controleren**. Kijk ze na en bevestig: pas dan staat er "betaald".
 - De geplakte tekst wordt nergens bewaard.
 
