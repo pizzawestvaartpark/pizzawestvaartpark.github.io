@@ -81,10 +81,11 @@ var Scherm = (function () {
       var ex = meng(a + Math.min(34, w / 2), a + w + 8, u), ey = ly + (boven ? 1 : -1) * (h / 2 + 5) * (1 - u), kx = ex + 22 * u;
       function X(q) { return (l ? q : W - q).toFixed(1); }
       var d = 'M' + x.toFixed(1) + ' ' + y.toFixed(1) + 'L' + X(kx) + ' ' + ey.toFixed(1) + 'L' + X(ex) + ' ' + ey.toFixed(1);
-      s.appendChild(pad(d, '#000', 2.5));
+      s.appendChild(pad(d, '#163D2F', 6));
+      s.appendChild(pad(d, '#fff', 2.3));
       var c = document.createElementNS(NS, 'circle');
       c.setAttribute('cx', x.toFixed(1)); c.setAttribute('cy', y.toFixed(1)); c.setAttribute('r', 6);
-      c.setAttribute('fill', '#fff'); c.setAttribute('stroke', '#000'); c.setAttribute('stroke-width', 3);
+      c.setAttribute('fill', '#ff7200'); c.setAttribute('stroke', '#fff'); c.setAttribute('stroke-width', 3);
       s.appendChild(c);
     });
   }

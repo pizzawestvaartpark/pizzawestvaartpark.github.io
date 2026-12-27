@@ -15,7 +15,9 @@
   --kaart: #1c1c1c;
   --accent: #ff7200;
 }
-.vk, .licht { --inkt: #000; --stil: #333; --lijn: #000; --kaart: #ffefe3; --accent: #000; }
+.licht { --inkt: #000; --stil: #333; --lijn: #000; --kaart: #ffefe3; --accent: #000; }
+.vk { --stil: #B6DDA2; --lijn: rgba(255,255,255,.25); --kaart: #1f5240; }
+.keuken-pagina { --zwart: #0F2A20; --kaart: #163D2F; --lijn: #2f5c4a; --stil: #c9dfd0; }
 * { box-sizing: border-box; }
 html { -webkit-text-size-adjust: 100%; }
 body.licht { background: var(--wit); }
