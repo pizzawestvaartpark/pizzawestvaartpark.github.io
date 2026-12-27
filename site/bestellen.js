@@ -34,11 +34,11 @@
   }
 
   // '2027-01-23' -> 'za 23 januari'
-  function datumVoluit(iso) {
+  function datumVoluit(iso, kort) {
     var m = /^(\d{4})-(\d{2})-(\d{2})$/.exec(String(iso || ''));
     if (!m) return String(iso || '');
     var d = new Date(Date.UTC(Number(m[1]), Number(m[2]) - 1, Number(m[3]), 12, 0, 0));
-    return new Intl.DateTimeFormat('nl-NL', { weekday: 'short', day: 'numeric', month: 'long', timeZone: 'UTC' }).format(d);
+    return new Intl.DateTimeFormat('nl-NL', { weekday: kort === false ? 'long' : 'short', day: 'numeric', month: 'long', timeZone: 'UTC' }).format(d);
   }
 
   function tweeCijfers(n) { return ('0' + n).slice(-2); }
@@ -49,7 +49,7 @@
     var van = kwartieren[0].label.split('–')[0];
     var delen = kwartieren[kwartieren.length - 1].label.split('–');
     var tot = delen.length > 1 ? delen[1] : delen[0];
-    return van + ' tot ' + tot;
+    return van + ' en ' + tot + ' uur';
   }
 
   function totaalAantal() {
@@ -547,7 +547,8 @@
 
   function vulFeiten(c) {
     var e = c.editie;
-    zetTekst('feit-wanneer', datumVoluit(e.datum));
+    var dag = datumVoluit(e.datum, false);
+    zetTekst('feit-wanneer', dag.charAt(0).toUpperCase() + dag.slice(1));
     zetTekst('feit-afhalen', afhaalVenster(c.kwartieren || []));
     zetTekst('feit-waar', e.adres || '');
     toon('feiten', true);
@@ -634,6 +635,19 @@
     knop.textContent = waar ? 'Even geduld…' : knopTekst();
   }
 
+  // "Gemaakt voor": de naam van het formulier in handschrift, met de vlam van de pizza die het vaakst besteld is
+  function toonSticker() {
+    var naam = el('naam').value.trim().replace(/\s+/g, ' '), meeste = '';
+    var schrijfbaar = /^[ -~]*$/.test(naam); // het handschrift heeft geen letters met accenten
+    if (naam.length > (schrijfbaar ? 22 : 10)) naam = naam.split(' ')[0].slice(0, 22);
+    config.menu.forEach(function (p) { if ((aantallen[p.id] || 0) > (aantallen[meeste] || 0)) meeste = p.id; });
+    var b = el('dank-naam');
+    b.textContent = naam;
+    b.className = schrijfbaar ? '' : 'zonder-handschrift';
+    if (b.style) b.style.fontSize = Math.min(54, Math.round((b.className ? 250 : 420) / Math.max(1, naam.length))) + 'px';
+    if (typeof vlamVan === 'function') el('dank-vlam').src = vlamVan(meeste);
+  }
+
   function toonBedankt(a) {
     zetTekst('bedankt-nummer', a.nummer);
     zetTekst('bedankt-kwartier', a.kwartierLabel.replace('–', ' – ') + ' uur');
@@ -643,6 +657,7 @@
     link.textContent = 'Betaal ' + a.totaalTekst + ' met Tikkie';
     if (typeof a.tikkieUrl === 'string' && /^https:\/\//.test(a.tikkieUrl)) { link.href = a.tikkieUrl; link.hidden = false; } else { link.hidden = true; }
     zetTekst('tikkie-uitleg', link.hidden ? 'Betaallink volgt per e-mail.' : 'Zet je naam of ' + a.nummer + ' erbij.');
+    toonSticker();
     toon('bestel', false);
     toon('bedankt', true);
     if (window.Scherm) window.Scherm.vergrendel();

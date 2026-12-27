@@ -46,19 +46,18 @@ var Scherm = (function () {
     plaats(); draai();
   }
 
-  function pad(d, kleur, dikte, dekking) {
+  function pad(d, kleur, dikte) {
     var p = document.createElementNS(NS, 'path');
     p.setAttribute('d', d); p.setAttribute('fill', 'none'); p.setAttribute('stroke', kleur); p.setAttribute('stroke-width', dikte);
     p.setAttribute('stroke-linecap', 'round'); p.setAttribute('stroke-linejoin', 'round');
-    if (dekking) p.setAttribute('opacity', dekking);
     return p;
   }
 
   // De pizza met de lijntjes. Smal: de namen staan in de hoeken. Hoe breder, hoe meer ze naar de zijkant schuiven.
   function plaats() {
-    var v = el('podium');
+    var v = el('podium'), m = el('s-pizza');
     if (huidig !== 'pizza' || !v || !v.clientWidth) return;
-    var m = v.parentElement, naast = document.body.classList.contains('naast'), W = v.clientWidth;
+    var naast = document.body.classList.contains('naast'), W = v.clientWidth;
     var namen = v.querySelectorAll('.vk-punt'), kaal = !namen.length;
     var ruimte = m.clientHeight - (naast ? 12 : el('verhaal').offsetHeight + 26);
     var u = tussen((W - 370) / 230, 0, 1), rand = kaal ? 12 : 74;
@@ -82,11 +81,10 @@ var Scherm = (function () {
       var ex = meng(a + Math.min(34, w / 2), a + w + 8, u), ey = ly + (boven ? 1 : -1) * (h / 2 + 5) * (1 - u), kx = ex + 22 * u;
       function X(q) { return (l ? q : W - q).toFixed(1); }
       var d = 'M' + x.toFixed(1) + ' ' + y.toFixed(1) + 'L' + X(kx) + ' ' + ey.toFixed(1) + 'L' + X(ex) + ' ' + ey.toFixed(1);
-      s.appendChild(pad(d, '#163D2F', 6, .5));
-      s.appendChild(pad(d, '#F9C935', 2.3));
+      s.appendChild(pad(d, '#000', 2.5));
       var c = document.createElementNS(NS, 'circle');
-      c.setAttribute('cx', x.toFixed(1)); c.setAttribute('cy', y.toFixed(1)); c.setAttribute('r', 7);
-      c.setAttribute('fill', '#163D2F'); c.setAttribute('stroke', '#F9C935'); c.setAttribute('stroke-width', 2.8);
+      c.setAttribute('cx', x.toFixed(1)); c.setAttribute('cy', y.toFixed(1)); c.setAttribute('r', 6);
+      c.setAttribute('fill', '#fff'); c.setAttribute('stroke', '#000'); c.setAttribute('stroke-width', 3);
       s.appendChild(c);
     });
   }

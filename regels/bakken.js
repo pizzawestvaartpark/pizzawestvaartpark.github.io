@@ -1,7 +1,7 @@
 // Bakvolgorde: per kwartier de nog te bakken pizza's opgeteld per soort. Puur, voor het keukenscherm.
 
 // kwartieren: uit het keukenoverzicht. Alleen status 'besteld' telt: in de oven, klaar, opgehaald en geannuleerd niet meer.
-// -> [{ kwartier, label, totaal, soorten: [{ naam, aantal, metDieet, bestellingen: [{ nummer, aantal, dieet }] }], dieet: [{ nummer, tekst, pizzas }] }]
+// -> [{ kwartier, label, totaal, soorten: [{ id, naam, aantal, metDieet, bestellingen: [{ nummer, aantal, dieet }] }], dieet: [{ nummer, tekst, pizzas }] }]
 function bakOverzicht(kwartieren) {
   var uit = [];
   (kwartieren || []).forEach(function (k) {
@@ -20,7 +20,7 @@ function bakOverzicht(kwartieren) {
         var extras = p.extras || [];
         var sleutel = [p.naam].concat(extras).join(' + ');
         var s = Object.prototype.hasOwnProperty.call(perNaam, sleutel) ? perNaam[sleutel] : null;
-        if (!s) { s = perNaam[sleutel] = { naam: p.naam, extras: extras, aantal: 0, metDieet: 0, bestellingen: [] }; soorten.push(s); }
+        if (!s) { s = perNaam[sleutel] = { naam: p.naam, extras: extras, aantal: 0, metDieet: 0, bestellingen: [] }; if (p.id) s.id = p.id; soorten.push(s); }
         s.aantal += aantal;
         if (heeftDieet) s.metDieet += aantal;
         s.bestellingen.push({ nummer: b.nummer, aantal: aantal, dieet: heeftDieet });

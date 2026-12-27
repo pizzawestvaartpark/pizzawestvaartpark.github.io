@@ -6,22 +6,26 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Pizza Westvaartpark – bestel je pizza</title>
   <meta name="description" content="Authentieke Napolitaanse pizza's, gebakken door je buren Rienk en Edwin. Bestel vooraf en kies je ophaalkwartier.">
-  <meta name="theme-color" content="#163D2F">
+  <meta property="og:type" content="website">
+  <meta property="og:url" content="https://pizzawestvaartpark.github.io/">
+  <meta property="og:title" content="Pizza Westvaartpark">
+  <meta property="og:description" content="Napolitaanse pizza's, gebakken door je buren Rienk en Edwin. Bestel vooraf en kies je ophaaltijd.">
+  <meta property="og:image" content="https://pizzawestvaartpark.github.io/afbeeldingen/deel.jpg">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta name="theme-color" content="#ff7200">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@400;500;600;700&family=Shrikhand&display=swap" rel="stylesheet">
-  <link rel="icon" type="image/svg+xml" href="afbeeldingen/pizza.svg">
+  <link href="https://fonts.googleapis.com/css2?family=Chango&family=Fasthand&family=Zalando+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="icon" type="image/svg+xml" href="afbeeldingen/vlam.svg">
+  <link rel="apple-touch-icon" href="afbeeldingen/vlam-180.png">
   <link rel="stylesheet" href="stijl.css">
   <link rel="stylesheet" href="voorkant.css">
 </head>
 <body class="vk" data-scherm="avond">
 <div class="vk-scherm">
-  <div class="vk-foto" aria-hidden="true"><img src="afbeeldingen/samen.webp" alt=""></div>
-  <div class="vk-foto vk-foto-dank" aria-hidden="true"><img id="foto-dank" alt=""></div>
-  <div class="vk-vuur" aria-hidden="true"><img src="afbeeldingen/vuur.webp" alt=""></div>
-
   <header class="vk-kop">
-    <button class="vk-logo" type="button" data-stap="avond">Pizza Westvaartpark</button>
+    <button class="vk-logo" type="button" data-stap="avond" aria-label="Pizza Westvaartpark, naar het begin"></button>
     <nav class="vk-stappen" aria-label="Stappen">
       <button type="button" data-stap="avond">De avond</button>
       <button type="button" data-stap="alle">Pizza's</button>
@@ -32,18 +36,29 @@
   <p id="fout-pizzas" class="vk-toast" role="alert" hidden></p>
 
   <main id="s-avond" data-vak="avond" class="vk-main vk-start">
-    <h1 class="vk-titel"><b>Pizza</b><b>Westvaartpark</b></h1>
-    <p class="vk-intro">Authentieke Napolitaanse pizza's, gebakken door je buren Rienk en Edwin.</p>
-    <dl class="vk-feiten" id="feiten" hidden>
-      <div><dt>Wanneer</dt><dd id="feit-wanneer"></dd></div>
-      <div><dt>Afhalen</dt><dd id="feit-afhalen"></dd></div>
-      <div><dt>Waar</dt><dd id="feit-waar"></dd></div>
-    </dl>
-    <p id="status" class="vk-melding" role="status">Even laden…</p>
-    <p id="status-fout" class="vk-melding vk-fout" role="alert" hidden></p>
-    <p id="uitverkocht" class="vk-melding" role="status" hidden></p>
-    <div id="bestel" hidden><button id="kies" class="vk-geel" type="button">Kies je pizza</button></div>
-    <a class="vk-privacy" href="privacy.html" target="_blank" rel="noopener">Privacy</a>
+    <div class="vk-links">
+      <div class="vk-boven">
+        <img class="vk-merk" src="afbeeldingen/logo.svg" alt="Pizza Westvaartpark" width="1320" height="314">
+        <h1 class="vk-intro">Authentieke Napolitaanse pizza's, gebakken door je buren <span>Rienk</span> en <span>Edwin</span></h1>
+      </div>
+      <div class="vk-onder">
+        <div class="vk-patroon">
+          <dl class="vk-feiten" id="feiten" hidden>
+            <div><dt>Wanneer</dt><dd id="feit-wanneer"></dd></div>
+            <div><dt>Afhalen tussen</dt><dd id="feit-afhalen"></dd></div>
+            <div><dt>Waar</dt><dd id="feit-waar"></dd></div>
+          </dl>
+        </div>
+        <div class="vk-start-voet">
+          <p id="status" class="vk-melding" role="status">Even laden…</p>
+          <p id="status-fout" class="vk-melding vk-fout" role="alert" hidden></p>
+          <p id="uitverkocht" class="vk-melding" role="status" hidden></p>
+          <div id="bestel" hidden><button id="kies" class="vk-geel" type="button">Kies je pizza</button></div>
+          <a class="vk-privacy" href="privacy.html" target="_blank" rel="noopener">Privacy</a>
+        </div>
+      </div>
+    </div>
+    <img class="vk-samen" src="afbeeldingen/samen.webp" alt="Rienk en Edwin bij de pizzaoven" width="1600" height="1200">
   </main>
 
   <main id="s-alle" data-vak="alle" class="vk-main vk-alle" hidden>
@@ -53,7 +68,7 @@
   </main>
 
   <main id="s-pizza" data-vak="pizza" class="vk-main vk-pizza" hidden>
-    <div id="podium" class="vk-podium vk-sleep"><div id="bord" class="vk-bord"></div><svg id="lijntjes" aria-hidden="true"></svg></div>
+    <div class="vk-toneel"><div id="podium" class="vk-podium vk-sleep"><div id="bord" class="vk-bord"></div><svg id="lijntjes" aria-hidden="true"></svg></div></div>
     <div id="verhaal" class="vk-verhaal"></div>
   </main>
 
@@ -62,7 +77,7 @@
     <form id="formulier" novalidate>
       <fieldset class="vk-tijden" aria-describedby="kwartier-gekozen fout-kwartier">
         <legend class="verborgen">Ophaaltijd</legend>
-        <div class="vk-boog"><svg aria-hidden="true"><path id="boog" fill="none" stroke="#F9C935" stroke-width="3"/></svg>
+        <div class="vk-boog"><svg aria-hidden="true"><path id="boog" fill="none" stroke="#ff7200" stroke-width="5"/></svg>
           <div id="kwartieren" class="vk-wiel vk-sleep"></div></div>
         <p id="kwartier-gekozen" class="vk-gekozen" role="status"></p>
         <p id="fout-kwartier" class="veldfout" role="alert" hidden></p>
@@ -110,6 +125,7 @@
 
   <main id="s-bedankt" data-vak="bedankt" class="vk-main vk-dank" hidden>
     <section id="bedankt" hidden aria-labelledby="bedankt-kop" tabindex="-1">
+      <div class="vk-patroon"><div class="vk-sticker"><img id="dank-vlam" src="afbeeldingen/vlam.svg" alt="" width="254" height="349"><p><span>Gemaakt voor:</span> <b id="dank-naam"></b></p></div></div>
       <h2 id="bedankt-kop" class="vk-groot">Dank je wel, buur!</h2>
       <div class="bedankt-inhoud">
         <p class="nummer-label">Je bestelnummer</p>
@@ -124,6 +140,7 @@
         <p class="hulp">Je ontvangt ook een bevestiging per e-mail. Niet binnen een paar minuten? Kijk in je spam en markeer de mail als ‘geen spam’.</p>
         <div id="bedankt-video"></div>
       </div>
+      <img id="foto-dank" class="vk-foto-dank" alt="Rienk en Edwin bij de pizzaoven" width="1600" height="1200">
     </section>
   </main>
 
@@ -194,6 +211,7 @@
   <script src="foto.js"></script>
   <script src="oven.js"></script>
   <script src="planken.js"></script>
+  <script src="vlammen.js"></script>
   <script src="scherm.js"></script>
   <script src="bestellen.js"></script>
   <script src="eigen.js"></script>

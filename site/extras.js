@@ -51,13 +51,19 @@ var Extras = (function () {
       k.dieet.forEach(function (d) {
         var blok = m('div', 'kk-bak-dieet');
         blok.setAttribute('role', 'note');
-        blok.appendChild(m('div', 'kk-bak-dieet-tekst', '⚠ ' + d.nummer + ': ' + d.tekst));
+        var let_ = m('div', 'kk-bak-dieet-tekst');
+        let_.appendChild(m('span', 'kk-waarschuwing', '⚠ '));
+        let_.appendChild(document.createTextNode(d.nummer + ': ' + d.tekst));
+        blok.appendChild(let_);
         blok.appendChild(m('div', 'kk-bak-dieet-pizzas', d.pizzas.map(function (p) { return p.aantal + '× ' + p.naam; }).join(', ')));
         kaart.appendChild(blok);
       });
       var ul = m('ul', 'kk-bak-soorten');
       k.soorten.forEach(function (s) {
         var li = m('li', 'kk-bak-soort');
+        var vlam = m('img', 'kk-bak-vlam');
+        vlam.src = vlamVan(s.id); vlam.alt = '';
+        li.appendChild(vlam);
         var regel = m('div', 'kk-bak-regel');
         regel.appendChild(m('span', 'kk-bak-aantal', s.aantal + '×'));
         var naam = m('span', 'kk-bak-naam', s.naam);

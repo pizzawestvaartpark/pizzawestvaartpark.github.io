@@ -28,3 +28,8 @@ test('bakOverzicht: dieetwensen staan apart met hun pizza\'s en zijn op het numm
   assert.equal(marg.metDieet, 1);
   assert.deepEqual(marg.bestellingen.map((x) => x.dieet), [true, false]);
 });
+
+test('bakOverzicht: de id van de pizza gaat mee, voor de vlam in het bakoverzicht', () => {
+  const r = bakOverzicht([{ kwartier: '17:00', label: 'a', bestellingen: [{ nummer: 'P-001', status: 'besteld', pizzas: [{ id: 'tonijn', naam: 'Tonno', aantal: 1 }] }] }]);
+  assert.equal(r[0].soorten[0].id, 'tonijn');
+});

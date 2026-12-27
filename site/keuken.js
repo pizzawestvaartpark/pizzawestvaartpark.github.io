@@ -353,6 +353,7 @@
     tekenStrip();
     toon('geen-avond', geenAvond);
     toon('balk-avond', !geenAvond && scherm === 'avond');
+    toon('kk-werk', !geenAvond);
     tekenCijfers();
     if (geenAvond) { onbetaaldOpen = false; toevoegenOpen = false; bedanktVraag = false; document.title = 'Keuken – Pizza Westvaartpark'; }
     if (overzicht.titel) document.title = 'Keuken – ' + overzicht.titel;
@@ -649,7 +650,7 @@
     scherm = schermUitHash();
     var naam = '';
     SCHERMEN.forEach(function (x) { if (x[0] === scherm) naam = x[1]; });
-    el('kk-schermnaam').textContent = scherm === 'avond' ? '' : '· ' + naam;
+    el('kk-schermnaam').textContent = scherm === 'avond' ? '' : naam;
     toon('scherm-avond', scherm === 'avond');
     toon('scherm-beheer', scherm !== 'avond');
     sluitMenu();

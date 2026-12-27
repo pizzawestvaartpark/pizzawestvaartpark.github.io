@@ -128,7 +128,7 @@ test('keuken: overzicht, toevoegen en dashboard tonen de extras', () => {
   const r = doe(deps, 'keukenToevoegen', { naam: 'Aad', kwartier: '17:00', pizzas: { margherita: 2 }, extras: [{ pizza: 'margherita', aantal: 1, extras: ['burrata', 'parmaham'] }] });
   assert.equal(r.ok, true);
   const k = r.kwartieren.find((x) => x.kwartier === '17:00');
-  assert.deepEqual(k.bestellingen[0].pizzas, [{ naam: 'Margherita', aantal: 1, extras: [] }, { naam: 'Margherita', aantal: 1, extras: ['Burrata', 'Italiaanse parmaham'] }]);
+  assert.deepEqual(k.bestellingen[0].pizzas, [{ id: 'margherita', naam: 'Margherita', aantal: 1, extras: [] }, { id: 'margherita', naam: 'Margherita', aantal: 1, extras: ['Burrata', 'Italiaanse parmaham'] }]);
   assert.deepEqual(k.teMaken, { 'Margherita': 1, 'Margherita + Burrata + Italiaanse parmaham': 1 });
   assert.equal(k.bezet, 2);
   assert.equal(k.bestellingen[0].totaalTekst, '€ 23,50');

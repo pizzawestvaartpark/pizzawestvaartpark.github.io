@@ -76,7 +76,7 @@ function keukenOverzicht_(editie, pizzas, bestellingen, recepten) {
     var actief = b.status !== 'geannuleerd';
     var k = perKwartier[b.kwartier] || (perKwartier[b.kwartier] = { teMaken: {}, bestellingen: [] });
     var regels = pizzaUitsplitsing(b).map(function (r) {
-      return { naam: keukenPizzaNaam_(pizzas, r.id, recepten), aantal: r.aantal, extras: r.extras.map(function (x) { return x.naam; }) };
+      return { id: r.id, naam: keukenPizzaNaam_(pizzas, r.id, recepten), aantal: r.aantal, extras: r.extras.map(function (x) { return x.naam; }) };
     });
     if (actief) {
       // teMaken: alleen wat nog gebakken moet worden
