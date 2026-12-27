@@ -5,7 +5,7 @@
 .vk-scherm { position: relative; height: 100vh; height: 100dvh; display: flex; flex-direction: column; overflow: hidden; }
 .vk-scherm button { font: inherit; color: inherit; cursor: pointer; border: 0; background: none; padding: 0; touch-action: manipulation; -webkit-tap-highlight-color: transparent; }
 .vk h1, .vk h2.vk-groot, .vk-bon h2 { margin: 0; font-family: var(--kop); font-weight: 400; color: var(--wit); line-height: 1.1; text-wrap: balance; }
-.vk p:not([class^=foto]) { margin: 0; }
+.vk p:where(:not([class^=foto])) { margin: 0; }
 .vk-main, .vk-sleep { scrollbar-width: none; }
 .vk-main::-webkit-scrollbar, .vk-sleep::-webkit-scrollbar { display: none; }
 .vk-main { position: relative; flex: 1; min-height: 0; overflow: hidden auto; padding: 0 var(--rand); }
@@ -239,6 +239,16 @@ body[data-scherm=alle] #voet-verder, body[data-scherm=af] #voet-af { display: fl
 /* kleine telefoon: de extra's naast elkaar en de knop zoveel mogelijk in beeld */
 @media (max-width: 389px) { .vk-extra { gap: 6px; } .vk-scherm .vk-chip > button:first-child { font-size: 13px; padding-left: 9px; } .vk-chip .foto-knop { width: 30px; } }
 @media (max-height: 680px) and (max-width: 819px) { .vk-kop { padding-top: 4px; padding-bottom: 4px; } #kaart small { display: none; } .vk-kies { margin-top: 6px; gap: 6px 20px; } .vk .vk-verhaal > p { margin-top: 3px; font-size: 15px; line-height: 1.3; } .vk .vk-verhaal > .vk-bevat { font-size: 14px; } .vk-naam h1 { font-size: 20px; } }
+/* de avond op een lage telefoon: de foto hoger en kleiner, zodat het logo onder de gezichten staat */
+[data-scherm=avond]:not(.vk-gevuld) .vk-pil { visibility: hidden; }
+@media (max-height: 700px) and (max-width: 599px) {
+  .vk-open[data-scherm=avond] .vk-balk { display: none; }
+  body:not(.naast) .vk-foto:not(.vk-foto-dank) { height: calc(100dvh - 306px); min-height: 230px; }
+  body:not(.naast) .vk-foto:not(.vk-foto-dank)::after { background: linear-gradient(0deg, #163D2F 2%, rgba(22,61,47,.6) 16%, rgba(22,61,47,0) 40%); }
+  .vk-merk { width: min(74vw, 280px); }
+  .vk .vk-intro { font-size: 16px; margin-top: 8px; }
+  .vk-start .vk-geel { max-width: none; }
+}
 @media (hover: hover) { .vk-sleep { cursor: grab; } .vk-sleep:active { cursor: grabbing; } }
 @media (prefers-reduced-motion: reduce) { .vk *, .vk *::before, .vk *::after { animation: none !important; transition: none !important; } }
 /* huisstijl op groen */

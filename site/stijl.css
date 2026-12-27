@@ -8,19 +8,19 @@
   --kop: 'Chango', 'Arial Black', sans-serif;
   --hand: 'Fasthand', 'Segoe Script', cursive;
   --tekst: 'Zalando Sans', system-ui, -apple-system, 'Segoe UI', sans-serif;
-  /* donker (de keuken) is de basis; .vk en .licht zijn de lichte schermen */
+  /* alles staat op donkergroen; .vk is de bestelpagina */
   --inkt: #fff;
   --stil: #ccc;
   --lijn: #444;
   --kaart: #1c1c1c;
   --accent: #ff7200;
 }
-.licht { --inkt: #000; --stil: #333; --lijn: #000; --kaart: #ffefe3; --accent: #000; }
-.vk { --stil: #B6DDA2; --lijn: rgba(255,255,255,.25); --kaart: #1f5240; }
+.vk { --lijn: rgba(255,255,255,.25); --kaart: #1f5240; }
 .keuken-pagina { --zwart: #0F2A20; --kaart: #163D2F; --lijn: #2f5c4a; --stil: #c9dfd0; }
 * { box-sizing: border-box; }
 html { -webkit-text-size-adjust: 100%; }
-body.licht { background: var(--wit); }
+.vk, .groen { --stil: #B6DDA2; }
+body.groen { background: #163D2F; }
 body { margin: 0; background: var(--zwart); color: var(--inkt); font-family: var(--tekst); font-size: 17px; line-height: 1.4; }
 img { max-width: 100%; height: auto; display: block; }
 .verborgen { position: absolute; left: -9999px; width: 1px; height: 1px; overflow: hidden; }
