@@ -9,7 +9,7 @@ var PLANKEN = {
   'salsiccia': [['Rode ui', .275, .325, 'l', .18, 'rode ui'], ['Groene paprika', .27, .56, 'l', .7, 'groene paprika'], ['Salsiccia', .555, .325, 'r', .2, 'salsiccia|worst'], ['Fior di latte', .49, .52, 'r', .72, 'fior di latte'], ['San Marzano tomaat', .5, .73, 'r', .72, 'tomatensaus', 1], ['Parmezaanse kaas', .43, .375, 'l', .7, 'parmezaan', 1]],
   'vega': [['Basilicum', .44, .37, 'l', .2, 'basilicum'], ['Kastanjechampignons', .4, .62, 'l', .72, 'champignons'], ['Groene paprika', .66, .39, 'r', .22, 'groene paprika'], ['Rode ui', .65, .57, 'r', .7, 'rode ui'], ['Fior di latte', .47, .24, 'l', .2, 'fior di latte', 1], ['San Marzano tomaat', .77, .455, 'r', .22, 'tomatensaus', 1], ['Parmezaanse kaas', .616, .34, 'r', .22, 'parmezaan', 1]],
   'bianca-prosciutto': [['Kastanjechampignons', .31, .49, 'l', .26, 'champignons'], ['Prosciutto Cotto', .39, .62, 'l', .72, 'prosciutto cotto|ham\\b'], ['Rode ui', .585, .21, 'r', .16, 'rode ui'], ['Mascarpone', .6, .5, 'r', .68, 'mascarpone'], ['Provolone', .43, .16, 'l', .2, 'provolone', 1], ['Parmezaanse kaas', .215, .375, 'l', .26, 'parmezaan', 1]],
-  'bambini': [['San Marzano tomaat', .39, .33, 'l', .22, 'tomatensaus'], ['Fior di latte', .52, .35, 'r', .24, 'fior di latte']]
+  'bambini': [['San Marzano tomaat', .39, .33, 'l', .22, 'tomatensaus'], ['Fior di latte', .52, .35, 'r', .24, 'fior di latte'], ['Basilicum', .45, .62, 'l', .7, 'basilicum'], ['Parmezaanse kaas', .6, .49, 'r', .7, 'parmezaan']]
 };
 var LIJNTJES_MAX = 4; // meer namen passen niet naast een pizza op een telefoon
 

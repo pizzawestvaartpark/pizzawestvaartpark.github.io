@@ -99,34 +99,31 @@ function startIngredienten_() {
 // Recepten van de startvulling: [id, naam, categorie, dieet, ingrediëntenregel, dier]. De omschrijving is de lijst met toppings.
 // dier leeg = voorstel uit de ingrediëntnamen (dieren.js).
 function startRecepten_() {
-  var d = 'pizzadeeg 1; ';
   // hoeveelheden voor een bolletje van 260 g (27 à 28 cm); de bambini is een bolletje van 200 g (ongeveer 24 cm)
-  var saus = 'San Marzano tomatensaus 70; ';
-  var mozz = 'fior di latte mozzarella 80; ';
-  var olie = '; olijfolie 6';
+  // vaste volgorde: saus, Parmezaanse kaas, fior di latte mozzarella, basilicum en dan de rest
   return [
-    ['marinara', 'Marinara', 'Klassiek', 'vegan', d + 'San Marzano tomatensaus 80; knoflook 3; oregano 0,5' + olie],
-    ['margherita', 'Margherita', 'Klassiek', 'vega', d + saus + 'fior di latte mozzarella 90; basilicum 2; Parmezaanse kaas 15' + olie],
-    ['dolce-verde', 'Dolce Verde', 'Klassiek', 'vega', d + saus + mozz + 'gegrilde courgette 40; honing 10; Parmezaanse kaas 15; rucola 15' + olie],
-    ['funghi', 'Funghi', 'Klassiek', 'vega', d + saus + mozz + 'kastanjechampignons 40; basilicum 2' + olie],
-    ['salami', 'Salame Milano', 'Klassiek', '', d + saus + mozz + 'salami Milano 40; rode ui 20; ricotta 15' + olie],
-    ['diavola', 'Diavola', 'Klassiek', '', d + saus + mozz + 'salame piccante 40; groene peper 15; hot honey 10' + olie],
-    ['prosciutto-funghi', 'Prosciutto Cotto e Funghi', 'Klassiek', '', d + saus + mozz + 'Prosciutto Cotto 50; kastanjechampignons 40' + olie],
-    ['prosciutto-crudo', 'Prosciutto Crudo', 'Klassiek', '', d + saus + mozz + 'Prosciutto Crudo 50; rucola 15; Parmezaanse kaas 15; balsamicostroop 10' + olie],
-    ['pollo', 'Pollo', 'Klassiek', '', d + saus + mozz + 'gekruide kip 50; paprika 30; rode ui 20' + olie],
-    ['gehakt', 'Carne Macinata', 'Klassiek', '', d + saus + mozz + 'gekruid rundergehakt 50; rode ui 20; groene paprika 30' + olie],
-    ['bianca-tartufo', 'Bianca Tartufo e Funghi', 'Deluxe special', 'vega', d + 'ricotta 50; ' + mozz + 'kastanjechampignons 40; truffelsalsa 10' + olie],
-    ['pesto-pomodori', 'Pesto e Pomodori Secchi', 'Deluxe special', 'vega', d + 'basilicumpesto 40; ' + mozz + 'zongedroogde tomaten 40; ricotta 15; Parmezaanse kaas 15; basilicum 2' + olie],
-    ['asperge-deluxe', 'Asparagi', 'Deluxe special', '', d + 'crème fraîche met citroenrasp 50; ' + mozz + 'groene asperges 40; pancetta 50; gekookt ei 1; Parmezaanse kaas 15' + olie],
-    ['salsiccia-friarielli', 'Salsiccia e Friarielli', 'Deluxe special', '', d + mozz + 'Italiaanse salsiccia 50; friarielli 40; Parmezaanse kaas 15; pittige olie 10' + olie],
-    ['salsiccia-funghi-truffel', 'Salsiccia, Funghi e Tartufo', 'Deluxe special', '', d + mozz + 'Italiaanse salsiccia 50; kastanjechampignons 40; truffelsalsa 10' + olie],
-    ['bambini', 'Bambini', 'Kinderen', 'vega', 'klein pizzadeeg 1; San Marzano tomatensaus 50; fior di latte mozzarella 60; olijfolie 4'],
-    ['vega', 'Giardino di Napoli', 'Klassiek', 'vega', d + saus + mozz + 'basilicum 2; groene paprika 30; kastanjechampignons 30; rode ui 20; Parmezaanse kaas 15' + olie],
-    ['tonijn', 'Tonno', 'Klassiek', '', d + saus + mozz + 'basilicum 2; tonijn 50; rode ui 20; Parmezaanse kaas 15' + olie, 'vis'],
-    ['pittige-salami', 'Diavola alla Cipolla', 'Klassiek', '', d + saus + mozz + 'basilicum 2; salame piccante 40; rode ui 20; Parmezaanse kaas 15' + olie],
-    ['bianca-prosciutto', 'Prosciutto e Funghi', 'Klassiek', '', d + 'mascarpone 50; provolone 50; kastanjechampignons 30; rode ui 20; Prosciutto Cotto 50; Parmezaanse kaas 15' + olie, 'varken'],
-    ['salsiccia', 'Salsiccia', 'Klassiek', '', d + saus + mozz + 'Italiaanse salsiccia 50; rode ui 20; groene paprika 30; Parmezaanse kaas 15' + olie, 'varken'],
-    ['bianca-funghi-burrata', 'Bianca Funghi e Burrata', 'Deluxe special', 'vega', d + 'mascarpone 50; kastanjechampignons 40; burrata 1; rucola 15' + olie]
+    ['marinara', 'Marinara', 'Klassiek', 'vegan', 'pizzadeeg 1; San Marzano tomatensaus 80; knoflook 3; oregano 0,5; olijfolie 6'],
+    ['margherita', 'Margherita', 'Klassiek', 'vega', 'pizzadeeg 1; San Marzano tomatensaus 70; Parmezaanse kaas 15; fior di latte mozzarella 90; basilicum 2; olijfolie 6'],
+    ['dolce-verde', 'Dolce Verde', 'Klassiek', 'vega', 'pizzadeeg 1; San Marzano tomatensaus 70; Parmezaanse kaas 15; fior di latte mozzarella 80; gegrilde courgette 40; honing 10; rucola 15; olijfolie 6'],
+    ['funghi', 'Funghi', 'Klassiek', 'vega', 'pizzadeeg 1; San Marzano tomatensaus 70; fior di latte mozzarella 80; basilicum 2; kastanjechampignons 40; olijfolie 6'],
+    ['salami', 'Salame Milano', 'Klassiek', '', 'pizzadeeg 1; San Marzano tomatensaus 70; fior di latte mozzarella 80; salami Milano 40; rode ui 20; ricotta 15; olijfolie 6'],
+    ['diavola', 'Diavola', 'Klassiek', '', 'pizzadeeg 1; San Marzano tomatensaus 70; fior di latte mozzarella 80; salame piccante 40; groene peper 15; hot honey 10; olijfolie 6'],
+    ['prosciutto-funghi', 'Prosciutto Cotto e Funghi', 'Klassiek', '', 'pizzadeeg 1; San Marzano tomatensaus 70; fior di latte mozzarella 80; Prosciutto Cotto 50; kastanjechampignons 40; olijfolie 6'],
+    ['prosciutto-crudo', 'Prosciutto Crudo', 'Klassiek', '', 'pizzadeeg 1; San Marzano tomatensaus 70; Parmezaanse kaas 15; fior di latte mozzarella 80; Prosciutto Crudo 50; rucola 15; balsamicostroop 10; olijfolie 6'],
+    ['pollo', 'Pollo', 'Klassiek', '', 'pizzadeeg 1; San Marzano tomatensaus 70; fior di latte mozzarella 80; gekruide kip 50; paprika 30; rode ui 20; olijfolie 6'],
+    ['gehakt', 'Carne Macinata', 'Klassiek', '', 'pizzadeeg 1; San Marzano tomatensaus 70; fior di latte mozzarella 80; gekruid rundergehakt 50; rode ui 20; groene paprika 30; olijfolie 6'],
+    ['bianca-tartufo', 'Bianca Tartufo e Funghi', 'Deluxe special', 'vega', 'pizzadeeg 1; ricotta 50; fior di latte mozzarella 80; kastanjechampignons 40; truffelsalsa 10; olijfolie 6'],
+    ['pesto-pomodori', 'Pesto e Pomodori Secchi', 'Deluxe special', 'vega', 'pizzadeeg 1; basilicumpesto 40; Parmezaanse kaas 15; fior di latte mozzarella 80; basilicum 2; zongedroogde tomaten 40; ricotta 15; olijfolie 6'],
+    ['asperge-deluxe', 'Asparagi', 'Deluxe special', '', 'pizzadeeg 1; crème fraîche met citroenrasp 50; Parmezaanse kaas 15; fior di latte mozzarella 80; groene asperges 40; pancetta 50; gekookt ei 1; olijfolie 6'],
+    ['salsiccia-friarielli', 'Salsiccia e Friarielli', 'Deluxe special', '', 'pizzadeeg 1; Parmezaanse kaas 15; fior di latte mozzarella 80; Italiaanse salsiccia 50; friarielli 40; pittige olie 10; olijfolie 6'],
+    ['salsiccia-funghi-truffel', 'Salsiccia, Funghi e Tartufo', 'Deluxe special', '', 'pizzadeeg 1; fior di latte mozzarella 80; Italiaanse salsiccia 50; kastanjechampignons 40; truffelsalsa 10; olijfolie 6'],
+    ['bambini', 'Bambini', 'Kinderen', 'vega', 'klein pizzadeeg 1; San Marzano tomatensaus 50; Parmezaanse kaas 10; fior di latte mozzarella 60; basilicum 1; olijfolie 4'],
+    ['vega', 'Giardino di Napoli', 'Klassiek', 'vega', 'pizzadeeg 1; San Marzano tomatensaus 70; Parmezaanse kaas 15; fior di latte mozzarella 80; basilicum 2; groene paprika 30; kastanjechampignons 30; rode ui 20; olijfolie 6'],
+    ['tonijn', 'Tonno', 'Klassiek', '', 'pizzadeeg 1; San Marzano tomatensaus 70; Parmezaanse kaas 15; fior di latte mozzarella 80; basilicum 2; tonijn 50; rode ui 20; olijfolie 6', 'vis'],
+    ['pittige-salami', 'Diavola alla Cipolla', 'Klassiek', '', 'pizzadeeg 1; San Marzano tomatensaus 70; Parmezaanse kaas 15; fior di latte mozzarella 80; basilicum 2; salame piccante 40; rode ui 20; olijfolie 6'],
+    ['bianca-prosciutto', 'Prosciutto e Funghi', 'Klassiek', '', 'pizzadeeg 1; mascarpone 50; Parmezaanse kaas 15; provolone 50; kastanjechampignons 30; rode ui 20; Prosciutto Cotto 50; olijfolie 6', 'varken'],
+    ['salsiccia', 'Salsiccia', 'Klassiek', '', 'pizzadeeg 1; San Marzano tomatensaus 70; Parmezaanse kaas 15; fior di latte mozzarella 80; Italiaanse salsiccia 50; rode ui 20; groene paprika 30; olijfolie 6', 'varken'],
+    ['bianca-funghi-burrata', 'Bianca Funghi e Burrata', 'Deluxe special', 'vega', 'pizzadeeg 1; mascarpone 50; kastanjechampignons 40; burrata 1; rucola 15; olijfolie 6']
   ];
 }
 

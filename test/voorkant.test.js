@@ -36,7 +36,7 @@ test('de pagina waarschuwt bij coeliakie en verwijst naar privacy', () => {
 test('lijntjes: zonder keuze wat vanzelf past, met keuze precies de aangevinkte ingrediënten, elk in een eigen hoek', () => {
   const { PLANKEN, lijntjesVan } = maakNepDom().laad(['site/planken.js'], ['PLANKEN', 'lijntjesVan']);
   const namen = (...a) => [...lijntjesVan(...a)].map((p) => p[0]);
-  assert.deepEqual(namen('margherita', 'San Marzano tomatensaus, fior di latte mozzarella, basilicum, Parmezaanse kaas', null), ['Fior di latte', 'San Marzano tomaat', 'Basilicum', 'Parmezaanse kaas']);
+  assert.deepEqual(namen('margherita', 'San Marzano tomatensaus, Parmezaanse kaas, fior di latte mozzarella, basilicum', null), ['Fior di latte', 'San Marzano tomaat', 'Basilicum', 'Parmezaanse kaas']);
   assert.deepEqual(namen('tonijn', 'tonijn, rode ui, Parmezaanse kaas', null), ['Tonijn', 'Rode ui']); // Parmezaan daar alleen als je hem aanvinkt
   assert.deepEqual(namen('tonijn', '', ['tonijn', 'Parmezaanse kaas']), ['Tonijn', 'Parmezaanse kaas']);
   assert.deepEqual(namen('tonijn', 'tonijn', []), []);
