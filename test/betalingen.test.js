@@ -73,5 +73,5 @@ test('koppelen: alleen het bedrag is niet genoeg', () => {
 
 test('leesBetalingen: woorden van een ING-betaalverzoek worden niet als naam gezien', () => {
   const r = leesBetalingen('Sanne de Vries\nING Betaalverzoek\n€ 9,00');
-  assert.equal(r.length, 1); assert.match(r[0].naam, /Sanne/); assert.equal(r[0].centen, 900);
+  assert.equal(r.length, 1); assert.match(r[0].naam, /Sanne/); assert.equal(r[0].bedragCenten, 900);
 });
