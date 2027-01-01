@@ -656,7 +656,9 @@
     var link = el('tikkie');
     link.textContent = 'Betaal ' + a.totaalTekst;
     if (typeof a.tikkieUrl === 'string' && /^https:\/\//.test(a.tikkieUrl)) { link.href = a.tikkieUrl; link.hidden = false; } else { link.hidden = true; }
-    zetTekst('tikkie-uitleg', link.hidden ? 'Betaallink volgt per e-mail.' : 'Zet je naam of ' + a.nummer + ' erbij.');
+    zetTekst('tikkie-uitleg', link.hidden ? 'Betaallink volgt per e-mail.' :
+      /^https:\/\/tikkie\.me\//.test(a.tikkieUrl) ? 'Vul zelf ' + a.totaalTekst + ' in en zet ' + a.nummer + ' bij ‘Berichtje toevoegen’.' :
+        'Zet je naam of ' + a.nummer + ' erbij.');
     toonSticker();
     toon('bestel', false);
     toon('bedankt', true);
