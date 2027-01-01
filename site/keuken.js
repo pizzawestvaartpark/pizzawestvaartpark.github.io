@@ -354,6 +354,15 @@
     toon('geen-avond', geenAvond);
     toon('balk-avond', !geenAvond && scherm === 'avond');
     toon('kk-werk', !geenAvond);
+    var tk = overzicht.tikkie;
+    toon('tikkie-vak', !!(tk && tk.reden));
+    toon('tikkie-teller', !!tk);
+    if (tk) {
+      el('tikkie-reden').textContent = tk.reden === 'oud'
+        ? 'De link staat er al ' + tk.dagen + ' dagen in. Na 14 dagen werkt hij niet meer.'
+        : 'Er zijn ' + tk.aantal + ' bestellingen sinds de laatste. Na 30 betalingen werkt hij niet meer.';
+      el('tikkie-teller').textContent = 'Sinds de laatste Tikkie: ' + tk.aantal + (tk.aantal === 1 ? ' bestelling.' : ' bestellingen.') + ' Vanaf 25 waarschuwen we.';
+    }
     tekenCijfers();
     if (geenAvond) { onbetaaldOpen = false; toevoegenOpen = false; bedanktVraag = false; document.title = 'Keuken – Pizza Westvaartpark'; }
     if (overzicht.titel) document.title = 'Keuken – ' + overzicht.titel;
@@ -682,6 +691,7 @@
   el('knop-menu').addEventListener('click', function () { zetMenu(!menuOpen); });
   el('kk-menu-doek').addEventListener('click', function () { zetMenu(false); el('knop-menu').focus(); });
   document.addEventListener('keydown', function (ev) { if (ev.key === 'Escape' && menuOpen) { zetMenu(false); el('knop-menu').focus(); } });
+  el('knop-tikkie').addEventListener('click', function () { location.hash = '#instellingen'; });
   el('knop-naar-instellingen').addEventListener('click', function () { location.hash = '#instellingen'; });
   el('knop-cijfers').addEventListener('click', function () { cijfersOpen = !cijfersOpen; tekenCijfers(); });
 

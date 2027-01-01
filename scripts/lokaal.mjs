@@ -55,9 +55,13 @@ const voorbeeldBestellingen = [
 voorbeeldBestellingen[1].sleutelHash = sha(SLEUTEL_P002);
 const voorbeeldInteresse = [{ email: 'buur@example.nl', naam: 'Buur', sinds: '2027-01-05T10:00:00.000Z', sleutelHash: sha(SLEUTEL_AFMELDEN), actief: true }];
 
+// TIKKIEVOL=1: 25 extra bestellingen sinds de laatste Tikkie, om de waarschuwing in de keuken te zien
+const tikkieVol = !!process.env.TIKKIEVOL;
+if (tikkieVol) for (let i = 10; i < 35; i++) voorbeeldBestellingen.push(bestelling('P-0' + i, 'Buur ' + i, '18:45', { margherita: 1 }, { moment: new Date().toISOString() }));
+
 const deps = maakNepDeps({
   edities: [editieRij], menu: menuRijen, bestellingen: voorbeeldBestellingen, nu: undefined,
-  ingredienten: start.Ingredienten, recepten: start.Recepten, interesse: voorbeeldInteresse, instellingen: Object.assign({ siteUrl: 'http://127.0.0.1:8080/' }, extrasRij ? { extras: extrasRij } : {})
+  ingredienten: start.Ingredienten, recepten: start.Recepten, interesse: voorbeeldInteresse, instellingen: Object.assign({ siteUrl: 'http://127.0.0.1:8080/' }, tikkieVol ? { 'tikkie.sinds': '2027-01-01T00:00:00.000Z https://tikkie.me/pay/voorbeeld' } : {}, extrasRij ? { extras: extrasRij } : {})
 });
 deps.nu = () => new Date();
 // inloggen: de nep-haalInlogbewijs uit nepdeps.js accepteert het token 'lokaal' als pizzawestvaartpark@gmail.com (alleen in deze lokale server)

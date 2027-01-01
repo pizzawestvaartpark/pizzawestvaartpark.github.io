@@ -68,6 +68,7 @@
       <div id="betalingen-inhoud" class="kk-betalingen" hidden>
         <div class="veld">
           <label for="betalingen-tekst">Plak hier de ontvangen betalingen uit je bank- of Tikkie-app</label>
+          <p class="hulp" id="tikkie-teller" hidden></p>
           <p class="hulp">Naam, bedrag en omschrijving. De tekst blijft op dit apparaat en wordt nergens bewaard.</p>
           <textarea id="betalingen-tekst" rows="6" autocomplete="off" autocorrect="off" spellcheck="false"></textarea>
         </div>
@@ -80,6 +81,10 @@
     </section>
     </div>
     <div class="kk-panelen">
+      <div id="tikkie-vak" class="melding melding-waarschuwing kk-tikkie" role="status" hidden>
+        <p><b>Maak een verse Tikkie.</b> <span id="tikkie-reden"></span></p>
+        <button type="button" class="kk-knop" id="knop-tikkie">Nieuwe link invullen</button>
+      </div>
       <p id="kk-melding" class="melding melding-info" role="status" hidden></p>
       <section id="paneel-onbetaald" class="kk-paneel" hidden aria-labelledby="onbetaald-kop">
         <h2 id="onbetaald-kop" class="kk-paneel-kop">Nog niet betaald</h2>

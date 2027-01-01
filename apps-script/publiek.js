@@ -230,6 +230,7 @@ function bestel_(invoer, deps) {
   var nummer = volgendNummer_(deps, e.editie, bestaand);
   // persoonlijke sleutel: alleen de hash wordt bewaard; de sleutel zelf staat alleen in de bevestigingsmail
   var sleutel = deps.willekeurig(24);
+  tikkieNoteer_(e, deps); // vóór het moment van de bestelling, zodat deze zelf ook meetelt
   var rij = {
     editie: e.editie, nummer: nummer, moment: deps.nu().toISOString(), naam: b.naam, email: b.email, telefoon: b.telefoon,
     kwartier: b.kwartier, pizzas: b.pizzas, extras: b.extras, aantal: b.aantal, totaalCenten: b.totaalCenten, dieetwens: b.dieetwens,
@@ -237,6 +238,7 @@ function bestel_(invoer, deps) {
     sleutelHash: deps.hashVol(sleutel), herinnerdOp: '', interesse: invoer.interesse === true
   };
   deps.opslag.voegBestellingToe(rij);
+  tikkieMailAlsVol_(e, bestaand, rij, deps);
   drukVerhoog_(deps, druk);
   veiligLog_(deps, 'bestelling', nummer, b.aantal + ' pizza\'s in kwartier ' + b.kwartier);
   var siteUrl = siteUrlVan_(deps);

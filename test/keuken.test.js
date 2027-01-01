@@ -111,6 +111,7 @@ test('sessie van een lid dat van de lijst is gehaald of gedeactiveerd werkt dire
 test('de sessiecontrole zelf neemt geen slot en de sessie bevat geen e-mailadres', () => {
   const deps = maak();
   const sessie = login(deps).sessie;
+  doe('keukenOverzicht', {}, deps); // de eerste keer wordt de Tikkie-link onthouden (wel een slot)
   let sloten = 0;
   deps.metSlot = (fn) => { sloten++; return fn(); };
   doe('keukenOverzicht', {}, deps);

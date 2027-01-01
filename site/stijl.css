@@ -730,3 +730,7 @@ body.oven-open { overflow: hidden; }
 .foto-beheer-binnen .kk-knop { font-size: 16px; }
 .foto-beheer-binnen .kk-foto-vlak, .foto-beheer-binnen .kk-foto-canvas { margin: 0 auto; }
 .foto-beheer-binnen input[type=range] { display: block; margin: 0 auto; }
+
+.kk-tikkie { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px 20px; margin: 14px 0 0; }
+.kk-tikkie p { margin: 0; flex: 1 1 320px; }
+.kk-tikkie .kk-knop { border-color: #000; background: #000; color: #fff; }

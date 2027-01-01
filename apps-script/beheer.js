@@ -360,6 +360,7 @@ function beheerEditieOpslaan_(verzoek, deps, lid) {
     var velden = {};
     Object.keys(r.rij).forEach(function (k) { if (k !== 'editie') velden[k] = r.rij[k]; });
     deps.opslag.werkRijBij('Edities', { editie: tekstCel_(bestaand.editie) }, velden);
+    if (leesJaNee(bestaand.actief, false)) tikkieNoteer_({ tikkieUrl: r.rij.tikkieUrl }, deps);
   }
   beheerLog_(deps, 'beheerEditieOpslaan', r.rij.editie);
   return beheerVers_(deps, lid, { opgeslagen: r.rij.editie });

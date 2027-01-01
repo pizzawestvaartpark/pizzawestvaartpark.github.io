@@ -109,6 +109,63 @@ function keukenOverzicht_(editie, pizzas, bestellingen, recepten) {
   };
 }
 
+// --- Teller bij de Tikkie-link ---
+// Een gewone Tikkie is 2 weken geldig en kan 30 keer betaald worden. We tellen de bestellingen sinds de link voor het laatst wisselde
+// en waarschuwen op tijd. Het systeem kan niet in Tikkie kijken: dit telt bestellingen, geen betalingen.
+var TIKKIE_WAARSCHUW_AANTAL_ = 25;
+var TIKKIE_WAARSCHUW_CENTEN_ = 200000;
+var TIKKIE_WAARSCHUW_DAGEN_ = 12;
+var TIKKIE_SLEUTEL_ = 'tikkie.sinds'; // in tabblad Instellingen: '<moment> <link>'
+
+function tikkieIs_(editie) { return /^https:\/\/tikkie\.me\//.test(editie.tikkieUrl || ''); }
+
+// Sinds wanneer staat deze link erin? '' als de bewaarde stand bij een andere link hoort.
+function tikkieSinds_(editie, deps) {
+  var m = /^(\S+) (\S+)$/.exec(leesInstelling_(deps.opslag.rijen('Instellingen'), TIKKIE_SLEUTEL_));
+  return m && m[2] === editie.tikkieUrl ? m[1] : '';
+}
+
+// Onthoudt een nieuwe link met het moment van nu. Alleen binnen deps.metSlot aanroepen. Gooit nooit.
+function tikkieNoteer_(editie, deps) {
+  try {
+    if (!tikkieIs_(editie) || tikkieSinds_(editie, deps)) return;
+    var waarde = deps.nu().toISOString() + ' ' + editie.tikkieUrl;
+    var bestaat = deps.opslag.rijen('Instellingen').some(function (r) { return String(r.sleutel).trim() === TIKKIE_SLEUTEL_; });
+    if (bestaat) deps.opslag.werkRijBij('Instellingen', { sleutel: TIKKIE_SLEUTEL_ }, { waarde: waarde });
+    else deps.opslag.voegRijToe('Instellingen', { sleutel: TIKKIE_SLEUTEL_, waarde: waarde });
+  } catch (e) { meldFout_(deps, 'Tikkie-teller bijwerken mislukt', e); }
+}
+
+// -> { aantal, dagen, reden: '' | 'vol' | 'oud' }, of null zonder Tikkie-link (bijvoorbeeld bij een ING-betaalverzoek)
+function tikkieStand_(editie, bestellingen, deps) {
+  try {
+    if (!tikkieIs_(editie)) return null;
+    var sinds = Date.parse(tikkieSinds_(editie, deps));
+    if (isNaN(sinds)) return { aantal: 0, dagen: 0, reden: '' };
+    var aantal = 0, centen = 0;
+    bestellingen.forEach(function (b) {
+      if (b.status === 'geannuleerd' || !(Date.parse(b.moment) >= sinds)) return;
+      aantal++; centen += b.totaalCenten;
+    });
+    var dagen = Math.floor((deps.nu().getTime() - sinds) / 86400000);
+    return { aantal: aantal, dagen: dagen, reden: aantal >= TIKKIE_WAARSCHUW_AANTAL_ || centen >= TIKKIE_WAARSCHUW_CENTEN_ ? 'vol' : (dagen >= TIKKIE_WAARSCHUW_DAGEN_ ? 'oud' : '') };
+  } catch (e) { meldFout_(deps, 'Tikkie-teller lezen mislukt', e); return null; }
+}
+
+// Mailt de organisatie een keer: bij precies de bestelling waarmee de grens bereikt wordt. Gooit nooit.
+function tikkieMailAlsVol_(editie, vooraf, rij, deps) {
+  try {
+    var voor = tikkieStand_(editie, vooraf, deps);
+    var na = tikkieStand_(editie, vooraf.concat([rij]), deps);
+    if (!voor || !na || voor.reden === 'vol' || na.reden !== 'vol' || !editie.contactEmail) return;
+    deps.mailer.stuur({
+      aan: editie.contactEmail, onderwerp: 'Tijd voor een verse Tikkie',
+      html: mailKader_('Tijd voor een verse Tikkie', '<p>Er zijn ' + na.aantal + ' bestellingen binnen sinds de laatste Tikkie. Na 30 betalingen werkt die niet meer.</p>' +
+        '<p>Maak een nieuwe Tikkie zonder vast bedrag en plak de link in de keuken: menu, Instellingen, Betaallink.</p>')
+    });
+  } catch (e) { meldFout_(deps, 'Mail over de Tikkie mislukt', e); }
+}
+
 // Zonder actieve avond is de keuken gewoon open: een leeg overzicht (editie null).
 function keukenLeegOverzicht_() {
   return { ok: true, editie: null, titel: '', datum: '', kwartieren: [], nietBetaald: [], totalen: { bestellingen: 0, pizzas: 0, ontvangenCenten: 0, openCenten: 0 } };
@@ -117,7 +174,10 @@ function keukenLeegOverzicht_() {
 function keukenVers_(deps) {
   var actief = leesActief_(deps);
   if (!actief) return keukenLeegOverzicht_();
-  return keukenOverzicht_(actief.editie, actief.pizzas, deps.opslag.bestellingen(actief.editie.editie), actief.recepten);
+  var bestellingen = deps.opslag.bestellingen(actief.editie.editie);
+  var uit = keukenOverzicht_(actief.editie, actief.pizzas, bestellingen, actief.recepten);
+  uit.tikkie = tikkieStand_(actief.editie, bestellingen, deps);
+  return uit;
 }
 
 function keukenZoek_(bestellingen, nummer) {
@@ -387,7 +447,12 @@ function behandelKeuken(verzoek, deps) {
     var sessieFout = keukenControleerSessie_(verzoek, deps);
     if (sessieFout) return sessieFout;
     var actie = verzoek.actie;
-    if (actie === 'keukenOverzicht') return keukenVers_(deps);
+    if (actie === 'keukenOverzicht') {
+      var nu = leesActief_(deps);
+      // een link die buiten de keuken om gewisseld is (rechtstreeks in de Sheet) begint hier te tellen
+      if (nu && tikkieIs_(nu.editie) && !tikkieSinds_(nu.editie, deps)) deps.metSlot(function () { tikkieNoteer_(nu.editie, deps); });
+      return keukenVers_(deps);
+    }
     if (!leesActief_(deps)) return { ok: false, code: 'GEEN_EDITIE' };
     if (actie === 'keukenBedankt') return keukenBedankt_(deps); // neemt zelf het slot, alleen waar nodig
     if (actie === 'keukenAvondherinnering') return keukenAvondherinnering_(verzoek, deps); // idem
