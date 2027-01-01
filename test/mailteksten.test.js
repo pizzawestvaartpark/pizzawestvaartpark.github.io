@@ -17,7 +17,7 @@ const teksten = (soort, onderwerp, tekst) => ({ teksten: { [soort]: { onderwerp,
 
 // De enige verschillen met de oude mails: de kleuren van de huisstijl, het nummer staat niet meer vet, apostrofs als &#39; en in de herinnering staat "Al betaald?" boven de vaste blokken.
 const oudNaarNieuw = (html) => html.replace(/<strong>P-023<\/strong>/g, 'P-023').replace(/'/g, '&#39;')
-  .replace('<h2 style="color:#B5271A;margin:0 0 12px">', '<h2 style="background-color:#163D2F;color:#ffffff;margin:0 0 16px;padding:16px 20px">').replace(/#B5271A/g, '#163D2F');
+  .replace('<h2 style="color:#B5271A;margin:0 0 12px">', '<h2 style="background-color:#163D2F;color:#ffffff;margin:0 0 16px;padding:16px 20px">').replace(/#B5271A/g, '#163D2F').replace('Dat kan via Tikkie:', 'Dat kan via deze betaallink:');
 const alineas = (html) => html.split('<p').sort();
 
 test('standaardteksten geven dezelfde mails als voorheen', () => {

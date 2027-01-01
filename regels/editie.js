@@ -72,7 +72,7 @@ function valideerEditie(editie) {
   if (laatste === null) f.push('Het laatste kwartier moet een tijd op een kwartier zijn, zoals 19:15.');
   if (eerste !== null && laatste !== null && laatste < eerste) f.push('Het laatste kwartier ligt voor het eerste kwartier.');
   if (editie.hardeGrens < editie.zachteGrens) f.push('De harde grens is lager dan de zachte grens.');
-  if (!/^https:\/\//.test(editie.tikkieUrl || '')) f.push('De Tikkie-link ontbreekt of begint niet met https://.');
+  if (!/^https:\/\//.test(editie.tikkieUrl || '')) f.push('De betaallink ontbreekt of begint niet met https://.');
   if (!editie.adres) f.push('Het adres ontbreekt.');
   if (!editie.contactEmail) f.push('Het contact-e-mailadres ontbreekt.');
   return f;

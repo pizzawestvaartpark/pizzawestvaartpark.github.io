@@ -81,7 +81,7 @@
     el('eigen-geannuleerd').hidden = !geannuleerd;
     var link = el('eigen-tikkie');
     if (!geannuleerd && !b.betaald && /^https:\/\//.test(tikkie)) {
-      link.href = tikkie; link.textContent = 'Betaal ' + b.totaalTekst + ' met Tikkie'; link.hidden = false;
+      link.href = tikkie; link.textContent = 'Betaal ' + b.totaalTekst; link.hidden = false;
     } else { link.hidden = true; }
     var kan = !!a.kanWijzigen && !geannuleerd;
     el('eigen-acties').hidden = !kan;

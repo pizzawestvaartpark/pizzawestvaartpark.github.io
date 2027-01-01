@@ -289,7 +289,7 @@ function beheerVers_(deps, lid, extra) {
 
 var BEHEER_EDITIE_MELDINGEN_ = [
   [/datum/i, 'datum'], [/Bestellen tot/, 'bestellenTot'], [/eerste kwartier moet/, 'eersteKwartier'], [/laatste kwartier moet/, 'laatsteKwartier'],
-  [/laatste kwartier ligt/, 'laatsteKwartier'], [/harde grens/, 'hardeGrens'], [/Tikkie/, 'tikkieUrl'], [/^Het adres ontbreekt/, 'adres'], [/e-mailadres/, 'contactEmail']
+  [/laatste kwartier ligt/, 'laatsteKwartier'], [/harde grens/, 'hardeGrens'], [/betaallink/, 'tikkieUrl'], [/^Het adres ontbreekt/, 'adres'], [/e-mailadres/, 'contactEmail']
 ];
 
 // valideerEditie-meldingen -> { veld: melding }

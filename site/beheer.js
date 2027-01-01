@@ -908,7 +908,7 @@ var Beheer = (function () {
     ['hardeGrens', 'Harde grens (pizza’s per kwartier)', 'number', { min: '1', step: '1' }],
     ['maxPerBestelling', 'Maximaal per bestelling', 'number', { min: '1', step: '1' }],
     ['maxPizzas', 'Maximum aantal pizza’s (optioneel)', 'number', { min: '1', step: '1' }, 'Laat leeg als je niet wilt begrenzen. Als dit aantal bereikt is, ziet de bestelpagina ‘Helaas, de pizza’s zijn op.’'],
-    ['tikkieUrl', 'Tikkie-link', 'url', { inputmode: 'url' }],
+    ['tikkieUrl', 'Betaallink (ING of Tikkie)', 'url', { inputmode: 'url' }],
     ['adres', 'Adres', 'text', {}],
     ['contactEmail', 'Contact e-mail', 'email', { inputmode: 'email' }]
   ];

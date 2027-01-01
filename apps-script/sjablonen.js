@@ -56,7 +56,7 @@ function afmeldBlok_(opties) {
 
 // Betaalregel met de Tikkie-link als zichtbare url: een knop "Betaal" met een verborgen link lijkt voor spamfilters op phishing.
 function tikkieBlok_(url, totaal, nummer) {
-  return '<p>Betaal ' + esc_(totaal) + ' en zet je naam of ' + esc_(nummer) + ' erbij. Dat kan via Tikkie: ' +
+  return '<p>Betaal ' + esc_(totaal) + ' en zet je naam of ' + esc_(nummer) + ' erbij. Dat kan via deze betaallink: ' +
     '<a href="' + esc_(url) + '" style="color:#163D2F">' + esc_(url) + '</a></p>';
 }
 

@@ -69,8 +69,8 @@ test('valideerEditie: elke fout geeft een melding', () => {
   assert.match(fout({ laatsteKwartier: '19:20' }).join('|'), /laatste kwartier/);
   assert.match(fout({ laatsteKwartier: '16:45' }).join('|'), /ligt voor/);
   assert.match(fout({ zachteGrens: 30, hardeGrens: 20 }).join('|'), /harde grens/);
-  assert.match(fout({ tikkieUrl: '' }).join('|'), /Tikkie/);
-  assert.match(fout({ tikkieUrl: 'http://tikkie.me/x' }).join('|'), /Tikkie/);
+  assert.match(fout({ tikkieUrl: '' }).join('|'), /betaallink/);
+  assert.match(fout({ tikkieUrl: 'http://tikkie.me/x' }).join('|'), /betaallink/);
   assert.match(fout({ adres: '' }).join('|'), /Het adres ontbreekt\./);
   assert.match(fout({ contactEmail: '' }).join('|'), /e-mail/);
   assert.ok(!('keukenPin' in leesEditie(basis())));

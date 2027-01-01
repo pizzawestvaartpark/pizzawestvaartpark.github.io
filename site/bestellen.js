@@ -654,7 +654,7 @@
     zetTekst('bedankt-adres', a.adres || '');
     zetTekst('bedankt-totaal', a.totaalTekst);
     var link = el('tikkie');
-    link.textContent = 'Betaal ' + a.totaalTekst + ' met Tikkie';
+    link.textContent = 'Betaal ' + a.totaalTekst;
     if (typeof a.tikkieUrl === 'string' && /^https:\/\//.test(a.tikkieUrl)) { link.href = a.tikkieUrl; link.hidden = false; } else { link.hidden = true; }
     zetTekst('tikkie-uitleg', link.hidden ? 'Betaallink volgt per e-mail.' : 'Zet je naam of ' + a.nummer + ' erbij.');
     toonSticker();

@@ -32,7 +32,7 @@ function betaalBedrag_(regel) {
 }
 
 function betaalHeeftTekst_(t) {
-  return /[a-z]/i.test(t.replace(/\b(heeft|betaalde|betaald|ontvangen|van|om|tikkie|vandaag|gisteren|ma|di|wo|do|vr|za|zo)\b/gi, ''));
+  return /[a-z]/i.test(t.replace(/\b(heeft|betaalde|betaald|ontvangen|van|om|tikkie|ing|betaalverzoek|ideal|wero|vandaag|gisteren|ma|di|wo|do|vr|za|zo)\b/gi, ''));
 }
 
 // Hoort deze regel bij de betaling erboven (een omschrijving), in plaats van de naam van de volgende te zijn?
